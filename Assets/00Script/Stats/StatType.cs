@@ -16,5 +16,10 @@ public enum StatType
     ExpGain = 11,
     TravelDistance = 12,
     TickRate = 13,
-    Duration = 14
+    Duration = 14,
+    ChainCount = 15,
+    ChainRange = 16,
+    ExplosionCount = 17,
+    RotationSpeed = 18,
+    FuseDuration = 19
 }

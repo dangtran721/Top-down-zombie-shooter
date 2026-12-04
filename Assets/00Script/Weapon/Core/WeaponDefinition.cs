@@ -54,12 +54,18 @@ public class WeaponDefinition : ScriptableObject
     [SerializeField] float _baseInterval = 1f;
     [Tooltip("Stat chỉnh nhịp đánh: AttackSpeed, hoặc TickRate với Magic Aura")]
     [SerializeField] StatType _rateStat = StatType.AttackSpeed;
-    [Tooltip("Tầm tìm mục tiêu (GDD B43, P37)")]
+    [Tooltip("Targeting Range riêng của vũ khí cần mục tiêu (GDD WPN-6, B43)")]
     [SerializeField] float _targetRange = 9f;
     [SerializeField] StatValue[] _baseStats = new StatValue[0];
     [SerializeField] UpgradeAttribute[] _upgrades = new UpgradeAttribute[0];
     [Tooltip("Projectile bị vật cản chặn (GDD WPN-8, P17 Provisional)")]
     [SerializeField] bool _blockedByObstacles;
+    [Tooltip("Modifier khi Star Power, riêng từng vũ khí (GDD STP-4, B39)")]
+    [SerializeField] UpgradeAttribute[] _poweredModifiers = new UpgradeAttribute[0];
+    [Tooltip("Tỉ lệ phóng to hình khi Powered; chỉ hình ảnh, không đổi collider (GDD STP-2)")]
+    [SerializeField] float _poweredVisualScale = 1f;
+    [Tooltip("Main Weapon: nhịp giữa hai viên trong một lượt (GDD WPN-9, B47)")]
+    [SerializeField] float _shotInterval = 0.05f;
     [SerializeField] Color _placeholderColor = Color.white;
     [TextArea]
     [SerializeField] string _description;
@@ -71,6 +77,9 @@ public class WeaponDefinition : ScriptableObject
     public StatType RateStat => _rateStat;
     public float TargetRange => _targetRange;
     public UpgradeAttribute[] Upgrades => _upgrades;
+    public UpgradeAttribute[] PoweredModifiers => _poweredModifiers;
+    public float PoweredVisualScale => _poweredVisualScale;
+    public float ShotInterval => _shotInterval;
     public bool BlockedByObstacles => _blockedByObstacles;
     public Color PlaceholderColor => _placeholderColor;
     public string Description => _description;
@@ -117,5 +126,29 @@ public class WeaponDefinition : ScriptableObject
         definition._placeholderColor = placeholderColor;
         definition._description = description;
         return definition;
+    }
+
+    public WeaponDefinition WithPowered(params UpgradeAttribute[] modifiers)
+    {
+        _poweredModifiers = modifiers;
+        return this;
+    }
+
+    public WeaponDefinition WithPoweredVisualScale(float scale)
+    {
+        _poweredVisualScale = scale;
+        return this;
+    }
+
+    public WeaponDefinition WithTargetRange(float range)
+    {
+        _targetRange = range;
+        return this;
+    }
+
+    public WeaponDefinition WithShotInterval(float seconds)
+    {
+        _shotInterval = seconds;
+        return this;
     }
 }

@@ -7,6 +7,7 @@ public class WeaponRuntime
 
     public WeaponDefinition Definition { get; }
     public int Level { get; private set; } = 1;
+    public bool IsPowered { get; private set; }
 
     public WeaponRuntime(WeaponDefinition definition, PlayerStats playerStats)
     {
@@ -18,11 +19,16 @@ public class WeaponRuntime
 
     public float Get(StatType stat) => this.Get(stat, Definition.GetBase(stat));
 
-    // Main Weapon truyền giá trị gốc của dạng đang cầm (Pistol / Rifle dùng chung nâng cấp, GDD WPN-4)
+    // Main Weapon truyền giá trị gốc từ WeaponStats của Pistol (GDD WPN-4)
     public float Get(StatType stat, float baseValue)
     {
         this.GetModifiers(stat, out float flat, out float percent);
-        return StatFormula.Evaluate(stat, baseValue, flat, percent);
+        float value = StatFormula.Evaluate(stat, baseValue, flat, percent);
+        if (!IsPowered) return value;
+
+        // Star Power nhân sau cùng (GDD STAT-1)
+        this.GetPoweredModifiers(stat, out float poweredFlat, out float poweredPercent);
+        return (value + poweredFlat) * (1f + poweredPercent);
     }
 
     public float GetInterval() => this.GetInterval(Definition.BaseInterval);
@@ -30,13 +36,31 @@ public class WeaponRuntime
     public float GetInterval(float baseInterval)
     {
         this.GetModifiers(Definition.RateStat, out _, out float percent);
-        return StatFormula.AttackInterval(baseInterval, percent);
+        float interval = StatFormula.AttackInterval(baseInterval, percent);
+        if (!IsPowered) return interval;
+
+        this.GetPoweredModifiers(Definition.RateStat, out _, out float poweredPercent);
+        return StatFormula.AttackInterval(interval, poweredPercent);
     }
 
-    public int GetProjectileCount()
+    public int GetProjectileCount() => this.GetCount(StatType.ProjectileCount);
+
+    // Stat đếm (số viên, Chain Count, số lần nổ): gốc + Flat, Powered cộng sau cùng, số nguyên
+    public int GetCount(StatType stat)
     {
-        this.GetModifiers(StatType.ProjectileCount, out float flat, out _);
-        return StatFormula.ProjectileCount(Definition.GetBase(StatType.ProjectileCount), flat);
+        this.GetModifiers(stat, out float flat, out _);
+        if (IsPowered)
+        {
+            this.GetPoweredModifiers(stat, out float poweredFlat, out _);
+            flat += poweredFlat;
+        }
+        return StatFormula.ProjectileCount(Definition.GetBase(stat), flat);
+    }
+
+    // Bật / tắt cường hóa; gọi lại cùng trạng thái không có tác dụng nên refresh không cộng dồn (GDD STP-5)
+    public void SetPowered(bool isPowered)
+    {
+        IsPowered = isPowered;
     }
 
     // Một lần nâng cấp: +1 cấp, tăng đúng một thuộc tính (GDD WPN-7)
@@ -57,6 +81,25 @@ public class WeaponRuntime
         else
         {
             _upgrades.AddFlat(stat, amount);
+        }
+    }
+
+    void GetPoweredModifiers(StatType stat, out float flat, out float percent)
+    {
+        flat = 0f;
+        percent = 0f;
+        UpgradeAttribute[] modifiers = Definition.PoweredModifiers;
+        for (int i = 0; i < modifiers.Length; i++)
+        {
+            if (modifiers[i].Stat != stat) continue;
+            if (modifiers[i].IsPercent)
+            {
+                percent += modifiers[i].Amount;
+            }
+            else
+            {
+                flat += modifiers[i].Amount;
+            }
         }
     }
 

@@ -12,10 +12,15 @@ public abstract class GunBase : MonoBehaviour
     [SerializeField] protected WeaponStats Stats;
     // Sát thương của phát gần nhất, chỉ để xem trong Inspector
     public float Damage = 0;
-    // Hai dạng Pistol / Rifle tỏa quạt đều quanh hướng ngắm khi có nhiều viên (GDD P27 Provisional)
-    const float k_SpreadDegrees = 10f;
     WeaponRuntime _mainWeapon;
     AttackTimer _timer;
+    Vector3 _baseScale;
+
+    // Lượt bắn đang chạy: các viên bắn lần lượt, cùng hướng chụp lúc bắt đầu lượt (GDD WPN-9, P43)
+    int _burstRemaining;
+    float _burstShotInterval, _burstTimer, _burstDamage, _burstSpeed, _burstKnockback;
+    Quaternion _burstRotation;
+    Faction _burstFaction;
     void Awake()
     {
         if (_firePos == null)
@@ -27,10 +32,12 @@ public abstract class GunBase : MonoBehaviour
                 Debug.LogError("[GunBase] Missing FirePos child (component or name).");
         }
         _gunShake = this.GetComponent<GunShake>();
+        _baseScale = new Vector3(Mathf.Abs(transform.localScale.x), Mathf.Abs(transform.localScale.y),
+            transform.localScale.z);
     }
     void Start()
     {
-        // Pistol và Rifle là hai dạng của một Main Weapon, chung cấp và nâng cấp (GDD WPN-4)
+        // Main Weapon giữ một WeaponRuntime suốt lượt (GDD WPN-4)
         PlayerController player = this.GetComponentInParent<PlayerController>();
         _mainWeapon = PlayerBuild.GetOrAdd(player.gameObject).Build.MainWeapon;
         _timer.SetReady(this.GetInterval());
@@ -38,6 +45,8 @@ public abstract class GunBase : MonoBehaviour
     }
     public virtual void Update()
     {
+        this.ApplyPoweredScale();
+        this.ContinueBurst();
         this.ShootCoolDown();
         this.ShootingAnim();
         this.GunRotation();
@@ -57,8 +66,8 @@ public abstract class GunBase : MonoBehaviour
             return;
         }
 
-        int shots = _timer.Consume(interval);
-        for (int i = 0; i < shots; i++)
+        int attacks = _timer.Consume(interval);
+        for (int i = 0; i < attacks; i++)
         {
             this.Shoot();
         }
@@ -81,20 +90,52 @@ public abstract class GunBase : MonoBehaviour
                 _gunShake.WeaponShakeOff();
             }
     }
-    // Bắn một loạt theo stat Main Weapon: mỗi viên trúng một địch rồi biến mất (GDD WPN-5)
+    // Bắt đầu một lượt tấn công: bắn viên đầu ngay, các viên còn lại lần lượt (GDD WPN-5, WPN-9).
+    // Shot Interval thực = min(B47, Attack Interval / số viên) nên lượt luôn xong trước lượt kế (P43 Provisional)
     public virtual void Shoot()
     {
-        Damage = _mainWeapon.Get(StatType.Damage, Stats.dmg);
-        float speed = _mainWeapon.Get(StatType.ProjectileSpeed, Stats.bulletSpeed);
-        float knockback = _mainWeapon.Get(StatType.Knockback);
-        int count = Mathf.Max(1, _mainWeapon.GetProjectileCount());
-        Faction faction = this.SetFaction();
-        float firstAngle = -k_SpreadDegrees * (count - 1) * 0.5f;
-        for (int i = 0; i < count; i++)
+        // Lượt trước còn viên (chỉ khi nhịp ngắn hơn frame): bắn nốt ngay, không xếp hàng, không bỏ viên
+        while (_burstRemaining > 0)
         {
-            Quaternion rotation = this.transform.rotation * Quaternion.Euler(0f, 0f, firstAngle + k_SpreadDegrees * i);
-            this.SpawnBullet(rotation, Damage, speed, knockback, faction);
+            this.FireBurstShot();
         }
+
+        Damage = _mainWeapon.Get(StatType.Damage, Stats.dmg);
+        _burstDamage = Damage;
+        _burstSpeed = _mainWeapon.Get(StatType.ProjectileSpeed, Stats.bulletSpeed);
+        _burstKnockback = _mainWeapon.Get(StatType.Knockback);
+        _burstFaction = this.SetFaction();
+        _burstRotation = this.transform.rotation;
+        int count = Mathf.Max(1, _mainWeapon.GetProjectileCount());
+        _burstShotInterval = Mathf.Min(_mainWeapon.Definition.ShotInterval, this.GetInterval() / count);
+        _burstTimer = 0f;
+        _burstRemaining = count;
+        this.FireBurstShot();
+    }
+    void ContinueBurst()
+    {
+        if (_burstRemaining <= 0) return;
+        _burstTimer += Time.deltaTime;
+        while (_burstRemaining > 0 && _burstTimer >= _burstShotInterval)
+        {
+            _burstTimer -= _burstShotInterval;
+            this.FireBurstShot();
+        }
+    }
+    void FireBurstShot()
+    {
+        _burstRemaining--;
+        this.SpawnBullet(_burstRotation, _burstDamage, _burstSpeed, _burstKnockback, _burstFaction);
+    }
+    // Powered: Pistol phóng to về hình ảnh; súng không có collider gameplay (GDD STP-2)
+    void ApplyPoweredScale()
+    {
+        if (_mainWeapon == null) return;
+        float factor = _mainWeapon.IsPowered ? _mainWeapon.Definition.PoweredVisualScale : 1f;
+        Vector3 scale = transform.localScale;
+        scale.x = Mathf.Sign(scale.x) * _baseScale.x * factor;
+        scale.y = Mathf.Sign(scale.y) * _baseScale.y * factor;
+        transform.localScale = scale;
     }
     void SpawnBullet(Quaternion rotation, float damage, float speed, float knockback, Faction faction)
     {
@@ -176,11 +217,12 @@ public abstract class GunBase : MonoBehaviour
         Faction faction = (Shooter != null) ? Shooter.faction : Faction.Player;
         return faction;
     }
-    // Đổi dạng (Pistol ↔ Rifle) thì dạng mới sẵn sàng bắn ngay như trước
+    // Dạng cũ Pistol ↔ Rifle (SwitchWeapon, sẽ bỏ ở Batch 06): dạng mới sẵn sàng bắn ngay như trước
     void OnEnable()
     {
         _timer.SetReady(this.GetInterval());
         _canShoot = true;
+        _burstRemaining = 0;
     }
 
 }
