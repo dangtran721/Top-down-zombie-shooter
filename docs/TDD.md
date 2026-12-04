@@ -32,14 +32,14 @@ Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent ch�
 | 1.1-4 | Nền tảng và FPS | WebGL 60 FPS | Single-thread; mạng chỉ HTTPS | 2026-12-04 |
 | 1.1-5 | Số entity cùng lúc | 50–300 | Pooling cho quái, projectile, item, FX, audio | 2026-12-04 |
 | 1.1-6 | SDK | Không SDK; Supabase qua REST | Khóa anon public trong build | 2026-12-04 |
-| 1.1-7 | Content và ai chỉnh data | SO + Inspector | `WeaponDefinition`, `TomeDefinition`, `BossDefinition`, `SpawnConfig`, `ProgressionConfig`, `StatFormulaConfig` | 2026-12-04 |
+| 1.1-7 | Content và ai chỉnh data | SO + Inspector | `WeaponDefinition`, `TomeDefinition`, `BossDefinition`, `SpawnConfig`, `ProgressionConfig`. Definition vũ khí, Tome tạm dựng trong code (`WeaponCatalog`, `TomeCatalog`) tới khi có asset | 2026-12-04 |
 | 2-SCENE | Scene | Một scene `NewScene.unity`; map là prefab Instantiate / Destroy (`SpawnMap`) | Player nằm trong map prefab | 2026-12-04 |
 | 2-INPUT | Input | Input Manager cũ, `activeInputHandler = Both` | | 2026-12-04 |
 | 3-EVENT | Giao tiếp | `EventBus` string-key, key ở `EventKeys`. Bổ sung v2.0: dữ liệu đổi mỗi frame (thời gian sống, hồi chiêu dash, thời gian Star Power) UI **đọc** qua property, không Notify mỗi frame | Xem `docs/UI-Contract.md` | 2026-12-04 (bổ sung: đề xuất v2.0) |
 | 6-POOL | Pooling | `ObjectPooling`, `AudioPooling` tự viết | Projectile Sub Weapon cũng qua `ObjectPooling` | 2026-12-04 |
 | 6-NET | Backend, bảo mật, lỗi mạng | Supabase; build chỉ có URL + khóa `anon`; RLS chặn update/delete; ghi qua RPC kiểm tra; timeout, không tự thử lại | Mục 5a | 2026-12-04 |
 | 7-UI | UI tech, điều hướng, dừng gameplay | uGUI + TMP; `UIStateMain`; dừng bằng `Time.timeScale = 0` | Mọi timer gameplay dùng scaled time | 2026-12-04 |
-| 5-STAT | Stat và modifier | Stat là enum `StatType`; modifier cộng thẳng + phần trăm giữ trong `StatModifiers` (mảng theo enum, không cấp phát khi đọc); công thức gom ở `StatFormula` + `StatFormulaConfig` (SO, có `Default`) | Đổi công thức P22–P27 chỉ sửa một chỗ | 2026-12-04 (đề xuất v2.0) |
+| 5-STAT | Stat và modifier | Stat là enum `StatType`; modifier cộng thẳng + phần trăm giữ trong `StatModifiers` (mảng theo enum, không cấp phát khi đọc); công thức gom ở `StatFormula` (static, không có asset cấu hình: hằng số của công thức đều đã chốt tạm ở GDD `STAT-1`) | Đổi công thức chỉ sửa một chỗ | 2026-12-04 (đề xuất v2.0) |
 | 5-BUILD | Chủ sở hữu build | `BuildState` (C# thuần) giữ Main Weapon, 3 Sub Weapon, 3 Tome và cấp; do `RunController` tạo mỗi lượt. Weapon MonoBehaviour chỉ đọc stat đã tính | UI đọc `BuildState`, không giữ bản sao | 2026-12-04 (đề xuất v2.0) |
 | 5-UPGRADE | Lên cấp | `UpgradePool` (C# thuần) sinh `UpgradeChoice` (dữ liệu đầy đủ cho thẻ); `LevelUpController` dừng game, hàng đợi nhiều cấp, rút lại pool sau mỗi lựa chọn (GDD `LVL-6`), áp lựa chọn | `PopUpManager`, `UpgradeStats`, `UpgradeOption.Picked` bị thay; UI chỉ hiển thị | 2026-12-04 (đề xuất v2.0) |
 | 6-NAV | Điều hướng quái | Flow field dùng chung trên lưới của map: BFS từ ô player, tính lại theo chu kỳ (mặc định 0,2 s) hoặc khi player đổi ô; quái thường đọc hướng ô của mình; quái xuyên vật cản đuổi thẳng. Vật cản: collider tĩnh trên layer `Obstacle`, lưới dựng một lần khi map bắt đầu | Không pathfinding riêng mỗi quái; chi phí O(số ô) mỗi chu kỳ | 2026-12-04 (đề xuất v2.0) |
@@ -102,7 +102,6 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | --- | --- | --- |
 | `WeaponDefinition` (Main, W01–W06) | `WeaponRuntime` trong `BuildState` | — |
 | `TomeDefinition` (T01–T12) | `TomeRuntime` (ID, cấp) trong `BuildState` | — |
-| `StatFormulaConfig` (công thức Provisional, có `Default`) | `StatFormula` | — |
 | `MapDefinition` (component trên map prefab) | — | — |
 | `BossDefinition` | `BossController` | — |
 | `SpawnConfig`, `ProgressionConfig` (chưa gán asset, chạy `Default`) | `SpawnerStats`, `PlayerLevel`, `StarPowerController` | — |
@@ -128,7 +127,7 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B32 | `PlayerStats._baseHpRegen` (mặc định 0) |
 | B33, B35–B38, B43 | `WeaponDefinition` (chưa có asset) |
 | B34 | `TomeDefinition` (chưa có asset) |
-| B39 | `StatFormulaConfig` (Provisional) |
+| B39 | `WeaponDefinition.PoweredModifiers`, `PoweredVisualScale` (trong `WeaponCatalog`) |
 | B40 | Map prefab |
 | B41, B42 | Prefab quái (chưa có) |
 
@@ -147,12 +146,16 @@ Bảng `scores` (chưa tạo; GDD P12–P14 đã chốt ở v2.0):
 | `player_level` | `int` | ≥ 1 |
 | `final_build` | `jsonb` | `{ "main": {"id","level"}, "subs": [...], "tomes": [...] }`; kích thước giới hạn |
 | `game_version` | `text` | `Application.version` |
+| `client_hash` | `text` | md5 IP người gửi, chỉ để giới hạn tần suất; anon không đọc được |
 | `created_at` | `timestamptz` default `now()` | Phân định khi bằng nhau (`LDB-4`) |
 
 - Đọc top 10: `GET /rest/v1/scores?select=player_name,wave,survival_seconds,kills,player_level,final_build,created_at&map_id=eq.<map>&order=wave.desc,survival_seconds.desc,created_at.asc&limit=10`.
 - Ghi: `POST /rest/v1/rpc/submit_score` với toàn bộ `RunResult`; hàm kiểm tra tên, map, `wave <= floor(survival_seconds / wave_duration) + 1 + dung sai`, tần suất (B31), kích thước `final_build`; `insert ... on conflict (run_id) do nothing`; trả `{status: "accepted" | "duplicate" | "rejected", reason, rank}`. Hạng = số dòng xếp trên + 1 cùng map.
 - Ánh xạ trạng thái client: HTTP lỗi / timeout → `NetworkError` (cho Gửi lại); `rejected` → `Rejected` (không Gửi lại); `accepted` / `duplicate` → `Submitted` kèm hạng.
 - Index `(map_id, wave desc, survival_seconds desc, created_at asc)`.
+- SQL đầy đủ (bảng, RLS, quyền cột, `submit_score`): `docs/supabase/leaderboard.sql` (chưa chạy trên project thật).
+- Client: `LeaderboardService` dùng `SupabaseLeaderboardRepository` khi có asset `Resources/LeaderboardConfig` đủ URL + khóa anon, nếu không thì `MockLeaderboardRepository` (cùng luật kiểm tra qua `LeaderboardRules`).
+- Mốc lượt: bắt đầu khi `k_SpawnMaps` (Start, Retry); kết thúc khi `k_GameOver`; bỏ khi `k_DestroyTempMap` (Pause → Main Menu) hoặc `k_ResetMap` lúc không chơi (rời Game Over). Không dùng `k_ResetMap` làm mốc bắt đầu vì Game Over → Main Menu cũng gửi nó. `RunController` tự tạo bằng `RuntimeInitializeOnLoadMethod`, không sửa scene.
 
 ## 6. Công thức
 Mọi công thức dưới đây nằm ở `StatFormula`. Đã chốt tạm (GDD `STAT-1`, R2.09) trừ khi ghi Provisional.

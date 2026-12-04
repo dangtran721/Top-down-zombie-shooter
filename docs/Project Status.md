@@ -33,15 +33,17 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 06: `StarPowerController` (đếm sao, kích hoạt, refresh) thay `SwitchWeapon`, bỏ đổi Rifle | Chặn: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit). Hiện game vẫn đổi sang Rifle khi đủ 20 sao (code cũ) | — | — |
 | Batch 07: Map, vật cản, flow field | Chưa làm; cần user thêm layer `Obstacle` và vật cản vào map prefab | — | — |
 | Batch 08: Enemy / Boss foundation | Chưa làm | — | — |
-| Batch 09: Run Statistics, leaderboard (Mock trước) | Chưa làm; Supabase chưa có project / khóa | — | — |
+| Batch 09: `RunController` (thời gian sống theo scaled time, kill, cấp, wave, Final Build, `RunResult`), `PlayerProfile` (luật tên) | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 09: `LeaderboardService` (tự gửi khi chết, Gửi lại cùng `run_id`, bỏ khi rời Game Over, tải top 10), Mock repository, Supabase repository, `docs/supabase/leaderboard.sql` | Xong (code); Supabase chưa chạy thử (chưa có project); hiện dùng Mock | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 09: UI Game Over / màn Leaderboard dùng dữ liệu này | Chưa làm (UI Agent, theo UI-Contract mục 4–5) | — | — |
 | Batch 10: tích hợp, đo WebGL | Chưa làm | — | — |
 | `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chặn: `EnemyController.cs` đang được UI Agent sửa (chưa commit) | — | — |
-| `SPW-3`, `SPW-4` đợt boss theo thời gian, boss sống ở lại (P09 đã chốt tạm) | Chưa làm (không thuộc Batch 03–04) | — | — |
+| `SPW-3`, `SPW-4` đợt boss: spawn đủ boss một lần đầu đợt, không hồi sinh, boss sống ở lại, hết đợt khôi phục giới hạn quái và nhịp spawn trước đợt | Xong (code). Hệ quả đọc theo câu chữ: bước tăng nhịp và tăng giới hạn quái trong wave boss bị bỏ khi khôi phục | Compile Passed; Play Mode Pending | 2026-12-04 |
 | v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
 | UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit; scene chưa nối dây) | Compile 10:26 (UI Agent) | 2026-12-04 |
 
 ### Cách thử Batch 03–04 khi vào được màn chơi
-F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; Shift + F1 / F2 / F3 nhận Lightning / Orbiting Blade / Bomb (tối đa 3 Sub Weapon); F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên; F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian).
+F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; Shift + F1 / F2 / F3 nhận Lightning / Orbiting Blade / Bomb (tối đa 3 Sub Weapon); F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên; F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian). Leaderboard: F7 cho lần gửi / tải kế tiếp của Mock lỗi mạng, F8 Gửi lại, F9 tải top 10; trạng thái ghi ra Console.
 
 Ca test R2.10 khi vào được màn chơi: Lightning không đánh trùng trong một chuỗi; Orbiting Blade không trúng mỗi frame; bom không đi theo player; Main Weapon bắn đúng số viên lần lượt; boss bị đẩy ít hơn; vũ khí chỉ nhắm trong tầm; F6 nhiều lần không cộng dồn cường hóa; nhận vũ khí giữa lúc Powered được cường hóa ngay; Pistol về kích thước thường; Retry xóa vũ khí, lưỡi, bom; đo khi Projectile Count và Attack Speed cao. Console ghi kết quả. Chỉ có trong Editor và Development Build.
 
@@ -59,6 +61,7 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-04 13:07 | Sửa Batch 02 theo R2.09 + Batch 03 + Batch 04 | Lỗi: `enum Type` có sẵn (`UpgradeStats.cs`) che `System.Type` trong `PlayerBuild.cs`; đã sửa |
 | 2026-12-04 13:11 | Như trên sau khi sửa | Compile Passed: `Assembly-CSharp.dll` mới (13:11:02), không có `error CS` / `warning CS` mới trong `Assets/00Script` |
 | 2026-12-04 13:29 | R2.10: bắn lần lượt, W04–W06, modifier Powered, kháng knockback | Compile Passed: `Assembly-CSharp.dll` mới (13:29:15), không có `error CS` / `warning CS` |
+| 2026-12-04 13:57 | Đợt boss, Batch 09 (Run Statistics, leaderboard) | Compile Passed: `Assembly-CSharp.dll` mới (13:57:00), không có `error CS` / `warning CS` |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.1 (implementation gap):
@@ -70,10 +73,9 @@ Code khác luật GDD v2.1 (implementation gap):
 | Star Power chỉ đổi Rifle, không cường hóa Sub Weapon; kích hoạt chồng thì coroutine cũ đổi về Pistol sớm | Trung bình | `STP-2..4`, `WPN-3` | Mở, Batch 06 |
 | Map không có vật cản, quái đuổi thẳng, không có quái xuyên vật cản | Cao | `NAV`, `ENM-5` | Mở, Batch 07 |
 | Boss không có Definition / Pool theo map / telegraph event | Trung bình | `BOS` | Mở, Batch 08 |
-| Không có Run Statistics, thời gian sống, kill, Final Build, leaderboard | Cao | `RUN`, `LDB` | Mở, Batch 09 |
+| Có Run Statistics và leaderboard (Mock) nhưng UI chưa hiển thị; chưa có ô nhập tên | Cao | `RUN`, `LDB`, `FLW-1` | Mở, UI Agent |
 | Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | `LVL-6` | Mở, Batch 05 |
 | Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Chặn bởi file UI Agent chưa commit |
-| Boss hồi sinh trong đợt; MaxEnemy chia đôi vĩnh viễn; số boss nhân đôi mỗi đợt | Cao | `SPW-3`, `SPW-4` | Mở |
 | Boss cho EXP và vật phẩm như zombie thường | Thấp | `ENM-4`, B15 | Mở |
 | Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Mở (UI Agent / user) |
 

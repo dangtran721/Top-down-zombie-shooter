@@ -17,7 +17,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | HP hiện tại / tối đa | `PlayerDamageReceiver` | `k_HpUpdate`: `data[0]` float hiện tại, `data[1]` float tối đa (giữ dạng cũ để không phá HUD) | Khi đổi; HP Regen gửi tối đa 10 lần/s | Có |
 | EXP, EXP cần, cấp player | `PlayerLevel` | Hiện gọi thẳng `UIManager.ExpUpdate(cur, max)`; sẽ thành `k_ExpUpdate` với `ExpSnapshot { float Current; float Required; int Level; }` | Khi đổi | Một phần (Batch 05 đổi sang event) |
 | Wave | `SpawnerStats.CurrentWave` | Hiện gọi thẳng `UIManager.WaveUpdate(int)`; sẽ thành `k_WaveChanged` `int` | Khi đổi | Một phần |
-| Thời gian sống | `RunStats.SurvivalSeconds` (float, s) | Đọc property | Không | Kế hoạch (Batch 09) |
+| Thời gian sống, kill | `RunController.Instance.SurvivalSeconds` (float, s), `Kills` | Đọc property | Không | Có |
 | Hồi chiêu dash | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration` (s), `IsDashing`. Đang dash: Remaining = Duration (hồi chiêu chưa bắt đầu, GDD `PLY-1`) | Đọc property | Không | Có |
 | Stat player (hiển thị chi tiết) | `PlayerStats.Active.Get(StatType)` | float | C# `PlayerStats.Changed` (tạm, thay cho `k_PlayerStatsChanged`) | Có |
 | Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`, `IsPowered`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Luôn là Pistol; không còn dạng Rifle (GDD R2.10) | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
@@ -67,11 +67,11 @@ Hiện tại boss dùng thanh máu world-space qua `k_EnemyHpBar` (gửi tới m
 ## 4. Game Over / Run Summary
 | Mục | Nội dung |
 | --- | --- |
-| State owner | `RunController` (Batch 09) |
-| Event | `k_RunEnded`: `data[0]` = `RunResult` (chụp một lần, bất biến) |
+| State owner | `RunController.Instance` (Có) |
+| Event | C# `RunController.RunEnded(RunResult)` (tạm, thay `k_RunEnded`); `RunStarted`, `RunDiscarded`; `LastResult` đọc lại được tới khi rời Game Over |
 | `RunResult` | `string RunId; string PlayerName; string MapId; int Wave; float SurvivalSeconds; int Kills; int PlayerLevel; FinalBuild Build; string GameVersion;` |
 | `FinalBuild` | `BuildEntry Main; BuildEntry[] Subs; BuildEntry[] Tomes;` với `BuildEntry { string Id; int Level; }`. Có: `BuildState.CreateSnapshot()` |
-| Hành động UI | `RunController.Instance.Retry()`, `RunController.Instance.ExitToMenu()`; mở Leaderboard qua `UIStateMain` |
+| Hành động UI | Retry / Main Menu vẫn qua code UI hiện có (`GameOver.cs`); `RunController` tự nhận biết qua `k_SpawnMaps`, `k_ResetMap`. Hàm `Retry()`, `ExitToMenu()` chưa có |
 | Reset | Retry / Main Menu bỏ kết quả chưa gửi (`LDB-6`) |
 
 Hiện tại: Game Over do `k_GameOver` (không payload) kích hoạt; giữ tới Batch 09.
@@ -79,11 +79,11 @@ Hiện tại: Game Over do `k_GameOver` (không payload) kích hoạt; giữ t�
 ## 5. Leaderboard
 | Mục | Nội dung |
 | --- | --- |
-| State owner | `LeaderboardService` (Batch 09) |
-| Gửi | Tự động khi `k_RunEnded`. UI nghe `k_SubmitStatusChanged`: `SubmitStatus { SubmitState State; int Rank; string Message; }` |
+| State owner | `LeaderboardService.Instance` (Có; dùng Mock khi chưa có cấu hình Supabase, xem `IsUsingMock`) |
+| Gửi | Tự động khi lượt kết thúc. UI đọc `Status` và nghe C# `SubmitStatusChanged(SubmitStatus)` (tạm, thay `k_SubmitStatusChanged`): `SubmitStatus { SubmitState State; int Rank; string Message; }` |
 | `SubmitState` | `Idle`, `Submitting`, `Submitted`, `NetworkError`, `Rejected` |
 | Gửi lại | `LeaderboardService.Instance.RetrySubmit()`; chỉ hợp lệ khi `NetworkError`; dùng cùng `RunId` nên không tạo dòng trùng |
-| Tải bảng | `LeaderboardService.Instance.LoadTop(string mapId)`; UI nghe `k_LeaderboardLoaded`: `LeaderboardPage { string MapId; LoadState State; LeaderboardRow[] Rows; string Message; }` |
+| Tải bảng | `LeaderboardService.Instance.LoadTop(string mapId)`; UI nghe C# `LeaderboardLoaded` (tạm, thay `k_LeaderboardLoaded`): `LeaderboardPage { string MapId; LoadState State; LeaderboardRow[] Rows; string Message; }` |
 | `LoadState` | `Loading`, `Loaded`, `Empty`, `NetworkError` |
 | `LeaderboardRow` | `int Rank; string PlayerName; int Wave; float SurvivalSeconds; int Kills; int PlayerLevel; FinalBuild Build; string CreatedAtIso;` |
 | Hạng lượt vừa rồi | `SubmitStatus.Rank` (0 = chưa có) |
@@ -94,7 +94,7 @@ Hiện tại: Game Over do `k_GameOver` (không payload) kích hoạt; giữ t�
 | Dữ liệu | Nguồn | Hành động UI | Có chưa |
 | --- | --- | --- | --- |
 | Danh sách map (ID, tên, khóa, ảnh xem trước) | `SpawnMap` + `MapDefinition` (Batch 07); hiện có `SpawnMap.IsMapReady(int)` | `k_SpawnMaps` với index (hiện có); sẽ đổi sang Map ID | Một phần |
-| Tên người chơi | `PlayerProfile.Name` (PlayerPrefs `PlayerName`) | `PlayerProfile.TrySetName(string, out string error)`: trim, 1–12 ký tự (`LDB-8`) | Kế hoạch (Batch 09) |
+| Tên người chơi | `PlayerProfile.Name` (PlayerPrefs `PlayerName`, mặc định `Player`) | `PlayerProfile.TrySetName(string, out string error)`: trim, 1–12 ký tự, chữ cái / chữ số / khoảng trắng giữa (`LDB-8`, P44) | Có |
 
 ## 7. Presentation hook (game feel, không bắt buộc)
 Event không đổi gameplay; UI/FX gắn hiệu ứng tùy ý. Tất cả Kế hoạch.

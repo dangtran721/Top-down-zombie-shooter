@@ -407,6 +407,7 @@ Một thông tin, một nguồn: luật (ví dụ Pistol phóng to khi Star Powe
 | P41 | Thấp | WPN | Bomb: xếp nhiều bom trong một lượt thả, khoảng cách giữa các lần nổ khi Powered | Provisional: bom thứ 2 trở đi đặt quanh vị trí player trên vòng bán kính 0,8 unit; nổ lại sau 0,25 s | W06 | 2026-12-04 | |
 | P42 | Trung bình | CMB, BOS | Knockback lên boss đang thực hiện skill (dash, ném cây) | Provisional: boss đang dùng skill không bị đẩy | `CMB-3` | 2026-12-04 | |
 | P43 | Trung bình | WPN | Main Weapon bắn lần lượt: hướng lấy lúc bắt đầu lượt hay theo chuột từng viên; chuỗi dài hơn Attack Interval thì sao | Provisional: snapshot hướng lúc bắt đầu lượt; Shot Interval thực = min(B47, Attack Interval / số viên) để chuỗi luôn xong trước lượt kế, không hàng đợi, không bỏ viên | `WPN-9` | 2026-12-04 | |
+| P44 | Thấp | LDB | Tên có được chứa khoảng trắng ở giữa không (`LDB-8` chỉ nêu chữ cái có dấu, chữ số) | Provisional: cho phép khoảng trắng ở giữa | `LDB-8` | 2026-12-04 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
