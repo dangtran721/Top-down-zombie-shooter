@@ -23,6 +23,8 @@ public class PlayerLevel : MonoBehaviour
     float _playerMaxExp = 100;
     float _tempCurrentExp, _tempPlayerMaxExp;
 
+    public int Level => _currentLevel;
+
     // Chưa gán asset thì dùng số mặc định (bằng số cũ)
     public ProgressionConfig Config => _progressionConfig != null ? _progressionConfig : ProgressionConfig.Default;
 
