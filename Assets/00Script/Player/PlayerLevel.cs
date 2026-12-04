@@ -34,6 +34,8 @@ public class PlayerLevel : MonoBehaviour
     }
     public void GainExp(float amount)
     {
+        // EXP Modifier của player (GDD LVL-1, T12)
+        if (PlayerStats.Active != null) amount *= PlayerStats.Active.Get(StatType.ExpGain);
         _currentExp += amount;
         if (_currentExp >= _playerMaxExp)
         {

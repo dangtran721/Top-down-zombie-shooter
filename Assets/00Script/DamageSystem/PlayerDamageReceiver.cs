@@ -2,10 +2,19 @@ using UnityEngine;
 
 public class PlayerDamageReceiver : DamageReceiverControl
 {
+    // HP Regen báo HUD tối đa 10 lần/giây, tránh Notify mỗi frame
+    const float k_RegenNotifyInterval = 0.1f;
+
+    PlayerStats _stats;
+    float _regenNotifyTimer;
+
     protected override Faction DefautFaction() => Faction.Player;
     protected override void Start()
     {
         base.Start();
+        _stats = PlayerStats.GetOrAdd(this.gameObject);
+        _stats.SetBase(StatType.MaxHp, _maxHp);
+        _stats.Changed += OnStatsChanged;
         EventBus.Instance.Notify(EventKeys.k_HpUpdate,
         _currentHeal, _maxHp);
 
@@ -14,8 +23,13 @@ public class PlayerDamageReceiver : DamageReceiverControl
         EventBus.Instance.Sub(EventKeys.k_HealPickUp, HealPickUp);
 
     }
+    void Update()
+    {
+        this.Regenerate();
+    }
     void OnDestroy()
     {
+        if (_stats != null) _stats.Changed -= OnStatsChanged;
         // Player nằm trong map prefab, bị Destroy mỗi lần Retry/về menu
         EventBus.Instance.Unsub(EventKeys.k_AddMaxHp, AddMaxHp);
         EventBus.Instance.Unsub(EventKeys.k_FullHp, FullHp);
@@ -38,11 +52,35 @@ public class PlayerDamageReceiver : DamageReceiverControl
         // AudioManager.Instance.GetSound("PLAYER_DEATH");
         EventBus.Instance.Notify(EventKeys.k_GameOver);
     }
+    // HP Regen hồi liên tục, kể cả khi đang nhận sát thương (GDD PLY-5)
+    void Regenerate()
+    {
+        float regen = _stats.Get(StatType.HpRegen);
+        if (regen <= 0f || _currentHeal <= 0f || _currentHeal >= _maxHp) return;
+
+        _currentHeal = Mathf.Min(_currentHeal + regen * Time.deltaTime, _maxHp);
+        _regenNotifyTimer -= Time.deltaTime;
+        if (_regenNotifyTimer <= 0f || _currentHeal >= _maxHp)
+        {
+            _regenNotifyTimer = k_RegenNotifyInterval;
+            EventBus.Instance.Notify(EventKeys.k_HpUpdate, _currentHeal, _maxHp);
+        }
+    }
+    // Max HP đổi thì HP hiện tại giữ nguyên, chỉ kẹp lại (as-built, GDD P02 chưa chốt)
+    void OnStatsChanged()
+    {
+        float maxHp = _stats.Get(StatType.MaxHp);
+        if (Mathf.Approximately(maxHp, _maxHp)) return;
+
+        _maxHp = maxHp;
+        _currentHeal = Mathf.Min(_currentHeal, _maxHp);
+        EventBus.Instance.Notify(EventKeys.k_HpUpdate, _currentHeal, _maxHp);
+    }
+    // Nâng cấp cũ (B25) tới khi Upgrade Pool thay: đổi giá trị gốc, giữ đúng công thức cũ
     void AddMaxHp(object[] data)
     {
-        _maxHp += _maxHp * (float)data[0];
-        EventBus.Instance.Notify(EventKeys.k_HpUpdate,
-        _currentHeal, _maxHp);
+        float baseMaxHp = _stats.GetBase(StatType.MaxHp);
+        _stats.SetBase(StatType.MaxHp, baseMaxHp + baseMaxHp * (float)data[0]);
     }
     void HealPickUp(object[] data)
     {

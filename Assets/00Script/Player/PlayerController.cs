@@ -24,7 +24,11 @@ public class PlayerController : MonoBehaviour
     //animation:
     Animator _anim;
     Faction _from = Faction.Player;
+    PlayerStats _stats;
     public Faction From => _from;
+    // HUD đọc mỗi frame thay vì nhận event (docs/UI-Contract.md)
+    public float DashCooldownRemaining => Mathf.Max(0f, _timeCounting);
+    public float DashCooldownDuration => _stats.Get(StatType.DashCooldown);
 
     void Awake()
     {
@@ -34,6 +38,11 @@ public class PlayerController : MonoBehaviour
 
         //animation:
         _anim = this.GetComponent<Animator>();
+
+        // Stat gốc vẫn lấy từ field trên prefab (GDD B01, B04)
+        _stats = PlayerStats.GetOrAdd(this.gameObject);
+        _stats.SetBase(StatType.MoveSpeed, _playerSpeed);
+        _stats.SetBase(StatType.DashCooldown, _dashCoolDown);
     }
     void OnEnable()
     {
@@ -59,7 +68,9 @@ public class PlayerController : MonoBehaviour
         Vector2 movement = _rigi.linearVelocity;
         movement.x = Input.GetAxisRaw("Horizontal");
         movement.y = Input.GetAxisRaw("Vertical");
-        _rigi.linearVelocity = movement * _playerSpeed;
+        float speed = _stats.Get(StatType.MoveSpeed);
+        if (_isDashing) speed += _dashBoost;
+        _rigi.linearVelocity = movement * speed;
         // this.PlayerRotation();
 
     }
@@ -68,15 +79,13 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.E) && _timeDashCount <= 0 && _timeCounting <=0)
         {
-            _playerSpeed += _dashBoost;
             _timeDashCount = _dashTime; // thời gian dash
-            _timeCounting = _dashCoolDown; // cooldown
+            _timeCounting = _stats.Get(StatType.DashCooldown); // cooldown
             _isDashing = true;
             _trailRenderer.emitting = true;
         }
         if (_isDashing && _timeDashCount <= 0)
         {
-            _playerSpeed -= _dashBoost;
             _isDashing = false;
             _trailRenderer.emitting = false;
 
@@ -119,8 +128,10 @@ public class PlayerController : MonoBehaviour
     }
      void ReduceDashCoolDown(object[] data)
     {
-        if(_dashCoolDown > 1.5f)
-        _dashCoolDown -= _dashCoolDown * (float)data[0];
+        // Nâng cấp cũ (B25) tới khi Upgrade Pool thay: đổi giá trị gốc, giữ đúng công thức cũ
+        float coolDown = _stats.GetBase(StatType.DashCooldown);
+        if (coolDown > 1.5f)
+            _stats.SetBase(StatType.DashCooldown, coolDown - coolDown * (float)data[0]);
     }
 
 
