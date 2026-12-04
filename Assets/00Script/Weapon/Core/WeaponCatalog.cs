@@ -16,7 +16,6 @@ public static class WeaponCatalog
         }
     }
 
-    // Chỉ gồm Sub Weapon đã có cơ chế; Lightning, Orbiting Blade, Bomb chờ P19–P21
     public static WeaponDefinition[] SubWeapons
     {
         get
@@ -52,7 +51,12 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.ProjectileSpeed, 0.1f, true),
                 new UpgradeAttribute(StatType.Knockback, 1f, false),
             },
-            true, Color.white, "Manual aim. Becomes a Rifle during Star Power.");
+            true, Color.white, "Manual aim. Grows stronger during Star Power.")
+            .WithShotInterval(0.05f)
+            .WithPoweredVisualScale(1.5f)
+            .WithPowered(
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.AttackSpeed, 0.5f, true));
 
         WeaponDefinition boomerang = WeaponDefinition.Create("W01", "Boomerang", WeaponKind.Boomerang, 1.5f,
             StatType.AttackSpeed,
@@ -73,7 +77,9 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Knockback, 1f, false),
                 new UpgradeAttribute(StatType.TravelDistance, 0.1f, true),
             },
-            false, new Color(1f, 0.85f, 0.2f), "Flies out and returns to you, piercing enemies.");
+            false, new Color(1f, 0.85f, 0.2f), "Flies out and returns to you, piercing enemies.")
+            .WithTargetRange(8f)
+            .WithPowered(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
 
         WeaponDefinition fireball = WeaponDefinition.Create("W02", "Fireball", WeaponKind.Fireball, 2f,
             StatType.AttackSpeed,
@@ -94,7 +100,9 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.ProjectileSpeed, 0.1f, true),
                 new UpgradeAttribute(StatType.Knockback, 1f, false),
             },
-            true, new Color(1f, 0.4f, 0.1f), "Explodes on impact, damaging all enemies in the blast.");
+            true, new Color(1f, 0.4f, 0.1f), "Explodes on impact, damaging all enemies in the blast.")
+            .WithTargetRange(10f)
+            .WithPowered(new UpgradeAttribute(StatType.Area, 0.5f, true));
 
         WeaponDefinition aura = WeaponDefinition.Create("W03", "Magic Aura", WeaponKind.MagicAura, 0.5f,
             StatType.TickRate,
@@ -111,8 +119,81 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Area, 0.1f, true),
                 new UpgradeAttribute(StatType.Knockback, 0.5f, false),
             },
-            false, new Color(0.6f, 0.3f, 1f), "Damages nearby enemies over time.");
+            false, new Color(0.6f, 0.3f, 1f), "Damages nearby enemies over time.")
+            .WithPowered(
+                new UpgradeAttribute(StatType.Area, 0.3f, true),
+                new UpgradeAttribute(StatType.TickRate, 0.5f, true));
 
-        _subWeapons = new[] { boomerang, fireball, aura };
+        WeaponDefinition lightning = WeaponDefinition.Create("W04", "Lightning", WeaponKind.Lightning, 1.8f,
+            StatType.AttackSpeed,
+            new[]
+            {
+                new StatValue(StatType.Damage, 25f),
+                new StatValue(StatType.ChainCount, 3f),
+                new StatValue(StatType.ChainRange, 3f),
+                new StatValue(StatType.Knockback, 0.5f),
+            },
+            new[]
+            {
+                new UpgradeAttribute(StatType.Damage, 8f, false),
+                new UpgradeAttribute(StatType.AttackSpeed, 0.1f, true),
+                new UpgradeAttribute(StatType.ChainCount, 1f, false),
+                new UpgradeAttribute(StatType.ChainRange, 0.1f, true),
+                new UpgradeAttribute(StatType.Knockback, 0.5f, false),
+            },
+            false, new Color(0.5f, 0.9f, 1f), "Strikes the nearest enemy and chains to others.")
+            .WithTargetRange(7f)
+            .WithPowered(new UpgradeAttribute(StatType.ChainCount, 2f, false));
+
+        // Nhịp gốc là Hit Cooldown của mỗi địch; Attack Speed rút ngắn nó (GDD P40 Provisional).
+        // Area là bán kính quỹ đạo, Projectile Count là số lưỡi
+        WeaponDefinition blade = WeaponDefinition.Create("W05", "Orbiting Blade", WeaponKind.OrbitingBlade, 0.5f,
+            StatType.AttackSpeed,
+            new[]
+            {
+                new StatValue(StatType.Damage, 15f),
+                new StatValue(StatType.ProjectileCount, 2f),
+                new StatValue(StatType.Area, 1.6f),
+                new StatValue(StatType.RotationSpeed, 180f),
+                new StatValue(StatType.Knockback, 1f),
+            },
+            new[]
+            {
+                new UpgradeAttribute(StatType.Damage, 5f, false),
+                new UpgradeAttribute(StatType.AttackSpeed, 0.1f, true),
+                new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
+                new UpgradeAttribute(StatType.Area, 0.1f, true),
+                new UpgradeAttribute(StatType.RotationSpeed, 0.1f, true),
+                new UpgradeAttribute(StatType.Knockback, 0.5f, false),
+            },
+            false, new Color(0.85f, 0.85f, 0.9f), "Blades circle around you.")
+            .WithPowered(
+                new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
+                new UpgradeAttribute(StatType.RotationSpeed, 0.5f, true));
+
+        // Projectile Count là số bom mỗi lượt, Area là bán kính nổ
+        WeaponDefinition bomb = WeaponDefinition.Create("W06", "Bomb", WeaponKind.Bomb, 2.5f,
+            StatType.AttackSpeed,
+            new[]
+            {
+                new StatValue(StatType.Damage, 50f),
+                new StatValue(StatType.ProjectileCount, 1f),
+                new StatValue(StatType.Area, 2f),
+                new StatValue(StatType.FuseDuration, 1.2f),
+                new StatValue(StatType.ExplosionCount, 1f),
+                new StatValue(StatType.Knockback, 3f),
+            },
+            new[]
+            {
+                new UpgradeAttribute(StatType.Damage, 12f, false),
+                new UpgradeAttribute(StatType.AttackSpeed, 0.1f, true),
+                new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
+                new UpgradeAttribute(StatType.Area, 0.1f, true),
+                new UpgradeAttribute(StatType.Knockback, 1f, false),
+            },
+            false, new Color(0.25f, 0.25f, 0.25f), "Drops bombs that explode after a short fuse.")
+            .WithPowered(new UpgradeAttribute(StatType.ExplosionCount, 1f, false));
+
+        _subWeapons = new[] { boomerang, fireball, aura, lightning, blade, bomb };
     }
 }

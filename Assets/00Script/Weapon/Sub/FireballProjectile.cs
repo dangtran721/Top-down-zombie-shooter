@@ -4,10 +4,6 @@ using UnityEngine;
 // trực tiếp riêng (GDD W02). Bay hết tầm mà không chạm thì biến mất không nổ (Provisional)
 public class FireballProjectile : MonoBehaviour
 {
-    const float k_ExplosionVisualSeconds = 0.2f;
-
-    static ExplosionVisual _explosionTemplate;
-
     Rigidbody2D _body;
     Transform _owner;
     Vector2 _direction;
@@ -54,23 +50,8 @@ public class FireballProjectile : MonoBehaviour
     {
         Vector2 center = _body.position;
         WeaponHit.DealArea(center, _radius, _damage, _knockback);
-        this.ShowExplosion(center);
+        Placeholder.ShowExplosion(center, _radius, new Color(1f, 0.5f, 0.1f, 0.5f));
         this.gameObject.SetActive(false);
     }
 
-    void ShowExplosion(Vector2 center)
-    {
-        if (_explosionTemplate == null)
-        {
-            GameObject template = new("FireballExplosion");
-            template.SetActive(false);
-            Placeholder.AddCircle(template, new Color(1f, 0.5f, 0.1f, 0.5f), 1f, -1);
-            _explosionTemplate = template.AddComponent<ExplosionVisual>();
-        }
-        GameObject explosion = ObjectPooling.Instant.GetObjects(_explosionTemplate.gameObject);
-        explosion.transform.position = center;
-        explosion.transform.localScale = Vector3.one * _radius * 2f;
-        explosion.GetComponent<ExplosionVisual>().Play(k_ExplosionVisualSeconds);
-        explosion.SetActive(true);
-    }
 }

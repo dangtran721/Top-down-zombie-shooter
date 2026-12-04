@@ -10,6 +10,7 @@ public class PlayerBuild : MonoBehaviour
     public static PlayerBuild Active { get; private set; }
 
     public BuildState Build { get; private set; }
+    public bool IsPowered { get; private set; }
 
     // UI nghe để vẽ lại ô build (docs/UI-Contract.md)
     public event Action Changed;
@@ -40,9 +41,25 @@ public class PlayerBuild : MonoBehaviour
     public bool TryAddSubWeapon(WeaponDefinition definition)
     {
         if (!Build.TryAddSubWeapon(definition, out WeaponRuntime weapon)) return false;
+        // Nhận giữa lúc Powered thì được cường hóa ngay, dùng thời gian còn lại (GDD STP-5)
+        weapon.SetPowered(IsPowered);
         this.SpawnBehaviour(weapon);
         Changed?.Invoke();
         return true;
+    }
+
+    // Star Power bật / tắt cường hóa của mọi vũ khí. Gọi lại khi đang Powered (refresh) không áp thêm lần nữa
+    // (GDD STP-2, STP-5). Người gọi: StarPowerController (Batch 06), tạm thời phím thử F6
+    public void SetPowered(bool isPowered)
+    {
+        if (IsPowered == isPowered) return;
+        IsPowered = isPowered;
+        Build.MainWeapon.SetPowered(isPowered);
+        foreach (WeaponRuntime weapon in Build.SubWeapons)
+        {
+            weapon.SetPowered(isPowered);
+        }
+        Changed?.Invoke();
     }
 
     public void UpgradeWeapon(WeaponRuntime weapon, UpgradeAttribute attribute)
@@ -88,6 +105,12 @@ public class PlayerBuild : MonoBehaviour
                 return typeof(FireballWeapon);
             case WeaponKind.MagicAura:
                 return typeof(MagicAuraWeapon);
+            case WeaponKind.Lightning:
+                return typeof(LightningWeapon);
+            case WeaponKind.OrbitingBlade:
+                return typeof(OrbitingBladeWeapon);
+            case WeaponKind.Bomb:
+                return typeof(BombWeapon);
             default:
                 return null;
         }
@@ -101,15 +124,31 @@ public class PlayerBuild : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // Phím thử khi chưa có Upgrade Pool (Batch 05): F1–F3 nhận Boomerang / Fireball / Aura,
-    // F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên, F5 nhận hoặc nâng một Tome ngẫu nhiên
+    // Phím thử khi chưa có Upgrade Pool và StarPowerController (Batch 05, 06):
+    // F1–F3 nhận Boomerang / Fireball / Aura, Shift + F1–F3 nhận Lightning / Orbiting Blade / Bomb,
+    // F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên, F5 nhận hoặc nâng một Tome ngẫu nhiên,
+    // F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian)
+    const float k_DebugPowerSeconds = 5f;
+    float _debugPowerLeft;
+
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1)) this.DebugAddSub(WeaponKind.Boomerang);
-        if (Input.GetKeyDown(KeyCode.F2)) this.DebugAddSub(WeaponKind.Fireball);
-        if (Input.GetKeyDown(KeyCode.F3)) this.DebugAddSub(WeaponKind.MagicAura);
+        bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        if (Input.GetKeyDown(KeyCode.F1)) this.DebugAddSub(shift ? WeaponKind.Lightning : WeaponKind.Boomerang);
+        if (Input.GetKeyDown(KeyCode.F2)) this.DebugAddSub(shift ? WeaponKind.OrbitingBlade : WeaponKind.Fireball);
+        if (Input.GetKeyDown(KeyCode.F3)) this.DebugAddSub(shift ? WeaponKind.Bomb : WeaponKind.MagicAura);
         if (Input.GetKeyDown(KeyCode.F4)) this.DebugUpgradeWeapon();
         if (Input.GetKeyDown(KeyCode.F5)) this.DebugTome();
+        if (Input.GetKeyDown(KeyCode.F6))
+        {
+            _debugPowerLeft = k_DebugPowerSeconds;
+            this.SetPowered(true);
+        }
+        if (_debugPowerLeft > 0f)
+        {
+            _debugPowerLeft -= Time.deltaTime;
+            if (_debugPowerLeft <= 0f) this.SetPowered(false);
+        }
     }
 
     void DebugAddSub(WeaponKind kind)
