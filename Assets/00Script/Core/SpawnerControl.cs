@@ -8,7 +8,11 @@ public class SpawnerControl : MonoBehaviour
     SpawnerStats _spawnerStats;
     SpawnerModifier _spawnerModifier;
     EnemySpawner _enemySpawner;
-    bool _miniSpawnerAllow = true;
+    // Đợt boss (GDD SPW-3, SPW-4): wave theo thời gian; giữ giá trị trước đợt để khôi phục khi hết đợt
+    bool _isBossWave;
+    bool _hasPendingBossSpawn;
+    int _savedMaxEnemy;
+    float _savedSpawnTime;
     [SerializeField] int rand;
     void Awake()
     {
@@ -18,6 +22,7 @@ public class SpawnerControl : MonoBehaviour
     {
         _spawnerModifier.CoroutineAct();
         EventBus.Instance.Sub(EventKeys.k_PlayerSpawned, GetPlayerPos);
+        EventBus.Instance.Sub(EventKeys.k_ResetMap, EventResetMap);
     }
   
     void LoadComponents()
@@ -49,39 +54,57 @@ public class SpawnerControl : MonoBehaviour
             _spawnerStats.EnemyCount++;
         }
 
-        if (_spawnerStats.CurrentWave % _spawnerStats.Config.BossWaveInterval == 0)
+        // Đầu đợt boss spawn đủ số boss một lần; boss chết không hồi sinh (GDD SPW-3)
+        if (_hasPendingBossSpawn)
         {
-            //spawn miniboss:
-            if (_miniSpawnerAllow)
-            {
-                this.OnMiniBossSpawned();
-                _miniSpawnerAllow = false;
-            }
-            while (_spawnerStats.MiniBossCount < _spawnerStats.MaxMiniBoss)
-                {
-                    _getSpawnPos.GetRandomEnemySpawnPos();
-                    _enemySpawner.MiniBossSpawner(_getSpawnPos.SpawnPos, _playerPos);
-                    _spawnerStats.MiniBossCount++;
-                }
-            
-        }
-        // điều chỉnh số lượng miniboss:
-        this.MiniBossSpawnModifier();
-    }
-    void MiniBossSpawnModifier()
-    {
-        
-         if (!_miniSpawnerAllow && _spawnerStats.CurrentWave % _spawnerStats.Config.BossWaveInterval != 0)
-        {
-            _spawnerStats.MaxMiniBoss *= _spawnerStats.Config.MiniBossGrowMultiplier;
-            _miniSpawnerAllow = true;
+            _hasPendingBossSpawn = false;
+            this.SpawnBosses();
         }
     }
 
-    void OnMiniBossSpawned()
+    // SpawnerModifier gọi sau khi wave tăng
+    public void OnWaveChanged()
     {
+        bool isBossWave = _spawnerStats.CurrentWave % _spawnerStats.Config.BossWaveInterval == 0;
+        if (_isBossWave && !isBossWave) this.EndBossWave();
+        if (isBossWave && !_isBossWave) this.StartBossWave();
+    }
+
+    void StartBossWave()
+    {
+        _isBossWave = true;
+        _hasPendingBossSpawn = true;
+        _savedMaxEnemy = _spawnerStats.MaxEnemy;
+        _savedSpawnTime = _spawnerStats.SpawnTime;
         _spawnerStats.MaxEnemy /= _spawnerStats.Config.BossWaveMaxEnemyDivisor;
         _spawnerStats.SpawnTime = _spawnerStats.Config.BossWaveSpawnTime;
+    }
+
+    // Hết đợt: giới hạn quái và nhịp spawn về mức trước đợt, dù boss còn sống (GDD SPW-4).
+    // Boss còn sống ở lại; đợt boss kế vẫn spawn đủ số boss của nó (GDD SPW-3)
+    void EndBossWave()
+    {
+        _isBossWave = false;
+        _hasPendingBossSpawn = false;
+        _spawnerStats.MaxEnemy = _savedMaxEnemy;
+        _spawnerStats.SpawnTime = _savedSpawnTime;
+        _spawnerStats.MaxMiniBoss *= _spawnerStats.Config.MiniBossGrowMultiplier;
+    }
+
+    void SpawnBosses()
+    {
+        for (int i = 0; i < _spawnerStats.MaxMiniBoss; i++)
+        {
+            _getSpawnPos.GetRandomEnemySpawnPos();
+            _enemySpawner.MiniBossSpawner(_getSpawnPos.SpawnPos, _playerPos);
+            _spawnerStats.MiniBossCount++;
+        }
+    }
+
+    void EventResetMap(object[] data)
+    {
+        _isBossWave = false;
+        _hasPendingBossSpawn = false;
     }
 
     void GetPlayerPos(object[] data)

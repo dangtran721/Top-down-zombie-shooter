@@ -77,6 +77,8 @@ public class SpawnerModifier : MonoBehaviour
                 {
                     _spawnerStats.SpawnTime = config.MinSpawnTime;
                 }
+                // Sau bước giảm của wave để đợt boss dùng đúng nhịp B22 và hết đợt về đúng mức trước đợt
+                _spawnerControl.OnWaveChanged();
             }
         }
     }
