@@ -10,7 +10,6 @@ public class LittleStar : MonoBehaviour, ICollect
     void Awake()
     {
         _anim = this.GetComponent<Animator>();
-        Debug.Log("star awake");
         EventBus.Instance.Sub("LittleStarItemDespawn", this.EventDespawner);
     }
     void OnEnable()
@@ -28,7 +27,6 @@ public class LittleStar : MonoBehaviour, ICollect
         if (collected) return;
         collected = true;
         StartCoroutine(DelayDespawn());
-        Debug.LogError("collect little start");
 
     }
     public void Attractive(Transform target)

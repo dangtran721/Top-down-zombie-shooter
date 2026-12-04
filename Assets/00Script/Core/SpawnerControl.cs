@@ -34,7 +34,6 @@ public class SpawnerControl : MonoBehaviour
         // nếu player null thì k spawn
         if (_playerPos == null)
         {
-            Debug.Log("Player is not found");
             return;
         }
         // Get rate

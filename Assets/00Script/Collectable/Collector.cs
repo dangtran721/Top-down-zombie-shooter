@@ -8,7 +8,6 @@ public class Collector : MonoBehaviour
          collision.TryGetComponent<ICollect>(out ICollect a))
         {
             a.Collect();
-            Debug.LogWarning("trigger");
         }
     }
 }

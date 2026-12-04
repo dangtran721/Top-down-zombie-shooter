@@ -110,7 +110,6 @@ public abstract class EnemyController : MonoBehaviour
         {
             if (_from == d.faction)
             {
-                Debug.Log(d.faction);
                 return;
             }
             // trúng đạn bắn ra máu 

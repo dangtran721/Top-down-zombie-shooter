@@ -40,7 +40,6 @@ public class SwitchWeapon : MonoBehaviour
         {
             if (weapon.type == _current)
             {
-                Debug.LogError("switch");
                 weapon.weapon.gameObject.SetActive(false);
             }
         }
@@ -48,7 +47,6 @@ public class SwitchWeapon : MonoBehaviour
         {
             if (weapon.type == nextWeapon)
             {
-                Debug.LogError("switch");
                 weapon.weapon.gameObject.SetActive(true);
             }
         }

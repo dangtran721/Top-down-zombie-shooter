@@ -23,14 +23,11 @@ public class AudioPooling : MonoBehaviour
     Dictionary<AudioSource, List<AudioSource>> _pools = new();
     public AudioSource GetAudio(AudioSource key)
     {
-        List<AudioSource> list = new();
-        if (!_pools.ContainsKey(key))
+        // Chỉ tạo List khi gặp source mới, không cấp phát mỗi lần Get
+        if (!_pools.TryGetValue(key, out List<AudioSource> list))
         {
+            list = new List<AudioSource>();
             _pools.Add(key, list);
-        }
-        else
-        {
-            list = _pools[key];
         }
         foreach (AudioSource g in list)
         {

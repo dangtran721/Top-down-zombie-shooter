@@ -20,7 +20,6 @@ public class EnemyHpbarDeSpawn : BaseDespawn
         if (followTarget.Target.gameObject.activeInHierarchy) return;
 
         this.gameObject.SetActive(false);
-        Debug.LogWarning("despawn");
 
     }
   

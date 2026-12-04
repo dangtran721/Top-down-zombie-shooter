@@ -13,7 +13,6 @@ public class PlayerPosition : MonoBehaviour
     void EventSpawned(object[] data)
     {
         EventBus.Instance.Notify("PlayerSpawned", this.transform);
-        Debug.Log("Player pOS");
     }
     void OnDestroy()
     {

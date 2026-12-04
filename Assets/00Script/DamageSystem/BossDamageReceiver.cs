@@ -24,6 +24,5 @@ public class BossDamageReceiver : DamageReceiverControl
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");
         FXManager.Instance.FXSpawner("BossBlood", this.transform.position);
         EventBus.Instance.Notify("MiniBossCountControl");
-        Debug.Log("BOSS death");
     }
 }

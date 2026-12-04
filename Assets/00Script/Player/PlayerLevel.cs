@@ -36,7 +36,6 @@ public class PlayerLevel : MonoBehaviour
             this.LevelUp();
         }
         UIManager.Instance.ExpUpdate(_currentExp, _playerMaxExp);
-        Debug.Log("+ " + amount);
     }
     void LevelUp()
     {

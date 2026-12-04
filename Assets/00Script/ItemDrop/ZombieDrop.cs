@@ -11,7 +11,6 @@ public class ZombieDrop : Drop
     }
     public override void ItemDrop() 
     {
-        Debug.Log("ITEM DROPED");
         GameObject a = ObjectPooling.Instant.GetObjects(DropItemPrefaps[0]);
         a.transform.position = this.transform.position;
         a.SetActive(true);

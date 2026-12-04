@@ -23,7 +23,6 @@ public class CommonDamageReceiver : DamageReceiverControl
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");
 
         EventBus.Instance.Notify("EnemyCountControl");
-        Debug.Log("zombie death");
         
     }
 }

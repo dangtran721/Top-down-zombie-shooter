@@ -43,7 +43,6 @@ public abstract class GunBase : MonoBehaviour
         {
             _canShoot = false;
             
-            Debug.Log("stats.atkspeed: " + Stats.atkSpeed);
             this.Shoot();
             this.FXSpawner();
             this.SfxSpawner();

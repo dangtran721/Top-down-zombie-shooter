@@ -24,14 +24,11 @@ public class ObjectPooling : MonoBehaviour
     public Dictionary<GameObject, List<GameObject>> Pools => _pools;
     public GameObject GetObjects(GameObject key)
     {
-        List<GameObject> list = new();
-        if (!_pools.ContainsKey(key))
+        // Chỉ tạo List khi gặp prefab mới, không cấp phát mỗi lần Get
+        if (!_pools.TryGetValue(key, out List<GameObject> list))
         {
+            list = new List<GameObject>();
             _pools.Add(key, list);
-        }
-        else
-        {
-            list = _pools[key];
         }
         foreach (GameObject g in list)
         {

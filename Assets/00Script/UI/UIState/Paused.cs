@@ -15,7 +15,6 @@ public class Paused : MonoBehaviour
     void Update()
     {
         this.EscToPaused();
-        Debug.Log("Update enable");
     }
 
     void EscToPaused()
