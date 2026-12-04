@@ -24,6 +24,12 @@ public abstract class DamageReceiverControl : MonoBehaviour
     void OnEnable()
     {
         _currentHeal = _maxHp;
+        // Vũ khí tự nhắm tìm mục tiêu trong danh sách này (GDD WPN-6)
+        if (DefautFaction() == Faction.Enemy) EnemyRegistry.Register(this);
+    }
+    void OnDisable()
+    {
+        if (DefautFaction() == Faction.Enemy) EnemyRegistry.Unregister(this);
     }
 
     protected virtual void TakeDamage(float damage)
@@ -36,7 +42,12 @@ public abstract class DamageReceiverControl : MonoBehaviour
             this.OnDeath();
         }
     }
-    public void takeDamage(float damage) => TakeDamage(damage);
+    // Đã chết thì bỏ qua, để nhiều đòn trong cùng frame không thưởng hai lần (GDD CMB)
+    public void takeDamage(float damage)
+    {
+        if (_currentHeal <= 0) return;
+        TakeDamage(damage);
+    }
 
     protected abstract void OnDeath();   
 }

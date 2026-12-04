@@ -3,6 +3,7 @@ using UnityEngine;
 public class BulletDamageSender : DamageSenderControl
 {
     float _bulletSpeed;
+    float _knockback;
     Faction _from;
     public Faction faction => _from;
     public float BulletSpeed => _bulletSpeed;
@@ -15,6 +16,12 @@ public class BulletDamageSender : DamageSenderControl
     public void GetBulletDamage(float damage)
     {
         base._damage = damage;
+    }
+
+    // Đạn của boss không đặt nên giữ 0
+    public void SetKnockback(float knockback)
+    {
+        _knockback = knockback;
     }
 
     public void GetFaction(Faction faction)
@@ -30,6 +37,7 @@ public class BulletDamageSender : DamageSenderControl
             if (a.faction == _from) return;
 
             this.DealDamage(a.gameObject);
+            KnockbackReceiver.Push(a, this.transform.right, _knockback);
 
             this.gameObject.SetActive(false);
         }
