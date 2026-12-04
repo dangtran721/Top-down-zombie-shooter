@@ -1,186 +1,248 @@
-# TDD – Top-down Zombie Shooter
+# TDD – JUST SURVIVE! (Top-down Zombie Shooter)
 
 Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
-Đọc theo: `docs/GDD.md` v1.0. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID.
+Đọc theo: `docs/GDD.md` **v2.0 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
 
-Dự án brownfield: TDD v1.0 ghi lại kiến trúc as-built và các quyết định đã chốt ngày 2026-12-04. Chỗ as-built khác base được ghi ở Decision Log, không có nghĩa là phải sửa ngay.
+Dự án brownfield. TDD v1.0 ghi kiến trúc as-built; v2.0 thêm kiến trúc đích cho GDD v2.0 và cách đi từ as-built tới đó. Nguyên tắc: tái dùng kiến trúc hiện có (EventBus, pool, một scene, map prefab, `UIStateMain`), không viết lại toàn bộ. Công thức chưa chốt ở GDD (P22–P27) nằm trong data hoặc một chỗ duy nhất trong code (`StatFormula`), không thành quyết định kỹ thuật cố định.
 
 ## 1. Project Profile
 | Mục | Giá trị | Ghi chú |
 | --- | --- | --- |
-| Tên dự án / thể loại | Top-down Zombie Shooter / top-down wave survival 2D | Dự án cá nhân |
-| Unity version | 6000.3.30f1 | Đã nâng (commit 355aa3c); không nâng tiếp nếu không có lý do |
-| Nền tảng | WebGL, phát hành trên itch.io | Chuột + bàn phím trên trình duyệt máy tính |
-| Thiết bị thấp nhất hỗ trợ | Máy dev: laptop Lenovo 21US, Intel Core i5-13420H, 16 GB RAM, Intel UHD Graphics (iGPU), Linux; trình duyệt ghi tên khi đo lần đầu | Tạm dùng làm hạng Thấp; ngân sách Provisional |
+| Tên dự án / thể loại | JUST SURVIVE! / Hybrid survivor-like top-down 2D | Dự án cá nhân |
+| Unity version | 6000.3.30f1 | Không nâng tiếp nếu không có lý do |
+| Nền tảng | WebGL, itch.io | Chuột + bàn phím trên trình duyệt máy tính |
+| Thiết bị thấp nhất hỗ trợ | Máy dev: Lenovo 21US, i5-13420H, 16 GB RAM, Intel UHD (iGPU), Linux | Ngân sách Provisional |
 | Target FPS | 60 (16,67 ms/frame) | |
-| Số entity cùng lúc (tối đa) | 50–300 | Zombie + đạn + sao + FX. Trần zombie: GDD P05 |
-| RAM tối đa | Theo ngân sách mục 7 | |
-| Dung lượng build tối đa | Theo ngân sách mục 7 | |
-| Thời gian loading tối đa | Theo ngân sách mục 7 | |
-| Quy mô team | 1 người | Không asmdef, không DI |
-| Quy mô content dự kiến | 2–3 map, 3 loại địch, 2 súng, 4 nâng cấp | Dưới ~50: SO + Inspector, không cần bảng tính |
-| Online / offline | Online nhẹ: chỉ leaderboard (GDD `LDB`); gameplay chạy được khi mất mạng | |
-| SDK bên thứ ba | Không dùng SDK; gọi Supabase REST bằng `UnityWebRequest` | Backend leaderboard |
+| Số entity cùng lúc (tối đa) | 50–300 quái + projectile + item + FX | Trần quái: GDD P05. Projectile tăng không giới hạn: rủi ro mục 8 |
+| Quy mô team | 1 người + agent song song (gameplay, UI/Art) | Không asmdef, không DI |
+| Quy mô content dự kiến | 3 map, 3–4 loại quái, 1–2 boss, Main Weapon + 6 Sub Weapon, 12 Tome | Dưới ~50 mỗi loại: SO + Inspector |
+| Online / offline | Online nhẹ: chỉ leaderboard; gameplay chạy khi mất mạng | GDD `LDB-6` |
+| SDK bên thứ ba | Không; Supabase REST qua `UnityWebRequest` | |
 
 ## 2. Đã chốt
+Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent chọn khi viết v2.0, chờ user duyệt; đổi được mà không đụng GDD.
+
 | Mã | Câu hỏi | Chốt | Kéo theo | Ngày |
 | --- | --- | --- | --- | --- |
-| 1.1-1 | Chế độ chơi | Chơi đơn + leaderboard online (GDD D10) | Lỗi mạng không chặn gameplay; chặn gian lận cơ bản phía server (GDD D14) | 2026-12-04 |
-| 1.1-2 | Render pipeline | URP 2D (as-built) | | 2026-12-04 |
-| 1.1-3 | Save | Local: PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName` (WebGL lưu vào IndexedDB của trình duyệt). Kết quả lượt: bảng Supabase. Không lưu tiến trình (GDD D09) | Không cần save version local; schema bảng leaderboard đổi bằng migration SQL | 2026-12-04 |
-| 1.1-4 | Nền tảng và FPS | WebGL 60 FPS (đổi từ PC Standalone cùng ngày) | Ngân sách 16,67 ms trên trình duyệt; single-thread; mạng chỉ HTTPS; xem mục 7 | 2026-12-04 |
-| 1.1-5 | Số entity cùng lúc | 50–300 | Pooling cho zombie, đạn, sao, FX, audio (đã có); đánh giá Update và physics khi đo | 2026-12-04 |
-| 1.1-6 | SDK | Không SDK; Supabase qua REST | Không thêm package; khóa anon public nằm trong build | 2026-12-04 |
-| 1.1-7 | Content và ai chỉnh data | SO + Inspector, một người chỉnh | `WeaponStats`, `UpgradeStats`, `SpawnConfig`, `ProgressionConfig` | 2026-12-04 |
-| 1.1-8 | Máy thấp nhất | Máy dev (mục 1) | Ngân sách Provisional | 2026-12-04 |
-| Đề xuất | Undo, async, art/UI, ngôn ngữ, input, physics, asmdef, phiên song song, Performance Budget | Không undo; coroutine (as-built); asset + prefab; một ngôn ngữ, text cứng tiếng Anh; chuột + phím; Physics 2D trigger; không asmdef; phiên song song chung một folder nhưng chỉ một Editor; Budget theo cột khởi điểm, chỉnh cho PC | Xem Decision Log | 2026-12-04 |
-| 2-SCENE | Scene | Một scene `Assets/Scenes/NewScene.unity`; map là prefab Instantiate / Destroy theo lượt (`SpawnMap`) | Player, `PlayerLevel` nằm trong map prefab | 2026-12-04 |
-| 2-INPUT | Input | `activeInputHandler = Both`; code dùng Input Manager cũ (`Input.GetAxisRaw`, `GetKeyDown`) | Đổi sang Input System là việc riêng | 2026-12-04 |
-| 3-EVENT | Giao tiếp | `EventBus` string-key, tên key gom ở `EventKeys` (hằng số) | Payload `object[]` | 2026-12-04 |
-| 6-POOL | Pooling | Tự viết: `ObjectPooling` (theo prefab), `AudioPooling` (theo AudioSource) | Không dùng `UnityEngine.Pool` | 2026-12-04 |
-| 7-UI | UI tech, tablet, style, orientation | uGUI + TextMeshPro, ngang, không hỗ trợ tablet | | 2026-12-04 |
-| 7-UI | Mở menu có dừng gameplay; nút Back | Pause, popup lên cấp, Game Over dừng gameplay bằng `Time.timeScale = 0` (GDD `FLW-2`, `LVL-2`, `FLW-3`); không có nút Back hệ thống | | 2026-12-04 |
-| 6-NET | Backend leaderboard | Supabase (Postgres + PostgREST), project free tier | Mục 5a | 2026-12-04 |
-| 6-NET | Bảo mật | Build chỉ chứa URL project và khóa `anon`; không bao giờ chứa `service_role`. RLS: `anon` được `select` và gọi hàm gửi kết quả, không được `update`/`delete`. Ghi qua hàm Postgres (RPC) kiểm tra hợp lệ (GDD `LDB-7`) | User xóa dòng xấu bằng dashboard | 2026-12-04 |
-| 6-NET | Lỗi mạng | Timeout mỗi request; lỗi trả về UI Game Over / Leaderboard, không thử lại tự động | GDD `LDB-6` | 2026-12-04 |
-| 7-UI | Điều hướng UI | `UIStateMain`: enum `UIState`, mỗi state một GameObject, bật một tắt phần còn lại | | 2026-12-04 |
+| 1.1-1 | Chế độ chơi | Chơi đơn + leaderboard online (GDD D10) | Lỗi mạng không chặn gameplay | 2026-12-04 |
+| 1.1-2 | Render pipeline | URP 2D | | 2026-12-04 |
+| 1.1-3 | Save | PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName`. Kết quả lượt: Supabase. Không lưu tiến trình (GDD D09) | | 2026-12-04 |
+| 1.1-4 | Nền tảng và FPS | WebGL 60 FPS | Single-thread; mạng chỉ HTTPS | 2026-12-04 |
+| 1.1-5 | Số entity cùng lúc | 50–300 | Pooling cho quái, projectile, item, FX, audio | 2026-12-04 |
+| 1.1-6 | SDK | Không SDK; Supabase qua REST | Khóa anon public trong build | 2026-12-04 |
+| 1.1-7 | Content và ai chỉnh data | SO + Inspector | `WeaponDefinition`, `TomeDefinition`, `BossDefinition`, `SpawnConfig`, `ProgressionConfig`, `StatFormulaConfig` | 2026-12-04 |
+| 2-SCENE | Scene | Một scene `NewScene.unity`; map là prefab Instantiate / Destroy (`SpawnMap`) | Player nằm trong map prefab | 2026-12-04 |
+| 2-INPUT | Input | Input Manager cũ, `activeInputHandler = Both` | | 2026-12-04 |
+| 3-EVENT | Giao tiếp | `EventBus` string-key, key ở `EventKeys`. Bổ sung v2.0: dữ liệu đổi mỗi frame (thời gian sống, hồi chiêu dash, thời gian Star Power) UI **đọc** qua property, không Notify mỗi frame | Xem `docs/UI-Contract.md` | 2026-12-04 (bổ sung: đề xuất v2.0) |
+| 6-POOL | Pooling | `ObjectPooling`, `AudioPooling` tự viết | Projectile Sub Weapon cũng qua `ObjectPooling` | 2026-12-04 |
+| 6-NET | Backend, bảo mật, lỗi mạng | Supabase; build chỉ có URL + khóa `anon`; RLS chặn update/delete; ghi qua RPC kiểm tra; timeout, không tự thử lại | Mục 5a | 2026-12-04 |
+| 7-UI | UI tech, điều hướng, dừng gameplay | uGUI + TMP; `UIStateMain`; dừng bằng `Time.timeScale = 0` | Mọi timer gameplay dùng scaled time | 2026-12-04 |
+| 5-STAT | Stat và modifier | Stat là enum `StatType`; modifier cộng thẳng + phần trăm giữ trong `StatModifiers` (mảng theo enum, không cấp phát khi đọc); công thức gom ở `StatFormula` + `StatFormulaConfig` (SO, có `Default`) | Đổi công thức P22–P27 chỉ sửa một chỗ | 2026-12-04 (đề xuất v2.0) |
+| 5-BUILD | Chủ sở hữu build | `BuildState` (C# thuần) giữ Main Weapon, 3 Sub Weapon, 3 Tome và cấp; do `RunController` tạo mỗi lượt. Weapon MonoBehaviour chỉ đọc stat đã tính | UI đọc `BuildState`, không giữ bản sao | 2026-12-04 (đề xuất v2.0) |
+| 5-UPGRADE | Lên cấp | `UpgradePool` (C# thuần) sinh `UpgradeChoice` (dữ liệu đầy đủ cho thẻ); `LevelUpController` dừng game, hàng đợi nhiều cấp (Provisional P04 (a)), áp lựa chọn | `PopUpManager`, `UpgradeStats`, `UpgradeOption.Picked` bị thay; UI chỉ hiển thị | 2026-12-04 (đề xuất v2.0) |
+| 6-NAV | Điều hướng quái | Flow field dùng chung trên lưới của map: BFS từ ô player, tính lại theo chu kỳ (mặc định 0,2 s) hoặc khi player đổi ô; quái thường đọc hướng ô của mình; quái xuyên vật cản đuổi thẳng. Vật cản: collider tĩnh trên layer `Obstacle`, lưới dựng một lần khi map bắt đầu | Không pathfinding riêng mỗi quái; chi phí O(số ô) mỗi chu kỳ | 2026-12-04 (đề xuất v2.0) |
+| 6-QUERY | Tìm mục tiêu, AoE | `EnemyRegistry` giữ danh sách quái đang active; tìm gần nhất bằng duyệt tuyến tính; AoE dùng `Physics2D.OverlapCircle` với mảng dựng sẵn | Đổi sang spatial hash khi số đo cần | 2026-12-04 (đề xuất v2.0) |
+| 6-LDB | Chống gửi trùng | Mỗi lượt sinh `run_id` (GUID) phía client; cột `run_id` unique; Gửi lại dùng cùng `run_id`, server trả kết quả cũ nếu đã có | GDD `LDB-6` | 2026-12-04 (đề xuất v2.0) |
+| 6-REPO | Lớp leaderboard | Interface `ILeaderboardRepository`; `SupabaseLeaderboardRepository` và `MockLeaderboardRepository` (dùng khi chưa có cấu hình hoặc để test flow) | | 2026-12-04 (đề xuất v2.0) |
 
 ## 3. Hệ thống
-| Hệ thống | Trách nhiệm | Sở hữu dữ liệu | Phụ thuộc | Pattern | GDD |
-| --- | --- | --- | --- | --- | --- |
-| `PlayerController` | Di chuyển, dash, kẹp trong biên map | Tốc độ, trạng thái dash, hồi chiêu dash | EventBus (`ReduceDashCoolDown`) | MonoBehaviour Update | `PLY` |
-| `PlayerDamageReceiver` | HP player, chết, hồi máu, nâng HP | HP hiện tại / tối đa | EventBus, `PlayerLevel.Config` | Kế thừa `DamageReceiverControl` | `PLY-3`, `PLY-4` |
-| `GunBase` → `Pistol`, `Rifle` | Ngắm, bắn, nhịp bắn, cộng damage | Damage hiện tại của súng | `WeaponStats`, `ObjectPooling`, `AudioManager`, `FXManager` | Template method | `WPN` |
-| `SwitchWeapon` | Đổi Pistol / Rifle theo star power | Súng hiện tại | EventBus (`POWERbyStarcount`) | Coroutine hẹn giờ | `WPN-1..3` |
-| `BulletDamageSender`, `BulletBase` | Đạn bay, trúng, phe | Sát thương, tốc độ, phe của viên | `DamageReceiverControl` | Pooled, trigger 2D | `CMB-1` |
-| `DamageReceiverControl` → Common / Boss | HP địch, chết, thưởng | HP địch | `ZombieDrop`, `PlayerLevel`, EventBus | Template method | `CMB`, `ENM` |
-| `EnemyController` → `Zombie`, `ZombieHard`, `ZombieBoss` | Đuổi player, sát thương chạm, kỹ năng boss | Tốc độ, sát thương, cờ kỹ năng | `PlayerPos` gán khi spawn | Update + coroutine | `ENM`, `CMB-2` |
-| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, `EnemySpawner`, `GetSpawnPos`, `EnemySpawnRate` | Wave, nhịp spawn, giới hạn, đợt boss | Wave, SpawnTime, MaxEnemy, đếm quái | `SpawnConfig`, `ObjectPooling`, EventBus | Coroutine loop | `SPW` |
-| `PlayerLevel` | EXP, lên cấp | Cấp, EXP | `ProgressionConfig`, `UIManager`, `UIStateMain` | Singleton (trong map prefab, xem rủi ro) | `LVL-1` |
-| `PopUpManager`, `LevelPopUp`, `UpgradeOption` | Rút 3 nâng cấp, áp nâng cấp | Danh sách `UpgradeStats` | EventBus | Singleton + bind | `LVL-2`, `LVL-3` |
-| `ZombieDrop`, `LittleStar`, `Heal`, `Magnet`, `Collector`, `StarText` | Rơi item, hút, nhặt, đếm sao | Bộ đếm sao (ở `StarText`) | `ObjectPooling`, EventBus | Interface `ICollect` | `ITM` |
-| `UIStateMain`, `MainMenu`, `Start01`, `Paused`, `GameOver`, `Settings01`, `UIManager` | Flow UI, HUD | State UI | EventBus, `SpawnMap` | State enum + dictionary | `FLW`, UI chức năng |
-| `LeaderboardClient` (mới) | Gửi kết quả, tải top 10 theo map qua REST | Không giữ data lâu; trả kết quả cho UI | `UnityWebRequest`, cấu hình URL + khóa anon (SO) | Async + callback/`Awaitable` | `LDB` |
-| `RunResult` (mới) | Đếm thời gian sống, gom kết quả lượt khi chết | Tên, map, wave, thời gian | `SpawnerStats`, EventBus `GameOver` | Plain C# / MonoBehaviour nhỏ | `LDB-1`, `LDB-2` |
-| `AudioManager`, `MusicManager`, `AudioPooling`, `SoundLibrary`, `MusicLibrary` | SFX, nhạc menu / map, mixer | Clip theo GroupID | `AudioMixer`, EventBus | Singleton | — |
-| `FXManager`, `FXLibrary` | Hiệu ứng (muzzle, máu) | Bảng FX theo ID | `ObjectPooling` | Singleton | — |
-| `EventBus`, `EventKeys` | Pub/sub toàn cục | Bảng handler theo key | — | Singleton | — |
+Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 
-## 4. Game flow
-- Một scene. Singleton dịch vụ (`EventBus`, `ObjectPooling`, `AudioPooling`, `AudioManager`, `UIStateMain`) sống suốt game, thứ tự khởi tạo bằng `DefaultExecutionOrder` (-10000 → -990).
-- `UIStateMain` điều hướng UI; `SpawnMap` điều hướng map: `Start01` / `GameOver.Retry` gửi `SpawnMaps(index)` → Instantiate map prefab → `ResetMap` → `MapMusic`.
-- Kết thúc lượt (Retry, về menu): `Destroy(TempMap)` → `EnemySelfDeactive` (tắt địch đang pool) → `ResetMap` (reset `SpawnerStats`, sao, EXP, xóa item).
-- Dừng gameplay bằng `Time.timeScale = 0`; mọi hẹn giờ gameplay dùng thời gian scaled nên cùng dừng.
+| Hệ thống | v2.0 | Trách nhiệm | Sở hữu dữ liệu | Phụ thuộc | GDD |
+| --- | --- | --- | --- | --- | --- |
+| `EventBus`, `EventKeys` | Giữ | Pub/sub | Bảng handler | — | — |
+| `ObjectPooling`, `AudioPooling` | Giữ | Pool | — | — | — |
+| `SpawnMap` | Mở rộng | Instantiate map; đọc `MapDefinition` trên prefab (Map ID, điểm xuất phát, Boss Pool) | Map hiện tại | `MapDefinition` | `MAP-1`, `FLW-1` |
+| `MapDefinition` (mới, trên map prefab) | Mới | Map ID ổn định, biên, điểm xuất phát, Boss Pool, lưới điều hướng | Định nghĩa map | — | `MAP` |
+| `PlayerStats` (mới) | Mới | Stat player trong lượt: giá trị gốc (lấy từ prefab) + modifier; HP Regen | `StatModifiers` của player | `StatFormula` | `PLY-5`, `PLY-6`, `TOM` |
+| `PlayerController` | Mở rộng | Di chuyển, dash theo stat; va chạm vật cản bằng Rigidbody2D | Trạng thái dash | `PlayerStats` | `PLY-1`, `NAV-1` |
+| `PlayerDamageReceiver` | Mở rộng | HP, chết, hồi máu, regen | HP hiện tại | `PlayerStats` | `PLY-3..5` |
+| `GunBase` → `Pistol`, `Rifle` | Refactor | Hai dạng của Main Weapon; sát thương, nhịp, số viên từ stat vũ khí đã tính | — (đọc `WeaponRuntime` của Main Weapon) | `BuildState` | `WPN-1..5` |
+| `SwitchWeapon` | Thay (dần) | Đổi dạng Pistol/Rifle theo `StarPowerController` | Dạng hiện tại | `StarPowerController` | `WPN-2` |
+| `StarPowerController` (mới) | Mới | Đếm sao, kích hoạt, thời gian, refresh, trạng thái Powered | Sao, thời gian còn | `ProgressionConfig` | `STP` |
+| `WeaponDefinition` (SO, mới) | Mới | ID, tên, loại (Main/Sub), stat gốc, thuộc tính nâng cấp hợp lệ + mức tăng (B33), tương tác vật cản, prefab hành vi | — | — | `WPN-6..8` |
+| `WeaponRuntime` (mới) | Mới | Cấp, số lần tăng mỗi thuộc tính, stat đã tính (gồm Tome, Star Power) | Cấp vũ khí | `WeaponDefinition`, `PlayerStats` | `WPN-7`, `TOM-3` |
+| `SubWeaponBehaviour` → `Boomerang`, `Fireball`, `MagicAura`, ... (mới) | Mới | Tự đánh theo nhịp; chờ khi không có mục tiêu | — | `EnemyRegistry`, `ObjectPooling` | `WPN-6`, W01–W06 |
+| `TomeDefinition` (SO, mới) | Mới | ID, tên, `StatType`, kiểu cộng (thẳng / %), mức mỗi cấp (B34) | — | — | `TOM` |
+| `BuildState` (mới) | Mới | Ô build, nhận / nâng, snapshot Final Build | Build của lượt | Definitions | `BLD`, `RUN-3` |
+| `UpgradePool` (mới) | Mới | Sinh thẻ theo `LVL-5`, lọc ô đầy, không trùng | — | `BuildState` | `LVL-4`, `LVL-5` |
+| `LevelUpController` (mới) | Mới | Dừng game, hàng đợi lên cấp, áp lựa chọn | Thẻ đang hiện | `UpgradePool`, `UIStateMain` | `LVL-2` |
+| `PlayerLevel` | Mở rộng | EXP × EXP Modifier, lên nhiều cấp | Cấp, EXP | `PlayerStats`, `LevelUpController` | `LVL-1` |
+| `PopUpManager`, `LevelPopUp`, `UpgradeOption`, `UpgradeStats` | Thay | Thành view hiển thị `UpgradeChoice` (việc của UI Agent theo contract) | — | `LevelUpController` | `LVL-2` |
+| `DamageReceiverControl` → Common / Boss / Player | Mở rộng | Nhận sát thương, knockback, chết một lần; báo kill | HP | `EnemyRegistry`, `RunStats` | `CMB` |
+| `EnemyController` → `Zombie`, `ZombieHard`, `ZombieBoss` | Refactor | Di chuyển qua `IEnemyMovement` (flow field / thẳng), knockback, sát thương chạm | — | `FlowField` | `ENM`, `NAV-2` |
+| `EnemyRegistry` (mới) | Mới | Danh sách quái active; tìm gần nhất | — | — | `WPN-6` |
+| `FlowField` (mới) | Mới | Lưới, BFS từ player, hướng mỗi ô | Lưới hướng | `MapDefinition` | `NAV-2`, `NAV-3` |
+| `BossDefinition` (SO, mới), `BossController` | Mới / Refactor `ZombieBoss` | Stat, skill set, chọn skill, cooldown, telegraph, event spawn / chết | HP boss | `BossDefinition` | `BOS` |
+| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, ... | Mở rộng | Wave baseline; spawn hợp lệ (ngoài vật cản); boss từ Boss Pool | Wave, giới hạn | `MapDefinition`, `SpawnConfig` | `SPW` |
+| `ZombieDrop`, `LittleStar`, `Heal`, `Magnet`, `Collector` | Mở rộng | Rơi, hút (tầm theo stat Magnet), nhặt | — | `PlayerStats`, `StarPowerController` | `ITM` |
+| `RunController` (mới) | Mới | Vòng đời lượt: tạo `BuildState`, `RunStats`; reset theo `FLW-4`; chụp `RunResult` khi chết | Lượt hiện tại | Mọi hệ thống lượt | `FLW-3`, `FLW-4` |
+| `RunStats` (mới) | Mới | Thời gian sống (chỉ khi gameplay chạy), kill, cấp | Thống kê lượt | — | `RUN` |
+| `LeaderboardService` + `ILeaderboardRepository` (mới) | Mới | Gửi, Gửi lại (cùng `run_id`), tải top 10, trạng thái | Trạng thái gửi | `UnityWebRequest` | `LDB` |
+| `UIStateMain`, menu, `UIManager` | Giữ (UI Agent sở hữu) | Flow UI, HUD | State UI | Contract | `FLW`, UI chức năng |
+| `AudioManager`, `MusicManager`, `FXManager` | Giữ | Âm thanh, FX | — | — | — |
+
+## 4. Game flow và vòng đời
+- Một scene. Singleton dịch vụ (`EventBus`, `ObjectPooling`, `AudioPooling`, `AudioManager`, `UIStateMain`) sống suốt game (`DefaultExecutionOrder` -10000 → -990).
+- Bắt đầu lượt (Start, Retry): `SpawnMap` Instantiate map → `k_ResetMap` → `RunController` tạo `BuildState` mới (Main Weapon cấp 1), `RunStats` mới, `run_id` mới; `PlayerStats` xóa modifier; `StarPowerController` về 0; `FlowField` dựng lưới từ `MapDefinition`.
+- Trong lượt: `RunStats` cộng `Time.deltaTime` (scaled) mỗi frame khi `Time.timeScale > 0` và lượt chưa kết thúc (`RUN-2`).
+- Lên cấp: `PlayerLevel` → `LevelUpController.Enqueue(n)` → `Time.timeScale = 0` → `UpgradePool.Roll(3)` → UI hiện thẻ → `Choose(i)` → `BuildState.Apply` → còn cấp trong hàng đợi thì rút tiếp, hết thì chạy lại.
+- Chết: `k_GameOver` → `RunController` dừng `RunStats`, chụp `RunResult` (bất biến) → UI Game Over → `LeaderboardService.Submit(result)`.
+- Kết thúc lượt (Retry, Main Menu): `Destroy(TempMap)` → tắt quái, projectile, item đang pool → bỏ `RunResult` chưa gửi.
+- Thứ tự reset quan trọng: mọi subscriber trong map prefab hủy đăng ký ở `OnDisable`/`OnDestroy` (map bị Destroy mỗi lượt); singleton ngoài map không giữ tham chiếu tới object trong map qua lượt.
 
 ## 5. Data model
 | Definition (SO / prefab) | Runtime | Save |
 | --- | --- | --- |
-| `WeaponStats` (`Pistol.asset`, `Rifle.asset`) | `GunBase.Damage` | — |
-| `UpgradeStats` (tên hiển thị, loại) | — | — |
-| `SpawnConfig` (chưa gán asset, đang dùng `SpawnConfig.Default`) | `SpawnerStats` | — |
-| `ProgressionConfig` (chưa gán asset, đang dùng `ProgressionConfig.Default`) | `PlayerLevel` | — |
-| Prefab player trong map, prefab địch, prefab đạn | Field trên MonoBehaviour | — |
-| — | — | PlayerPrefs `Master`, `Music`, `SFX` (float 0–1) |
+| `WeaponDefinition` (Main, W01–W06) | `WeaponRuntime` trong `BuildState` | — |
+| `TomeDefinition` (T01–T12) | `TomeRuntime` (ID, cấp) trong `BuildState` | — |
+| `StatFormulaConfig` (công thức Provisional, có `Default`) | `StatFormula` | — |
+| `MapDefinition` (component trên map prefab) | — | — |
+| `BossDefinition` | `BossController` | — |
+| `SpawnConfig`, `ProgressionConfig` (chưa gán asset, chạy `Default`) | `SpawnerStats`, `PlayerLevel`, `StarPowerController` | — |
+| Prefab player (stat gốc B01–B05), quái, đạn | `PlayerStats` lấy stat gốc từ prefab | — |
+| — | `RunStats`, `RunResult` | Supabase `scores` (mục 5a) |
+| — | — | PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName` |
 
-Nơi đặt tham số Balancing của GDD. Chuyển số viết cứng vào data là việc của session refactor (`ARCH-DATA`); bảng này cập nhật theo.
+`StatType` (số được lưu trong asset, không đánh số lại): Damage, AttackSpeed, ProjectileCount, Knockback, Area, ProjectileSpeed, MaxHp, HpRegen, MoveSpeed, DashCooldown, MagnetRange, ExpGain, TravelDistance, TickRate, Duration.
+
+Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 
 | B | Nơi đặt hiện tại |
 | --- | --- |
-| B01–B04 | `PlayerController`: `_playerSpeed`, `_dashBoost`, `_dashTime`, `_dashCoolDown` (map prefab) |
+| B01–B04 | `PlayerController`: `_playerSpeed`, `_dashBoost`, `_dashTime`, `_dashCoolDown` (map prefab); `PlayerStats` đọc làm giá trị gốc |
 | B05 | `PlayerDamageReceiver._maxHp` (map prefab) |
-| B06 | `WeaponStats.bulletSpeed`; `BulletBase._lifeTime` (prefab đạn) |
-| B07 | Viết cứng `5f` trong `SwitchWeapon.SwitchingEnd` |
-| B08 | `WeaponStats.dmg`, `atkSpeed` |
-| B09 | Chưa có (`CMB-2` chưa triển khai) |
-| B10 | `EnemyController._enemyAtkRange` (so với `sqrMagnitude`, nên là bình phương khoảng cách) |
-| B11 | Prefab địch: `_maxHp`, `_enemySpeed`, `_minDmg`, `_maxDmg` |
-| B12 | Viết cứng `4f` trong `ZombieBoss.RandomSkills` |
-| B13 | `ZombieBoss`: `_throwTrees`, `_shootDamage`, `_bulletSpeed`, `_standTimes`; khoảng giữa hai cây viết cứng `0.5f` |
-| B14 | `ZombieBoss`: `_dashSpeed`, `_dashDuration`, `_dashCoolDown` |
-| B15 | `ProgressionConfig.ExpPerMiniBossKill`; boss dùng chung `ZombieDrop` với zombie |
-| B16–B22 | `SpawnConfig`; giá trị đầu `SpawnerStats.SpawnTime`, `MaxEnemy`, `MaxMiniBoss` |
-| B23, B24 | `ProgressionConfig.ExpPerEnemyKill`, `MaxExpMultiplier`; EXP cấp 2 viết cứng trong `PlayerLevel._playerMaxExp` |
-| B25 | Viết cứng trong `UpgradeOption.Picked`; sàn dash viết cứng `1.5f` trong `PlayerController.ReduceDashCoolDown` |
-| B26, B27 | `ProgressionConfig.HealDropThreshold`, `HealPickUpAmount` |
-| B28 | Bán kính collider `Magnet` (prefab player); tốc độ hút viết cứng `3f` trong `LittleStar.Attractive` |
-| B29 | Viết cứng `20` trong `StarText.EventTextUpdate` |
+| B06, B08 | `WeaponStats` (`Pistol.asset`, `Rifle.asset`); `BulletBase._lifeTime` |
+| B07, B29 | `ProgressionConfig` (`StarsPerPower`; thời gian Star Power viết cứng `5f` trong `SwitchWeapon` tới khi `StarPowerController` có) |
+| B09–B14 | Như v1.0 (prefab quái, `ZombieBoss`) |
+| B15, B23, B24, B26, B27 | `ProgressionConfig` |
+| B16–B22 | `SpawnConfig` |
+| B25 | Bỏ; giá trị cũ còn viết cứng trong `UpgradeOption.Picked` tới khi `UpgradePool` thay |
+| B28 | Collider `Magnet` (prefab) nhân hệ số Magnet Range; tốc độ hút `3f` trong `LittleStar` |
+| B32 | `PlayerStats._baseHpRegen` (mặc định 0) |
+| B33, B35–B38, B43 | `WeaponDefinition` (chưa có asset) |
+| B34 | `TomeDefinition` (chưa có asset) |
+| B39 | `StatFormulaConfig` (Provisional) |
+| B40 | Map prefab |
+| B41, B42 | Prefab quái (chưa có) |
 
 ## 5a. Leaderboard (Supabase)
-Bảng `scores` (đề xuất, chờ chốt P12–P14 của GDD trước khi tạo):
+Bảng `scores` (chưa tạo; GDD P12–P14 đã chốt ở v2.0):
 
 | Cột | Kiểu | Ghi chú |
 | --- | --- | --- |
 | `id` | `bigint` identity | Khóa chính |
-| `player_name` | `text` | Kiểm tra độ dài, ký tự theo P12 / B30 |
-| `map_id` | `text` | ID ổn định của map (`jungle`, `desert`), không dùng index dropdown |
+| `run_id` | `uuid` unique | Chống trùng khi Gửi lại (`LDB-6`) |
+| `player_name` | `text` | 1–12 ký tự sau trim (`LDB-8`); kiểm tra bằng `char_length` |
+| `map_id` | `text` | `jungle`, `desert`, `dungeon` (từ `MapDefinition`) |
 | `wave` | `int` | ≥ 1 |
 | `survival_seconds` | `real` | ≥ 0 |
-| `created_at` | `timestamptz` default `now()` | Phân định khi bằng nhau (P14) |
-| `game_version` | `text` | Lọc khi đổi cân bằng |
+| `kills` | `int` | ≥ 0 |
+| `player_level` | `int` | ≥ 1 |
+| `final_build` | `jsonb` | `{ "main": {"id","level"}, "subs": [...], "tomes": [...] }`; kích thước giới hạn |
+| `game_version` | `text` | `Application.version` |
+| `created_at` | `timestamptz` default `now()` | Phân định khi bằng nhau (`LDB-4`) |
 
-- Đọc: `GET /rest/v1/scores?map_id=eq.<map>&order=wave.desc,survival_seconds.desc,created_at.asc&limit=10`.
-- Ghi: `POST /rest/v1/rpc/submit_score`; hàm kiểm tra `wave <= floor(survival_seconds / wave_duration) + 1 + dung sai (B31)`, tên, map, và giới hạn tần suất theo IP (B31), rồi `insert`.
-- Index `(map_id, wave desc, survival_seconds desc)`.
-- Map ID là chuỗi cố định gắn với map prefab, không dựa vào thứ tự dropdown (`ARCH-ID`).
+- Đọc top 10: `GET /rest/v1/scores?select=player_name,wave,survival_seconds,kills,player_level,final_build,created_at&map_id=eq.<map>&order=wave.desc,survival_seconds.desc,created_at.asc&limit=10`.
+- Ghi: `POST /rest/v1/rpc/submit_score` với toàn bộ `RunResult`; hàm kiểm tra tên, map, `wave <= floor(survival_seconds / wave_duration) + 1 + dung sai`, tần suất (B31), kích thước `final_build`; `insert ... on conflict (run_id) do nothing`; trả `{status: "accepted" | "duplicate" | "rejected", reason, rank}`. Hạng = số dòng xếp trên + 1 cùng map.
+- Ánh xạ trạng thái client: HTTP lỗi / timeout → `NetworkError` (cho Gửi lại); `rejected` → `Rejected` (không Gửi lại); `accepted` / `duplicate` → `Submitted` kèm hạng.
+- Index `(map_id, wave desc, survival_seconds desc, created_at asc)`.
 
-## 6. Công thức
-- Sát thương đạn player = `WeaponStats.dmg` + tổng nâng cấp Damage (cộng thẳng, GDD `LVL-3`). Không có giáp, chí mạng hay giảm sát thương.
-- Sát thương chạm mỗi lần = ngẫu nhiên đều trong `[_minDmg, _maxDmg)` của loại địch.
-- HP sau sát thương: `clamp(HP - dmg, 0, MaxHp)`; HP = 0 thì `OnDeath`.
-- EXP: `exp += gain`; `exp >= maxExp` thì `exp -= maxExp`, `maxExp *= MaxExpMultiplier` (một cấp mỗi lần nhận, GDD P04).
-- Nhịp spawn sau mỗi wave: `t -= decrease`; nếu `t <= threshold` thì `t -= extra`; `t = max(t, minSpawnTime)`.
-- Hồi chiêu dash khi chọn nâng cấp: nếu `cd > 1.5` thì `cd -= cd * 0.05` (kiểm tra trước khi trừ, nên có thể xuống dưới 1,5 một chút).
-- Thời gian sống: cộng `Time.deltaTime` (scaled) khi lượt đang chạy, nên không tính lúc dừng; chờ chốt GDD P14.
-- Max HP khi chọn nâng cấp: `max += max * 0.1`; HP hiện tại giữ nguyên (GDD P02).
+## 6. Công thức (Provisional trừ khi ghi khác)
+Mọi công thức dưới đây nằm ở `StatFormula` / `StatFormulaConfig`; GDD P22–P27 chốt thì sửa ở đó.
+- Stat cuối (P22): `(gốc + tổng cộng thẳng) × (1 + tổng %)`; Star Power nhân sau cùng (B39).
+- Nhịp tấn công (P24): `nhịp = nhịp gốc / (1 + tổng % Attack Speed)`, sàn kỹ thuật 1 frame (không phải luật; vũ khí bắn nhiều lần trong một frame nếu nhịp ngắn hơn frame thì cộng dồn thời gian, không mất lượt).
+- Dash Cooldown (P25): `gốc / (1 + mức × cấp T10)`; không bao giờ âm.
+- Knockback (P26): `lực = gốc × (1 + tổng %) × (1 − kháng)`, boss kháng 1.
+- Projectile Count (P27): `số = gốc + tổng cộng thẳng` (số nguyên).
+- HP Regen (`PLY-5`): mỗi frame `hp = min(hp + regen × dt, max)`; thông báo HUD tối đa 10 lần/giây.
+- EXP (`LVL-1`): `exp += gain × ExpGain`; lặp `while (exp >= maxExp) { exp -= maxExp; maxExp *= hệ số; cấp chờ++ }` (P04 Provisional (a)).
+- Sát thương đạn, sát thương chạm, HP sau sát thương, nhịp spawn: như v1.0.
+- Thời gian sống: cộng `Time.deltaTime` (scaled) khi lượt chạy (`RUN-2`, đã chốt).
 
 ## 7. Performance Budget
-Máy hạng Thấp: máy dev (mục 1), build WebGL chạy trên trình duyệt (ghi tên và phiên bản khi đo). Lấy cột khởi điểm của `PERF-BUDGET`, chỉnh cho WebGL. Tất cả Provisional cho tới khi user chốt và có số đo.
+Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thêm điều kiện đo cho v2.0: build đủ 3 Sub Weapon và 3 Tome cấp cao, đang Powered, 300 quái trên Jungle.
 
 | Metric | Ngân sách | Trạng thái | Điều kiện đo |
 | --- | --- | --- | --- |
-| Target FPS | 60 (16,67 ms) | Provisional | Build WebGL Release, trình duyệt trên máy dev, tab ở foreground |
-| Frame time p95 khi chơi | ≤ 16,67 ms | Provisional | Wave nặng nhất đạt được (đợt boss sau wave 20 hoặc khi chạm trần zombie), sau 5 phút chơi |
-| CPU main thread | ≤ ~11 ms (~65% frame) | Provisional | Profiler, cùng điều kiện |
-| GPU frame time | ≤ ~11,5 ms (~70% frame) | Provisional | `FrameTimingManager` |
-| Gai frame khi chơi | Không frame nào > 33 ms | Provisional | Ngoài lúc chuyển map |
-| GC Alloc khi chơi | 0 B/frame trên hot path do code dự án kiểm soát | Provisional | Profiler (GC Alloc), đang bắn liên tục |
-| RAM đỉnh (WASM heap + JS) | ≤ ~400 MB | Provisional | Memory Profiler, sau khi chơi cả hai map |
-| Texture memory | ≤ ~150 MB | Provisional | Một map |
-| Tải trang → Main Menu | ≤ 10 s | Provisional | Cache trống, mạng gia đình |
-| Bắt đầu lượt / Retry | ≤ 1 s | Provisional | Log thời gian Instantiate map |
-| Batches | ≤ ~100 | Provisional | Frame Debugger, wave nặng nhất |
-| Dung lượng build | ≤ ~50 MB nén (Brotli/Gzip) | Provisional | Build Report; kiểm tra giới hạn upload hiện tại của itch.io |
-| Gửi kết quả / tải top 10 | ≤ 2 s p95 | Provisional | Network tab của trình duyệt |
-| Số entity đỉnh | Trong khoảng Profile (≤ 300) | Provisional | Đếm object active trong pool |
+| Target FPS | 60 (16,67 ms) | Provisional | Build WebGL Release, trình duyệt trên máy dev |
+| Frame time p95 khi chơi | ≤ 16,67 ms | Provisional | Điều kiện v2.0 ở trên, sau 5 phút |
+| CPU main thread | ≤ ~11 ms | Provisional | Profiler |
+| GPU frame time | ≤ ~11,5 ms | Provisional | `FrameTimingManager` |
+| Gai frame khi chơi | Không frame nào > 33 ms | Provisional | Ngoài lúc chuyển map và lên cấp |
+| GC Alloc khi chơi | 0 B/frame trên hot path do code dự án kiểm soát | Provisional | Profiler, đang bắn và vũ khí phụ hoạt động |
+| Flow field | ≤ 1 ms mỗi lần tính lại | Provisional | Profiler marker, map lớn nhất |
+| Tìm mục tiêu + AoE | ≤ 0,5 ms/frame tổng | Provisional | 300 quái, 3 Sub Weapon |
+| RAM đỉnh (WASM heap + JS) | ≤ ~400 MB | Provisional | Memory Profiler |
+| Tải trang → Main Menu | ≤ 10 s | Provisional | Cache trống |
+| Bắt đầu lượt / Retry | ≤ 1 s | Provisional | Gồm dựng lưới điều hướng |
+| Batches | ≤ ~100 | Provisional | Frame Debugger |
+| Dung lượng build | ≤ ~50 MB nén | Provisional | Build Report |
+| Gửi kết quả / tải top 10 | ≤ 2 s p95 | Provisional | Network tab |
 
 ## 8. Rủi ro kỹ thuật
-| Rủi ro | Ảnh hưởng | Cách kiểm chứng sớm |
+| Rủi ro | Ảnh hưởng | Cách kiểm chứng sớm / đề xuất |
 | --- | --- | --- |
-| `PlayerLevel` là singleton nằm trong map prefab; Retry tạo bản mới tự `Destroy`, chỉ chạy được nhờ Destroy trễ cuối frame của bản cũ | Thứ tự Destroy đổi là mất EXP hoặc tham chiếu chết | Play Mode: Retry nhiều lần, kiểm tra `PlayerLevel.Instance` và thanh EXP |
-| Event `EnemyHpBar` gửi tới mọi thanh máu mỗi lần trúng đạn, mỗi thanh tự so target | O(N) mỗi phát trúng, N tới hàng trăm | Profiler ở wave đông; đổi sang gọi thẳng thanh máu của địch đó |
-| `AudioManager.GetSound` tạo coroutine + `WaitUntil` mỗi phát bắn | GC Alloc và coroutine trên hot path (Rifle 5 phát/s) | Profiler GC Alloc khi giữ chuột |
-| `AudioManager.LoopMusic` không phát bài kế tiếp | Hết bài là im lặng | Chơi quá độ dài một bài nhạc |
-| Payload EventBus là `object[]` | Cấp phát mỗi `Notify` có tham số; sai kiểu chỉ lộ lúc chạy | Profiler GC Alloc |
-| `EnemyController._enemyAtkRange` so với `sqrMagnitude` | Khoảng dừng thật là căn bậc hai của giá trị nhập; liên quan GDD P08 | Đọc lại khi chốt P08 |
-| Zombie không có trần số lượng (GDD P05) | Vượt Profile 300 entity ở wave muộn | Chơi tới wave 30+, đếm entity |
-| WebGL single-thread, GC chậm hơn Standalone | Gai frame khi wave đông; GC Alloc trên hot path (audio, EventBus) nặng hơn | Build WebGL sớm, đo wave 20+ |
-| `Esc` bị trình duyệt dùng (thoát fullscreen, nhả con trỏ) | Không tạm dừng được (GDD P15) | Thử trên itch.io ở fullscreen |
-| Audio WebGL chỉ phát sau tương tác đầu tiên của người chơi | Nhạc menu không phát lúc tải trang | Mở build WebGL, nghe nhạc menu |
-| Khóa anon public, RLS sai | Người ngoài sửa / xóa bảng | Thử `PATCH`/`DELETE` bằng khóa anon, phải bị từ chối |
-| Supabase free tier tạm dừng project khi không dùng một thời gian | Leaderboard lỗi tải | Kiểm tra chính sách hiện tại của Supabase; UI báo lỗi tải (GDD `LDB-6`) |
-| Physics 2D trigger cho mọi đạn, zombie, sao | Chi phí physics tăng theo entity | Profiler Physics2D ở wave đông |
+| Tăng trưởng không giới hạn (`BLD-4`): Projectile Count, Attack Speed lớn | Số projectile và lần đánh mỗi giây tăng không trần → vượt 300 entity, frame time | Đo ở cấp cao; nếu vượt, đề xuất user (không tự thêm trần): gộp projectile, giới hạn kỹ thuật số projectile active rồi tăng sát thương bù |
+| Movement Speed, Projectile Speed lớn | Xuyên vật cản / xuyên địch giữa hai bước physics | Rigidbody2D player và projectile dùng Continuous collision; projectile nhanh dùng raycast theo bước |
+| Dash Cooldown tiệm cận 0 (GDD P25) | Bất tử liên tục | Đã ghi P25 cho user |
+| Flow field trên map lớn | Tính lại tốn CPU | Lưới thô (0,5–1 unit/ô), tính lại theo chu kỳ; đo marker |
+| Knockback đẩy quái vào vật cản / ra khỏi lưới | Quái kẹt | Knockback qua Rigidbody2D (physics chặn vật cản); hết knockback quay lại đọc flow field |
+| `EnemyRegistry` duyệt tuyến tính | O(N) mỗi lần tìm | N ≤ 300, vài lần/giây: chấp nhận; đo trước khi đổi |
+| `PlayerLevel` singleton trong map prefab; Retry dựa vào Destroy trễ | Mất EXP / tham chiếu chết | Play Mode Retry nhiều lần |
+| `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | O(N) × số phát (nhiều hơn với Sub Weapon) | Đổi sang gọi thẳng thanh máu của quái đó (việc UI Agent) |
+| `AudioManager.GetSound` tạo coroutine mỗi phát | GC Alloc trên hot path, tăng theo vũ khí phụ | Profiler |
+| Payload EventBus `object[]` | Cấp phát mỗi Notify có tham số | Không Notify mỗi frame; UI đọc property |
+| Đăng ký event của object trong map prefab | Rò rỉ / gọi trùng sau Retry | Mọi `Sub` trong map có `Unsub` đối xứng; test Retry 5 lần |
+| Zombie không có trần (P05) | Vượt Profile | Đếm entity wave muộn |
+| WebGL single-thread, GC chậm | Gai frame | Build WebGL sớm |
+| `Esc` trên trình duyệt (P15), audio cần tương tác đầu | Không tạm dừng / không nhạc | Thử trên itch.io |
+| Khóa anon public, RLS sai | Sửa / xóa bảng | Thử `PATCH`/`DELETE` bằng anon |
+| Supabase free tier tạm dừng | Lỗi tải | UI báo lỗi (`LDB-6`) |
+| Hai agent cùng sửa file | Ghi đè | Phân quyền file mục 9 |
 
-## 9. Decision Log
+## 9. Phân quyền file giữa các agent
+| Vùng | Chủ | Ghi chú |
+| --- | --- | --- |
+| `Assets/00Script/UI/**`, `UIStateMain`, scene `NewScene.unity` (phần Canvas), asset UI/Art, font | UI Agent | Gameplay Agent không sửa; cần hook thì ghi vào `docs/UI-Contract.md` |
+| `SwitchWeapon.cs`, `StarText.cs`, `MusicManager.cs`, `SpawnMap.cs`, `EnemyController.cs`, `LittleStar.cs`, `SpawnerStats.cs`, `ProgressionConfig.cs`, `EventKeys.cs`, `CrossHairController.cs` | UI Agent đang sửa dở (chưa commit lúc viết) | Gameplay Agent chỉ sửa sau khi các thay đổi này được commit |
+| `Assets/00Script/Stats/**`, `Build/**`, `Weapon/Sub/**`, `Navigation/**`, `Run/**`, `Leaderboard/**`, `Boss/**` (mới) | Gameplay Agent | |
+| `PlayerController`, `DamageSystem/**`, `Weapon/GunBase`, `Player/PlayerLevel`, `Core/Spawner*` | Gameplay Agent | |
+| Prefab, scene, `.asset` | User (Inspector) | Agent liệt kê việc cần làm, không sửa YAML tay |
+| `docs/GDD.md`, `docs/TDD.md`, `docs/Project Status.md`, `docs/UI-Contract.md` | Gameplay Agent (UI Agent ghi phần UI) | Mỗi bên chỉ sửa mục của mình |
+
+## 10. Kế hoạch triển khai và kiểm chứng
+| Batch | Nội dung | Phụ thuộc | Kiểm chứng |
+| --- | --- | --- | --- |
+| 01 | Audit, GDD v2.0, TDD v2.0, Project Status, UI Contract | — | Review tài liệu |
+| 02 | `StatType`, `StatModifiers`, `StatFormula(Config)`, `PlayerStats`, HP Regen, nối speed / dash cooldown | 01 | Compile; Play Mode: hành vi như cũ khi không có modifier |
+| 03 | `WeaponDefinition`, `WeaponRuntime`, Main Weapon đọc stat, `EnemyRegistry`, Boomerang, Fireball, Magic Aura, knockback | 02 | Play Mode từng vũ khí; Profiler GC |
+| 04 | `TomeDefinition` × 12, `BuildState`, reset lượt | 02, 03 | Play Mode: nhận đủ 3 + 3, Retry reset |
+| 05 | `UpgradePool`, `LevelUpController`, popup placeholder | 04; UI Agent commit phần LevelPopUp | Nhiều cấp một lần; không thẻ trùng |
+| 06 | `StarPowerController`, Rifle, buff Sub Weapon | 03; UI Agent commit `SwitchWeapon` | Refresh khi Powered |
+| 07 | `MapDefinition`, layer `Obstacle`, `FlowField`, quái xuyên vật cản, spawn hợp lệ | 02 | Không kẹt trên map thử; marker flow field |
+| 08 | `BossDefinition`, skill set, Boss Pool, telegraph event | 07 | Đợt boss wave 10 |
+| 09 | `RunController`, `RunStats`, `RunResult`, `LeaderboardService`, Supabase / Mock repo | 04 | Mock: gửi, lỗi, Gửi lại không trùng, Rejected |
+| 10 | Tích hợp UI, smoke test, Retry, đo WebGL | Tất cả | Mục 7 |
+
+Không có test tự động: project không có asmdef nên EditMode test không tham chiếu được `Assembly-CSharp` (Decision Log). Logic thuần (`StatFormula`, `UpgradePool`, `BuildState`) viết tách khỏi MonoBehaviour để thêm test khi có asmdef.
+
+## 11. Decision Log
 | Ngày | Quyết định | Khác base ở đâu (ID) | Lý do | Xem lại khi |
 | --- | --- | --- | --- | --- |
-| 2026-12-04 | Giữ `EventBus` string-key, gom tên key vào `EventKeys` thay vì event channel có kiểu | `ARCH-COMMS`: base ưu tiên gọi trực tiếp hoặc event có kiểu | Code as-built đã dựa vào nó; gom hằng số chặn lỗi gõ sai key với chi phí thấp | Khi thêm hệ thống mới hoặc profiler chỉ ra cấp phát `object[]` |
-| 2026-12-04 | Pooling tự viết thay vì `UnityEngine.Pool` | `PERF-POOLING` | As-built, đủ dùng; đã bỏ cấp phát List mỗi lần Get | Khi đo thấy duyệt list tuyến tính tốn ở pool lớn |
-| 2026-12-04 | Một scene, map là prefab Instantiate / Destroy | `ARCH-BOOTSTRAP` | Game nhỏ, chuyển map nhanh; không cần scene loading async | Khi map lớn làm Instantiate vượt ngân sách "Bắt đầu lượt" |
-| 2026-12-04 | Không asmdef, không DI, singleton cho dịch vụ | `ARCH-RULES` (asmdef từ ngày đầu), `ARCH-BOOTSTRAP` | Team 1 người, ~75 script | Khi compile chậm hoặc thêm test EditMode |
-| 2026-12-04 | Input Manager cũ, `activeInputHandler = Both` | `ARCH-INPUT` | As-built; chỉ chuột + phím trên máy tính (WebGL) | Khi cần rebind phím hoặc gamepad |
-| 2026-12-04 | Số tuning chuyển dần vào `SpawnConfig`, `ProgressionConfig`; khi chưa gán asset thì dùng `Default` bằng số cũ | `ARCH-DATA` | Chỉnh cân bằng không cần sửa code; không đổi hành vi (commit 7b31c06) | Khi gán asset thật trong scene và map prefab |
-| 2026-12-04 | Leaderboard trên Supabase qua REST, không dùng SDK | `ARCH-START-QUESTIONS` câu 1 (mặc định offline), câu 6 | User muốn bảng chung cho người chơi itch.io; mỗi lượt một dòng và xếp hai tiêu chí, UGS / PlayFab chỉ giữ một dòng mỗi người | Khi cần tài khoản hoặc chống gian lận mạnh hơn |
-| 2026-12-04 | Đổi nền tảng PC Standalone → WebGL | Profile, `PERF-BUDGET` | Phát hành trên itch.io để chơi ngay trên trình duyệt | Khi số đo WebGL không đạt ngân sách |
-| 2026-12-04 | Dừng gameplay bằng `Time.timeScale = 0` | 7-UI | Đơn giản, mọi hẹn giờ gameplay dùng scaled time | Khi có UI animation phải chạy lúc dừng |
+| 2026-12-04 | Giữ `EventBus` string-key, gom tên key vào `EventKeys` | `ARCH-COMMS` | Code as-built dựa vào nó | Khi profiler chỉ ra cấp phát `object[]` |
+| 2026-12-04 | Pooling tự viết | `PERF-POOLING` | As-built, đủ dùng | Khi duyệt list tuyến tính tốn ở pool lớn |
+| 2026-12-04 | Một scene, map là prefab Instantiate / Destroy | `ARCH-BOOTSTRAP` | Game nhỏ | Khi Instantiate vượt ngân sách "Bắt đầu lượt" |
+| 2026-12-04 | Không asmdef, không DI, singleton cho dịch vụ | `ARCH-RULES` | Team 1 người | Khi cần EditMode test cho `StatFormula`, `UpgradePool` (v2.0 làm việc này đáng giá hơn) |
+| 2026-12-04 | Input Manager cũ | `ARCH-INPUT` | As-built | Khi cần rebind |
+| 2026-12-04 | Tuning trong `SpawnConfig`, `ProgressionConfig`, có `Default` | `ARCH-DATA` | Chỉnh không sửa code | Khi gán asset thật |
+| 2026-12-04 | Leaderboard Supabase REST | `ARCH-START-QUESTIONS` | Bảng chung, mỗi lượt một dòng, xếp hai tiêu chí | Khi cần tài khoản |
+| 2026-12-04 | WebGL | Profile | itch.io | Khi số đo không đạt |
+| 2026-12-04 | Dừng gameplay bằng `Time.timeScale = 0` | 7-UI | Đơn giản | Khi UI animation phải chạy lúc dừng |
+| 2026-12-04 | Mở rộng kiến trúc hiện có cho v2.0 thay vì viết lại | `ARCH-RULES` | Code nhỏ (~3k dòng), các hệ thống giữ được (pool, EventBus, spawner, UI state); thay riêng phần nâng cấp 4 loại vì không mở rộng được | Khi số hệ thống mới làm EventBus khó theo dõi |
+| 2026-12-04 | Stat bằng enum + mảng modifier, công thức một chỗ | `ARCH-DATA` | Công thức P22–P27 chưa chốt; đọc stat không cấp phát | Khi cần modifier có điều kiện / thời hạn riêng |
+| 2026-12-04 | `PlayerStats` thêm lúc chạy (`AddComponent`) nếu prefab chưa có | `ARCH-DATA` | Không sửa 4 map prefab bằng tay; stat gốc vẫn đọc từ field prefab cũ | Khi user thêm component vào prefab |
+| 2026-12-04 | Flow field dùng chung cho điều hướng | `ARCH-*` (không có pathfinding trong base) | 300 quái, một đích (player): một BFS mỗi chu kỳ rẻ hơn A* mỗi quái; NavMesh 2D cần package ngoài | Khi có quái cần đích khác player |
+| 2026-12-04 | Chống gửi trùng bằng `run_id` do client sinh | 6-NET | Gửi lại an toàn, không cần tài khoản | Khi cần chống gian lận mạnh hơn |
