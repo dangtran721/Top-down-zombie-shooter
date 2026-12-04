@@ -31,7 +31,10 @@ public class EnemySpawner : MonoBehaviour
     }
     public void MiniBossSpawner(Vector3 SpawnPos, Transform PlayerPos)
     {
-        GameObject MiniBoss = ObjectPooling.Instant.GetObjects(_miniBossPrefaps[0]);
+        // Chọn ngẫu nhiên trong Boss Pool (GDD BOS-1). Tạm thời pool chung mọi map là danh sách này;
+        // pool theo map đi cùng MapDefinition ở Batch 07
+        GameObject prefab = _miniBossPrefaps[Random.Range(0, _miniBossPrefaps.Length)];
+        GameObject MiniBoss = ObjectPooling.Instant.GetObjects(prefab);
         MiniBoss.transform.position = SpawnPos;
         MiniBoss.transform.parent = this.transform;
         MiniBoss.gameObject.SetActive(true);
@@ -40,6 +43,10 @@ public class EnemySpawner : MonoBehaviour
         if (MiniBoss.TryGetComponent<EnemyController>(out var ctrl))
         {
             ctrl.PlayerPos = PlayerPos;
+        }
+        if (MiniBoss.TryGetComponent<BossDamageReceiver>(out var boss))
+        {
+            BossRegistry.Register(boss);
         }
         _enemyHP.MiniBossHPBarSpawn(MiniBoss, SpawnPos); 
     }  

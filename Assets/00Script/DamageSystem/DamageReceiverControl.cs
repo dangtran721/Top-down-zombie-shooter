@@ -21,13 +21,13 @@ public abstract class DamageReceiverControl : MonoBehaviour
         _faction = DefautFaction();
         _currentHeal = _maxHp;
     }
-    void OnEnable()
+    protected virtual void OnEnable()
     {
         _currentHeal = _maxHp;
         // Vũ khí tự nhắm tìm mục tiêu trong danh sách này (GDD WPN-6)
         if (DefautFaction() == Faction.Enemy) EnemyRegistry.Register(this);
     }
-    void OnDisable()
+    protected virtual void OnDisable()
     {
         if (DefautFaction() == Faction.Enemy) EnemyRegistry.Unregister(this);
     }

@@ -9,11 +9,14 @@ public class ZombieBoss : EnemyController
     _dashSpeed = 15, _standTimes = 1.5f;
 
     [SerializeField] int _throwTrees = 3;
+    [Tooltip("ID trong BossCatalog (GDD BOS-1)")]
+    [SerializeField] string _bossId = "B01";
 
     [SerializeField]
     GameObject _bossBulletPrefaps, _firePos;
     bool _isDashing = false, _isShooting = false, _onCoolDown = false;
     BossDamageReceiver _bossDmgReceiver;
+    public BossDefinition Definition => BossCatalog.Find(_bossId);
 
     [SerializeField] int Rand, temp;
 
@@ -51,6 +54,7 @@ public class ZombieBoss : EnemyController
         MovementLocked = true;
         _isDashing = true;
         rb.linearVelocity = Vector2.zero;
+        this.Telegraph(BossCatalog.k_DashSkill);
         // k có dòng này nó sẽ bị dư vận tốc => k dừng hẳn
 
         // chạy animation + khựng
@@ -87,6 +91,7 @@ public class ZombieBoss : EnemyController
         MovementLocked = true;
         _isShooting = true;
         rb.linearVelocity = Vector2.zero;
+        this.Telegraph(BossCatalog.k_ThrowTreeSkill);
         StandAnimation(_standTimes);
 
         yield return new WaitForSeconds(_standTimes);
@@ -122,6 +127,20 @@ public class ZombieBoss : EnemyController
         }
         MovementLocked = false;
         _isShooting = false;
+    }
+
+    // Báo hiệu trước khi skill gây sát thương, cho UI / FX vẽ cảnh báo (GDD BOS-3)
+    void Telegraph(string skillId)
+    {
+        Vector2 toPlayer = PlayerPos != null ? (Vector2)(PlayerPos.position - this.transform.position) : Vector2.zero;
+        BossRegistry.NotifyTelegraph(new BossTelegraph
+        {
+            InstanceId = _bossDmgReceiver.GetInstanceID(),
+            SkillId = skillId,
+            Seconds = _standTimes,
+            Position = this.transform.position,
+            Direction = toPlayer.normalized,
+        });
     }
 
     IEnumerator RandomSkills()
