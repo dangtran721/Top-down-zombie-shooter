@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 [DefaultExecutionOrder(-990)]
@@ -11,7 +10,12 @@ public abstract class GunBase : MonoBehaviour
     [SerializeField] protected GameObject BulletPrefaps;
     [SerializeField] bool _canShoot = true;
     [SerializeField] protected WeaponStats Stats;
+    // Sát thương của phát gần nhất, chỉ để xem trong Inspector
     public float Damage = 0;
+    // Hai dạng Pistol / Rifle tỏa quạt đều quanh hướng ngắm khi có nhiều viên (GDD P27 Provisional)
+    const float k_SpreadDegrees = 10f;
+    WeaponRuntime _mainWeapon;
+    AttackTimer _timer;
     void Awake()
     {
         if (_firePos == null)
@@ -26,8 +30,10 @@ public abstract class GunBase : MonoBehaviour
     }
     void Start()
     {
-        EventBus.Instance.Sub(EventKeys.k_AddDmg, AddDmg);
-        _canShoot = true;
+        // Pistol và Rifle là hai dạng của một Main Weapon, chung cấp và nâng cấp (GDD WPN-4)
+        PlayerController player = this.GetComponentInParent<PlayerController>();
+        _mainWeapon = PlayerBuild.GetOrAdd(player.gameObject).Build.MainWeapon;
+        _timer.SetReady(this.GetInterval());
         Damage = Stats.dmg;
     }
     public virtual void Update()
@@ -37,18 +43,32 @@ public abstract class GunBase : MonoBehaviour
         this.GunRotation();
     }
 
+    // Nhịp bắn theo AttackTimer: nhịp ngắn hơn một frame vẫn bắn đủ số phát (TDD 5-TICK)
     void ShootCoolDown()
     {
-        if (Input.GetMouseButton(0) && _canShoot == true)
+        if (_mainWeapon == null) return;
+        float interval = this.GetInterval();
+        _timer.Advance(Time.deltaTime);
+        _canShoot = _timer.IsReady(interval);
+        if (!_canShoot) return;
+        if (!Input.GetMouseButton(0))
         {
-            _canShoot = false;
-            
-            this.Shoot();
-            this.FXSpawner();
-            this.SfxSpawner();
-            StartCoroutine(DelayShoot());
+            _timer.HoldReady(interval);
+            return;
         }
 
+        int shots = _timer.Consume(interval);
+        for (int i = 0; i < shots; i++)
+        {
+            this.Shoot();
+        }
+        this.FXSpawner();
+        this.SfxSpawner();
+        _canShoot = false;
+    }
+    float GetInterval()
+    {
+        return _mainWeapon == null ? Stats.atkSpeed : _mainWeapon.GetInterval(Stats.atkSpeed);
     }
     void ShootingAnim()
     {
@@ -61,7 +81,33 @@ public abstract class GunBase : MonoBehaviour
                 _gunShake.WeaponShakeOff();
             }
     }
-    public abstract void Shoot();
+    // Bắn một loạt theo stat Main Weapon: mỗi viên trúng một địch rồi biến mất (GDD WPN-5)
+    public virtual void Shoot()
+    {
+        Damage = _mainWeapon.Get(StatType.Damage, Stats.dmg);
+        float speed = _mainWeapon.Get(StatType.ProjectileSpeed, Stats.bulletSpeed);
+        float knockback = _mainWeapon.Get(StatType.Knockback);
+        int count = Mathf.Max(1, _mainWeapon.GetProjectileCount());
+        Faction faction = this.SetFaction();
+        float firstAngle = -k_SpreadDegrees * (count - 1) * 0.5f;
+        for (int i = 0; i < count; i++)
+        {
+            Quaternion rotation = this.transform.rotation * Quaternion.Euler(0f, 0f, firstAngle + k_SpreadDegrees * i);
+            this.SpawnBullet(rotation, Damage, speed, knockback, faction);
+        }
+    }
+    void SpawnBullet(Quaternion rotation, float damage, float speed, float knockback, Faction faction)
+    {
+        GameObject bullet = ObjectPooling.Instant.GetObjects(BulletPrefaps);
+        bullet.transform.SetPositionAndRotation(FirePos.position, rotation);
+        BulletDamageSender sender = bullet.GetComponent<BulletDamageSender>();
+        // Đặt tốc độ trước khi bật để BulletBase.OnEnable bay đúng tốc độ
+        sender.GetBulletDamage(damage);
+        sender.GetBulletSpeed(speed);
+        sender.SetKnockback(knockback);
+        sender.GetFaction(faction);
+        bullet.SetActive(true);
+    }
 
     public abstract void SfxSpawner();
     public virtual void FXSpawner()
@@ -130,22 +176,10 @@ public abstract class GunBase : MonoBehaviour
         Faction faction = (Shooter != null) ? Shooter.faction : Faction.Player;
         return faction;
     }
-    void AddDmg(object[] data)
+    // Đổi dạng (Pistol ↔ Rifle) thì dạng mới sẵn sàng bắn ngay như trước
+    void OnEnable()
     {
-        Damage += (float)data[0];
-    }
-    IEnumerator DelayShoot()
-    {
-        yield return new WaitForSeconds(Stats.atkSpeed);
-        _canShoot = true;
-    }
-
-    void OnDestroy()
-    {
-        EventBus.Instance.Unsub(EventKeys.k_AddDmg, AddDmg);
-    }
-    void OnDisable()
-    {
+        _timer.SetReady(this.GetInterval());
         _canShoot = true;
     }
 
