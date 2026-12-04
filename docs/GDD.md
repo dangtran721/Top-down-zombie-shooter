@@ -1,6 +1,6 @@
 # GDD – JUST SURVIVE! (working title)
 
-**Phiên bản:** v2.1 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.2 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -33,6 +33,7 @@ Nguồn:
 | D15 | Không có nút Quit (trên web trang không tự đóng được) | 2026-12-04 |
 | D16 | Pause có nút Settings; Back ở Settings về màn đã mở nó (Main Menu hoặc Pause) | 2026-12-04 |
 | R2 | Requirement v2.01–v2.08 ("JUST SURVIVE! — Game Design Update & Gameplay Implementation"), user gửi ngày 2026-12-04. Các luật dưới đây ghi R2 là từ tài liệu này | 2026-12-04 |
+| R2.10 | Requirement Delta v2.10 – Weapon Mechanics & Star Power: user **tạm chốt** P18, P18-B, P19, P20, P21, P26, P27, P37; bỏ Pistol → Rifle | 2026-12-04 |
 | R2.09 | Requirement Delta v2.09 – Core Logic: user **tạm chốt** P01, P02, P04, P08, P09, P22, P24, P25 để tiếp tục làm; xem lại sau playtest | 2026-12-04 |
 
 ## 1. Vision, pillars, core loop
@@ -60,7 +61,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Vũ khí chính không auto-aim; chỉ vũ khí phụ tự nhắm.
 
 ## 3. Scope
-- Bản đầu (MVP v2): map Jungle, Desert (Dungeon khóa, xem P34); main weapon Pistol/Rifle; ưu tiên 3 sub weapon Boomerang, Fireball, Magic Aura; Lightning, Orbiting Blade, Bomb có trong catalog nhưng cơ chế còn Pending; 12 Tome; level up theo Upgrade Pool; Star Power cho mọi vũ khí; vật cản và điều hướng; zombie thường, zombie khó, quái xuyên vật cản; boss hiện có làm baseline; Run Statistics; leaderboard online kèm Final Build.
+- Bản đầu (MVP v2): map Jungle, Desert (Dungeon khóa, xem P34); Main Weapon Pistol; 6 Sub Weapon W01–W06; 12 Tome; level up theo Upgrade Pool; Star Power cho mọi vũ khí; vật cản và điều hướng; zombie thường, zombie khó, quái xuyên vật cản; boss hiện có làm baseline; Run Statistics; leaderboard online kèm Final Build.
 - Sau MVP: Dungeon (P34), catalog quái mở rộng (F02), catalog boss (P30), minimap (F04).
 
 ## 4. Player `PLY`
@@ -73,7 +74,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `PLY-5` HP Regen: hồi HP liên tục theo thời gian với lượng HP/giây bằng stat HP Regen (B32); vẫn hồi khi đang nhận sát thương; theo `PLY-3` (R2).
 - `PLY-6` Player stat trong một lượt: Max HP, Current HP, HP Regen, Movement Speed, Dash Cooldown, Magnet Range, EXP Modifier. Giá trị đầu lượt là giá trị cơ bản (B01, B04, B05, B28, B32); Tome (`TOM`) thay đổi chúng theo `STAT-1`.
 - `PLY-7` Max HP tăng thì Current HP tăng thêm đúng phần chênh lệch, không vượt Max HP mới (R2.09, P02).
-- `STAT-1` Công thức stat (R2.09, P22): `Stat = (Base + tổng Flat) × (1 + tổng %)`. Star Power nhân sau cùng với stat tương thích (hệ số: P18). Riêng hai stat nhịp:
+- `STAT-1` Công thức stat (R2.09, P22): `Stat = (Base + tổng Flat) × (1 + tổng %)`. Star Power nhân sau cùng với stat tương thích (cách cường hóa theo `STP-4`, hệ số B39). Riêng hai stat nhịp:
   - Attack Interval = Base Interval / (1 + tổng % Attack Speed) (R2.09, P24).
   - Dash Cooldown = Base Cooldown / (1 + tổng % Dash Cooldown Modifier); không có sàn (R2.09, P25).
 - Không có stat cap, level cap (`BLD-4`).
@@ -91,15 +92,16 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 6. Vũ khí `WPN`
 - Mục đích: pillar 1, 2, 3. Hybrid combat: Main Weapon tự ngắm tự bắn; Sub Weapon tự đánh (R2).
 - `WPN-1` Main Weapon mặc định ở dạng Pistol.
-- `WPN-2` Trong Star Power (`STP`), Main Weapon đổi sang dạng Rifle; hết Star Power về Pistol.
+- `WPN-2` (đã bỏ ở v2.2: Pistol đổi sang Rifle khi Powered; xem Changelog.) Main Weapon luôn là Pistol (R2.10).
 - `WPN-3` Star Power kích hoạt lại khi đang Powered: thời gian đặt lại về đủ (D06; luật gốc ở `STP-3`).
-- `WPN-4` Pistol và Rifle là hai dạng của một Main Weapon: chung cấp, chung lịch sử nâng cấp, chung modifier tương thích; không chiếm hai ô.
-- `WPN-5` Đạn Main Weapon bay theo hướng ngắm, gây sát thương lên địch đầu tiên trúng phải rồi biến mất; mặc định không xuyên. Projectile Count tăng số viên, mỗi viên vẫn chỉ trúng một địch. Cách xếp nhiều viên: P27.
+- `WPN-4` Main Weapon có một cấp, một lịch sử nâng cấp và modifier riêng trong cả lượt; vào hay ra Star Power không tạo vũ khí mới, không mất cấp hay nâng cấp (R2.10).
+- `WPN-5` Đạn Main Weapon bay theo hướng ngắm, gây sát thương lên địch đầu tiên trúng phải rồi biến mất; mặc định không xuyên.
+- `WPN-9` Projectile Count của Main Weapon: mỗi lượt tấn công bắn đủ số viên **lần lượt**, cùng một hướng; mỗi viên vẫn chỉ trúng một địch (R2.10, chốt tạm P27). Nhịp giữa hai viên trong lượt (Shot Interval, B47) khác nhịp giữa hai lượt (Attack Interval). Hướng của cả lượt và cách xử lý khi chuỗi dài hơn Attack Interval: P43. Không có trần số viên.
 - Mỗi dạng có sát thương, nhịp bắn, tốc độ đạn riêng (B06, B08).
-- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu ưu tiên địch gần player nhất; không có mục tiêu hợp lệ thì chờ, không tốn lượt. Vũ khí không cần mục tiêu (Magic Aura) dùng cơ chế riêng. Tầm tìm mục tiêu: P37.
+- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu (Boomerang, Fireball, Lightning) chỉ nhắm địch trong Targeting Range riêng của vũ khí (B43), ưu tiên địch gần player nhất; không có mục tiêu hợp lệ thì chờ, không tốn lượt (R2.10, chốt tạm P37). Magic Aura, Orbiting Blade, Bomb không cần mục tiêu.
 - `WPN-7` Nâng cấp Weapon (cả Main Weapon): +1 cấp và tăng **một** thuộc tính rút ngẫu nhiên trong danh sách thuộc tính hợp lệ của vũ khí đó; không tăng thuộc tính không tương thích; mức tăng mỗi thuộc tính lấy từ cấu hình (B33). Hai vũ khí cùng cấp có thể có thuộc tính khác nhau. Danh sách thuộc tính từng vũ khí: P16.
 - `WPN-8` Vũ khí và vật cản: tùy vũ khí, không mặc định mọi đạn bị chặn hay xuyên. Xem P17.
-- Star Power ảnh hưởng mọi Sub Weapon (`STP-4`).
+- Star Power cường hóa mọi vũ khí, mỗi vũ khí theo cách riêng (`STP-4`).
 
 ### Catalog Sub Weapon
 | ID | Tên | Luật đã chốt | Chưa chốt |
@@ -107,11 +109,11 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | W01 | Boomerang | Nhắm địch gần nhất; bay ra rồi quay về **vị trí hiện tại** của player; xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
 | W02 | Fireball | Nhắm địch gần nhất; bay tới, nổ khi chạm địch; sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng | P16; B36 |
 | W03 | Magic Aura | Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu | Tương tác knockback với nhịp sát thương (P26); P16; B37 |
-| W04 | Lightning | Có trong catalog; tự đánh bằng sét | Cơ chế: P19 |
-| W05 | Orbiting Blade | Có trong catalog; lưỡi dao xoay quanh player | Cơ chế: P20 |
-| W06 | Bomb | Có trong catalog; bom tự động gây sát thương diện rộng | Cơ chế: P21 |
+| W04 | Lightning | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch hợp lệ kế tiếp; không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19) | Chọn địch kế tiếp (Provisional: địch chưa bị đánh gần địch vừa bị đánh nhất, trong Chain Range); giảm sát thương qua mỗi lần truyền (P39); B44 |
+| W05 | Orbiting Blade | Lưỡi dao xoay liên tục quanh player, đi theo player; gây sát thương khi chạm địch; mỗi địch có hồi chiêu nhận sát thương riêng với vũ khí này, không trúng mỗi frame; không cần mục tiêu (R2.10, chốt tạm P20) | Provisional: các lưỡi chia đều quỹ đạo, chung hồi chiêu theo từng địch; quan hệ Attack Speed, Rotation Speed, Hit Cooldown (P40); B45 |
+| W06 | Bomb | Tự thả bom tại vị trí player lúc thả; bom đứng yên tại chỗ, nổ sau Fuse Duration, sát thương diện rộng; không cần mục tiêu, không cần địch ở gần (R2.10, chốt tạm P21) | Provisional: sát thương đồng đều trong vùng; cách xếp nhiều bom, khoảng cách giữa các lần nổ (P41); B46 |
 
-- Chưa chốt: P16, P17, P19–P21, P26, P27, P37, B06, B08, B33, B35–B38.
+- Chưa chốt: P16, P17, P39–P41, P43, B06, B08, B33, B35–B38, B43–B47.
 
 ## 7. Tome `TOM`
 - Mục đích: pillar 3. Tome là nâng cấp thuộc tính dùng chung cho build (R2).
@@ -124,7 +126,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | --- | --- | --- | --- | --- |
 | T01 | Damage | Sát thương | Weapon tương thích | |
 | T02 | Attack Speed | Tốc độ tấn công | Weapon tương thích | `STAT-1` |
-| T03 | Projectile Count | Số projectile | Weapon tương thích | P27 |
+| T03 | Projectile Count | Số projectile | Weapon tương thích | `WPN-9` |
 | T04 | Knockback | **Lực** đẩy lùi, không phải xác suất | Weapon tương thích | P26 |
 | T05 | Area | Vùng ảnh hưởng | Weapon tương thích | |
 | T06 | Projectile Speed | Tốc độ projectile | Weapon tương thích | |
@@ -135,16 +137,16 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | T11 | Magnet | Tầm hút vật phẩm | Player | |
 | T12 | EXP | Lượng EXP nhận | Player | `LVL-6` |
 
-- Chưa chốt: P23, P26, P27, B34.
+- Chưa chốt: P23, B34.
 
 ## 8. Chiến đấu `CMB`
 - Mục đích: pillar 1, 2.
 - Hai phe: Player và Enemy. Đạn và đòn đánh không gây sát thương cho cùng phe; đạn đi xuyên qua đơn vị cùng phe.
 - `CMB-1` Đạn Main Weapon trúng đơn vị phe kia: trừ HP đúng bằng sát thương của viên, viên biến mất (`WPN-5`). Sub Weapon theo luật riêng trong catalog.
 - `CMB-2` Sát thương chạm: khi player nằm trong tầm đánh của quái (B10), cứ mỗi nhịp (B09) quái gây sát thương một lần; collider không cần chạm thật (R2.09, P08). Sát thương mỗi lần ngẫu nhiên trong khoảng của loại quái (B11) (D03).
-- `CMB-3` Knockback: đòn có lực knockback đẩy địch lùi ra xa nguồn đòn theo lực đó. Áp lên boss thế nào, cách tính: P26.
+- `CMB-3` Knockback: đòn có lực knockback đẩy địch lùi ra xa nguồn đòn. Boss chịu knockback nhưng lực giảm theo hệ số kháng cố định, không mặc định miễn nhiễm (R2.10, chốt tạm P26); quái thường cũng có thể có kháng (B42). Knockback khi boss đang dùng skill: P42.
 - HP của địch về 0: chết ngay, rơi item (`ITM-1`), cho EXP (`LVL-1`), cộng 1 kill (`RUN-1`). Mỗi lần chết chỉ thưởng một lần, kể cả khi nhiều đòn trúng cùng frame.
-- Chưa chốt: P26, B09.
+- Chưa chốt: P42, B09, B42.
 
 ## 9. Địch `ENM`
 - Mục đích: pillar 1, 4. Hình ảnh không giới hạn ở zombie (R2).
@@ -197,10 +199,22 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 13. Star Power `STP`
 - Mục đích: pillar 2. Trạng thái cường hóa tạm thời của hệ thống vũ khí (R2).
 - `STP-1` Nhặt sao (`ITM-3`); cứ đủ số sao (B29) thì tự kích hoạt Star Power trong một khoảng thời gian (B07). Giá trị thử: 20 sao, 5 giây (baseline v1.x, không phải số chốt).
-- `STP-2` Khi Powered: Main Weapon ở dạng Rifle (`WPN-2`) và mọi Sub Weapon được cường hóa; hệ số Star Power nhân sau cùng với stat tương thích (`STAT-1`). Hết thời gian thì mọi vũ khí về trạng thái thường. Không phải tiến hóa vĩnh viễn.
+- `STP-2` Khi Powered: Main Weapon (Pistol) phóng to về hình ảnh và được cường hóa; mọi Sub Weapon được cường hóa theo `STP-4`. Hết Star Power: mọi vũ khí về kích thước và trạng thái thường; cấp, nâng cấp, modifier giữ nguyên. Phóng to hình ảnh không đổi collider gameplay (R2.10).
 - `STP-3` Kích hoạt lại khi đang Powered: thời gian đặt lại về đủ, không cộng dồn (D06).
-- `STP-4` Cường hóa Sub Weapon: dạng Powered riêng hay buff chung, hệ số, ngưỡng sao tăng dần, vũ khí mới nhận giữa lúc Powered: P18. Bản prototype dùng modifier thử chung, ghi Provisional.
-- Chưa chốt: P18, B07, B29, B39.
+- `STP-4` Mỗi vũ khí có cách cường hóa riêng, cấu hình theo từng vũ khí; không dùng một modifier chung cho mọi vũ khí. Hệ số: B39 (R2.10, chốt tạm P18).
+
+| Vũ khí | Khi Powered |
+| --- | --- |
+| Main Weapon | Pistol phóng to; hướng cường hóa đề xuất: Damage, Attack Speed |
+| Boomerang | Tăng Projectile Count |
+| Fireball | Tăng vùng nổ |
+| Magic Aura | Tăng vùng và tần suất sát thương |
+| Lightning | Tăng Chain Count |
+| Orbiting Blade | Tăng số lưỡi và tốc độ quay |
+| Bomb | Tăng số lần nổ |
+
+- `STP-5` Nhận vũ khí mới khi đang Powered: vũ khí đó được cường hóa ngay, dùng thời gian Star Power còn lại; không reset hay kéo dài Star Power. Cường hóa được áp và gỡ đúng một lần mỗi lần Powered, không cộng dồn khi refresh (R2.10, chốt tạm P18-B). Projectile, bom, đòn đánh đã tạo trước khi trạng thái Powered đổi: P38.
+- Chưa chốt: P38, B07, B29, B39.
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
@@ -336,16 +350,16 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 | P15 | Trung bình | FLW | Trên trình duyệt, `Esc` dùng để thoát fullscreen và nhả con trỏ, có thể không tới được game | (a) Thêm phím `P` tạm dừng, giữ `Esc` khi trình duyệt cho phép; (b) tự tạm dừng khi tab mất focus | `FLW-2` trên WebGL | 2026-12-04 | |
 | P16 | Cao | WPN | Danh sách thuộc tính nâng cấp hợp lệ của từng vũ khí (kể cả Main Weapon) | Provisional: Main = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback; Boomerang = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback, Travel Distance; Fireball = Damage, Attack Speed, Area, Projectile Count, Projectile Speed, Knockback; Aura = Damage, Tick Rate, Area, Knockback | Chốt `WPN-7` | 2026-12-04 | |
 | P17 | Cao | WPN, NAV | Projectile từng vũ khí với vật cản: bị chặn, xuyên, hay nổ | Provisional: đạn Main Weapon và Fireball bị chặn (Fireball nổ tại chỗ); Boomerang xuyên vật cản; Aura, Orbiting Blade không bị ảnh hưởng | `WPN-8`, `NAV-4` | 2026-12-04 | |
-| P18 | Cao | STP | Star Power với Sub Weapon: dạng Powered riêng hay buff chung; hệ số sát thương, tốc đánh, số projectile, vùng; ngưỡng sao tăng dần; vũ khí nhận giữa lúc Powered; stacking | Provisional: buff chung cho mọi Sub Weapon (B39), vũ khí nhận giữa lúc Powered được buff ngay, ngưỡng sao cố định | Chốt `STP-4` | 2026-12-04 | |
-| P19 | Trung bình | WPN | Cơ chế Lightning: cách đánh, số mục tiêu, chain, vùng | Provisional: đánh trúng ngay địch gần nhất, nhảy tới N địch kế cận | W04 | 2026-12-04 | |
-| P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | |
-| P21 | Trung bình | WPN | Cơ chế Bomb: chọn chỗ đặt, thời gian nổ chậm, cách nổ | Provisional: thả bom tại vị trí địch gần nhất, nổ sau fuse | W06 | 2026-12-04 | |
+| P18 | Cao | STP | Star Power với Sub Weapon: dạng Powered riêng hay buff chung; hệ số sát thương, tốc đánh, số projectile, vùng; ngưỡng sao tăng dần; vũ khí nhận giữa lúc Powered; stacking | Provisional: buff chung cho mọi Sub Weapon (B39), vũ khí nhận giữa lúc Powered được buff ngay, ngưỡng sao cố định | Chốt `STP-4` | 2026-12-04 | v2.2 (tạm, R2.10): cường hóa riêng từng vũ khí, cấu hình theo vũ khí; vũ khí mới nhận ngay → `STP-2`, `STP-4`, `STP-5`. Ngưỡng sao giữ cố định (B29) |
+| P19 | Trung bình | WPN | Cơ chế Lightning: cách đánh, số mục tiêu, chain, vùng | Provisional: đánh trúng ngay địch gần nhất, nhảy tới N địch kế cận | W04 | 2026-12-04 | v2.2 (tạm, R2.10) → W04 |
+| P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | v2.2 (tạm, R2.10) → W05 |
+| P21 | Trung bình | WPN | Cơ chế Bomb: chọn chỗ đặt, thời gian nổ chậm, cách nổ | Provisional: thả bom tại vị trí địch gần nhất, nổ sau fuse | W06 | 2026-12-04 | v2.2 (tạm, R2.10) → W06 |
 | P22 | Cao | PLY, WPN, TOM | Công thức tính stat cuối từ giá trị gốc, nâng cấp vũ khí, Tome, Star Power (thứ tự cộng / nhân) | Provisional: `(gốc + cộng thẳng) × (1 + tổng %)`, Star Power nhân sau cùng | Mọi stat | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional; hệ số Star Power vẫn ở P18 → `STAT-1` |
 | P23 | Cao | TOM, WPN | Ma trận tương thích Tome ↔ vũ khí | Provisional: theo danh sách thuộc tính của P16 (vũ khí có thuộc tính nào thì chịu Tome đó) | `TOM-3` | 2026-12-04 | |
 | P24 | Trung bình | TOM, WPN | Attack Speed tăng thì nhịp đánh tính thế nào; tăng không giới hạn thì nhịp tiến về 0 | Provisional: `nhịp = nhịp gốc / (1 + tổng %)` | T02 | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional → `STAT-1` |
 | P25 | Cao | TOM, PLY | Công thức Dash Cooldown không âm khi cấp không giới hạn. Mọi công thức tiệm cận 0 đều làm hồi chiêu ngắn hơn thời gian dash ở cấp cao → bất tử liên tục (`PLY-2`, exploit, xem P01) | Provisional: `hồi chiêu = gốc / (1 + mức × cấp)`; đề xuất user xét sàn bằng thời gian dash hoặc giảm bất tử | T10 | 2026-12-04 | v2.1 (tạm, R2.09): hồi chiêu bắt đầu sau khi dash kết thúc, `gốc / (1 + %)`, không sàn → `PLY-1`, `STAT-1`. Rủi ro bất tử gần liên tục ở cấp cao được chấp nhận, xem lại sau playtest |
-| P26 | Trung bình | CMB, TOM | Knockback: lực gốc từng vũ khí, cách tính khi tăng, boss có chịu không, Aura đẩy quái ra khỏi vùng có làm mất nhịp sát thương không | Provisional: `lực = gốc × (1 + tổng %)`, boss chịu 0 | `CMB-3`, T04 | 2026-12-04 | |
-| P27 | Trung bình | WPN, TOM | Projectile Count: Tome cộng số nguyên hay %; nhiều viên xếp thế nào (tỏa quạt, nối tiếp) | Provisional: cộng số nguyên; Main Weapon tỏa quạt đều quanh hướng ngắm; Boomerang/Fireball nhắm N địch gần nhất | T03, `WPN-5` | 2026-12-04 | |
+| P26 | Trung bình | CMB, TOM | Knockback: lực gốc từng vũ khí, cách tính khi tăng, boss có chịu không, Aura đẩy quái ra khỏi vùng có làm mất nhịp sát thương không | Provisional: `lực = gốc × (1 + tổng %)`, boss chịu 0 | `CMB-3`, T04 | 2026-12-04 | v2.2 (tạm, R2.10): boss chịu knockback giảm theo hệ số kháng (B42) → `CMB-3`; Aura với knockback vẫn theo dõi khi playtest |
+| P27 | Trung bình | WPN, TOM | Projectile Count: Tome cộng số nguyên hay %; nhiều viên xếp thế nào (tỏa quạt, nối tiếp) | Provisional: cộng số nguyên; Main Weapon tỏa quạt đều quanh hướng ngắm; Boomerang/Fireball nhắm N địch gần nhất | T03, `WPN-5` | 2026-12-04 | v2.2 (tạm, R2.10): bắn lần lượt, cùng hướng → `WPN-9`; Tome cộng số nguyên (giữ Provisional) |
 | P28 | Trung bình | LVL | Trọng số và xác suất của Upgrade Pool, phân bố theo loại | Provisional: mọi thẻ hợp lệ cùng trọng số | `LVL-5` | 2026-12-04 | |
 | P29 | Trung bình | ENM | Catalog quái, enemy pool theo map, quái xuyên vật cản xuất hiện từ khi nào và tỉ lệ | Provisional: mọi map dùng chung ba loại; quái xuyên vật cản từ wave thử (B41) | `ENM-5` | 2026-12-04 | |
 | P30 | Trung bình | BOS | Catalog boss, bộ skill chi tiết, thành phần Boss Pool từng map | Provisional: pool mọi map chỉ có boss hiện có | `BOS-1` | 2026-12-04 | |
@@ -355,7 +369,13 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 | P34 | Trung bình | MAP | Kích thước, layout cuối của từng map; Dungeon có mở ở bản đầu không | Provisional: khoảng 4 × 4 khung camera; Dungeon khóa | Map production | 2026-12-04 | |
 | P35 | Thấp | LDB | Reset, lưu trữ, tách leaderboard theo phiên bản game khi đổi cân bằng | (a) Một bảng, lọc theo phiên bản khi cần; (b) bảng mới mỗi phiên bản lớn | — | 2026-12-04 | |
 | P36 | Thấp | LVL | Pool không đủ 3 lựa chọn hợp lệ | Provisional: hiện số thẻ có được; không có thẻ nào thì bỏ qua popup | `LVL-2` | 2026-12-04 | |
-| P37 | Trung bình | WPN | Tầm tìm mục tiêu của Sub Weapon (địch ngoài màn hình có bị nhắm không) | Provisional: chỉ nhắm địch trong tầm (B43), xấp xỉ khung camera | `WPN-6` | 2026-12-04 | |
+| P37 | Trung bình | WPN | Tầm tìm mục tiêu của Sub Weapon (địch ngoài màn hình có bị nhắm không) | Provisional: chỉ nhắm địch trong tầm (B43), xấp xỉ khung camera | `WPN-6` | 2026-12-04 | v2.2 (tạm, R2.10): Targeting Range riêng mỗi vũ khí cần mục tiêu → `WPN-6` |
+| P38 | Trung bình | STP | Projectile, bom, đòn đánh đã tạo trước khi trạng thái Powered đổi: giữ giá trị lúc tạo hay đổi theo | Provisional: giữ giá trị lúc tạo; vũ khí tồn tại liên tục (Aura, Orbiting Blade) đổi ngay | `STP-5` | 2026-12-04 | |
+| P39 | Thấp | WPN | Lightning giảm sát thương qua mỗi lần truyền | Provisional: không giảm | W04 | 2026-12-04 | |
+| P40 | Thấp | WPN | Orbiting Blade: Attack Speed tác động gì (tốc độ quay, hồi chiêu trúng) | Provisional: Attack Speed rút ngắn Hit Cooldown; Rotation Speed là stat riêng | W05 | 2026-12-04 | |
+| P41 | Thấp | WPN | Bomb: xếp nhiều bom trong một lượt thả, khoảng cách giữa các lần nổ khi Powered | Provisional: bom thứ 2 trở đi đặt quanh vị trí player trên vòng bán kính 0,8 unit; nổ lại sau 0,25 s | W06 | 2026-12-04 | |
+| P42 | Trung bình | CMB, BOS | Knockback lên boss đang thực hiện skill (dash, ném cây) | Provisional: boss đang dùng skill không bị đẩy | `CMB-3` | 2026-12-04 | |
+| P43 | Trung bình | WPN | Main Weapon bắn lần lượt: hướng lấy lúc bắt đầu lượt hay theo chuột từng viên; chuỗi dài hơn Attack Interval thì sao | Provisional: snapshot hướng lúc bắt đầu lượt; Shot Interval thực = min(B47, Attack Interval / số viên) để chuỗi luôn xong trước lượt kế, không hàng đợi, không bỏ viên | `WPN-9` | 2026-12-04 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -369,7 +389,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B05 | PLY | Max HP gốc | HP | Không | Wave trung bình khi chết |
 | B06 | WPN | Tốc độ và thời gian sống của đạn Main Weapon | unit/s, s | Không | Tầm bắn hiệu quả |
 | B07 | STP | Thời gian Star Power | s | Không | Tỉ lệ thời gian Powered |
-| B08 | WPN | Sát thương, nhịp bắn của Pistol và Rifle | HP, s/phát | Không | Số phát để hạ từng loại địch |
+| B08 | WPN | Sát thương, nhịp bắn của Pistol | HP, s/phát | Không | Số phát để hạ từng loại địch |
 | B09 | CMB | Nhịp sát thương chạm | s | Không | HP mất mỗi giây khi bị bao vây |
 | B10 | ENM | Tầm đánh của quái (cũng là khoảng dừng; `CMB-2`) | unit | Không | — |
 | B11 | ENM | HP, tốc độ, khoảng sát thương chạm của từng loại quái và boss | HP, unit/s, HP | Không | Thời gian hạ |
@@ -390,7 +410,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B26 | ITM | Xác suất rơi item hồi máu | % | Không | Số item hồi máu mỗi lượt |
 | B27 | ITM | Lượng HP hồi của item | HP | Không | — |
 | B28 | ITM, PLY | Magnet Range gốc, tốc độ hút | unit, unit/s | Không | — |
-| B29 | STP | Số sao để kích hoạt Star Power | sao | Có thể (P18: ngưỡng tăng dần) | Số lần Star Power mỗi lượt |
+| B29 | STP | Số sao để kích hoạt Star Power (cố định mỗi lần) | sao | Không | Số lần Star Power mỗi lượt |
 | B30 | LDB | (đã chốt v2.0: 12 ký tự, xem Số đã chốt) | — | — | — |
 | B31 | LDB | Giới hạn tần suất gửi; dung sai wave theo thời gian sống | lần/phút, wave | Không | Số dòng bị từ chối nhầm |
 | B32 | PLY | HP Regen gốc | HP/s | Không | — |
@@ -399,12 +419,16 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B35 | WPN | Boomerang gốc: sát thương, nhịp, số boomerang, tốc độ, knockback, quãng bay | HP, s, cái, unit/s, lực, unit | Không | DPS so với Main Weapon |
 | B36 | WPN | Fireball gốc: sát thương, nhịp, bán kính nổ, số quả, tốc độ, knockback | HP, s, unit, cái, unit/s, lực | Không | Như B35 |
 | B37 | WPN | Magic Aura gốc: sát thương, nhịp sát thương, bán kính, knockback | HP, s, unit, lực | Không | Như B35 |
-| B38 | WPN | Số thử cho Lightning, Orbiting Blade, Bomb (Provisional, P19–P21) | — | Có (tới khi chốt P19–P21) | — |
-| B39 | STP | Hệ số cường hóa Sub Weapon khi Powered (Provisional, P18) | hệ số | Có thể (P18) | DPS khi Powered |
+| B38 | WPN | (đã thay bằng B44–B46) | — | — | — |
+| B39 | STP | Modifier khi Powered của từng vũ khí (Main: Damage, Attack Speed; các vũ khí khác theo `STP-4`) và tỉ lệ phóng to hình Pistol | hệ số, cộng thẳng | Không | DPS khi Powered |
 | B40 | MAP | Kích thước, mật độ vật cản từng map (thử: Jungle 10–20%, Desert 5–10%, Dungeon 20–35%) | unit, % | Không | Tỉ lệ kẹt, cảm giác không gian |
 | B41 | ENM | Thông số và wave xuất hiện của quái xuyên vật cản | HP, unit/s, wave | Không | — |
-| B42 | CMB | Kháng knockback của từng loại quái, boss | hệ số | Không | — |
-| B43 | WPN | Tầm tìm mục tiêu của Sub Weapon | unit | Không | — |
+| B42 | CMB | Hệ số kháng knockback từng loại quái, boss (`Final = Raw × (1 − kháng)`) | 0–1 | Không | Boss có bị đẩy khỏi vị trí skill không |
+| B43 | WPN | Targeting Range của Boomerang, Fireball, Lightning (riêng từng vũ khí) | unit | Không | — |
+| B44 | WPN | Lightning gốc: sát thương, nhịp, Chain Count, Chain Range | HP, s, lần, unit | Không | Số địch trúng mỗi chuỗi |
+| B45 | WPN | Orbiting Blade gốc: số lưỡi, bán kính quỹ đạo, tốc độ quay, sát thương, Hit Cooldown, knockback | cái, unit, độ/s, HP, s, lực | Không | — |
+| B46 | WPN | Bomb gốc: nhịp, Fuse Duration, bán kính nổ, sát thương, số bom, knockback, số lần nổ | s, s, unit, HP, cái, lực, lần | Không | — |
+| B47 | WPN | Shot Interval của Main Weapon (giữa hai viên trong một lượt) | s | Không | — |
 
 ### Số đã chốt
 | Tham số | Giá trị | Từ phiên bản |
@@ -436,11 +460,11 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Đợt boss | Wave chia hết cho B20 | — |
 | Boss | Địch lớn có bộ skill riêng; boss hiện có ném cây và dash (trong code: MiniBoss) | — |
 | Build | Main Weapon + tối đa 3 Sub Weapon + tối đa 3 Tome của một lượt | Build |
-| Main Weapon | Vũ khí tự ngắm, tự bắn; dạng Pistol, khi Powered là Rifle | Main Weapon |
+| Main Weapon | Vũ khí tự ngắm, tự bắn; luôn là Pistol, khi Powered phóng to và mạnh hơn | Main Weapon |
 | Sub Weapon | Vũ khí tự đánh trong 3 ô phụ | Weapon |
 | Tome | Nâng cấp thuộc tính dùng chung, một thuộc tính mỗi Tome | Tome |
 | Upgrade Pool | Tập thẻ hợp lệ để rút khi lên cấp | — |
-| Star Power / Powered | Trạng thái cường hóa tạm thời mọi vũ khí khi đủ sao | Star Power |
+| Star Power / Powered | Trạng thái cường hóa tạm thời, mỗi vũ khí một cách riêng, khi đủ sao | Star Power |
 | Lượt chơi (run) | Từ lúc bắt đầu trên một map tới Game Over hoặc về menu | Run |
 | Kết quả lượt | Dữ liệu `RUN-1` của một lượt | Run Result |
 | Final Build | Ảnh chụp build lúc lượt kết thúc (`RUN-3`) | Final Build |
@@ -450,6 +474,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.2 Draft | 2026-12-04 | Tạm chốt P18, P18-B, P19, P20, P21, P26, P27, P37 (R2.10); thêm `WPN-9`, `STP-5`; thêm P38–P43, B44–B47 | Pistol đổi Rifle khi Powered → luôn Pistol, phóng to và cường hóa; nhiều viên tỏa quạt (Provisional) → bắn lần lượt cùng hướng; một modifier chung cho Sub Weapon (Provisional) → cường hóa riêng từng vũ khí; boss miễn knockback (Provisional) → chịu knockback giảm theo kháng; W04–W06 chưa có cơ chế → có luật | R2.10 |
 | v2.1 Draft | 2026-12-04 | Tạm chốt P01, P02, P04, P08, P09, P22, P24, P25 (R2.09); thêm `PLY-7`, `STAT-1`, `LVL-6` | Dash đứng yên vẫn kích hoạt → cần input hướng; hồi chiêu dash tính từ lúc bấm → từ lúc dash kết thúc; Max HP tăng giữ HP hiện tại → cộng phần chênh lệch; chạm = chồng collider → trong tầm đánh; nhiều cấp một lần chỉ lên 1 cấp → lên đủ, popup liên tiếp; đợt boss chờ boss chết (chưa định) → theo thời gian, boss sống ở lại | R2.09 |
 | v2.0 Draft | 2026-12-04 | Hợp nhất Requirement v2.01–v2.08: đổi tên JUST SURVIVE!, pillars mới; thêm Build, Sub Weapon (W01–W06), Tome (T01–T12), Upgrade Pool, Star Power cho mọi vũ khí, Map catalog, vật cản và điều hướng, quái xuyên vật cản, Boss system, Run Statistics, Final Build trên leaderboard, Art direction. Chốt P03, P06, P11–P14. Thêm P16–P37; B32–B43; H01, H02; F02–F04 | 2 súng (Pistol/Rifle) → Main Weapon hai dạng chung cấp + 3 Sub Weapon tự đánh; 4 nâng cấp (Damage, Dash cooldown, Max HP, Full HP) → Upgrade Pool Weapon/Tome, bỏ Full HP, stat player thành Tome; Star Power chỉ đổi Rifle → cường hóa mọi vũ khí; map trống → map có vật cản, quái đi vòng; một boss → Boss Pool theo map; kết quả lượt (tên, map, wave, thời gian) → thêm kill, cấp, Final Build, phiên bản; Main Menu Start/Settings → Play/Leaderboard/Settings; Dungeon F01 → M03 (P34) | R2 |
 | v1.1 | 2026-12-04 | Chốt P10: bỏ nút Quit; thêm Settings vào Pause | Main Menu có Quit → không có Quit; Pause chỉ Resume / Main Menu → thêm Settings, Back về Pause | D15, D16 |
@@ -463,15 +488,15 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | PLY: di chuyển, HP, HP Regen, stat (`PLY-3..7`, `STAT-1`) | Ready for TDD | — | |
 | PLY: dash, bất tử khi dash (`PLY-1`, `PLY-2`) | Ready for TDD | — | Exploit P25 được chấp nhận tạm |
 | BLD: ô build, reset (`BLD-1..5`) | Ready for TDD | — | |
-| WPN: Main Weapon (`WPN-1..5`) | Ready for TDD | — | P16, P27 chỉ ảnh hưởng data |
-| WPN: Sub Weapon chung, Boomerang, Fireball, Magic Aura | Baseline | P16, P17, P37 | Làm được với Provisional trong data; không khóa data model |
-| WPN: Lightning, Orbiting Blade, Bomb | Draft | P19–P21 | Chỉ prototype Provisional |
+| WPN: Main Weapon (`WPN-1`, `WPN-3..5`, `WPN-9`) | Ready for TDD | — | P43 Provisional |
+| WPN: Sub Weapon chung, W01–W03 | Baseline | P16, P17 | Làm được với Provisional trong data |
+| WPN: Lightning, Orbiting Blade, Bomb (W04–W06) | Ready for TDD | — | P39–P41 Provisional |
 | TOM | Ready for TDD | — | `STAT-1` đã chốt tạm; P23, P26, P27 dùng Provisional qua data |
 | LVL: Upgrade Pool, nhiều cấp (`LVL-1`, `LVL-2`, `LVL-4..6`) | Ready for TDD | — | P28, P36 dùng Provisional |
-| STP: kích hoạt, thời gian, đổi Rifle (`STP-1..3`) | Ready for TDD | — | |
-| STP: cường hóa Sub Weapon (`STP-4`) | Draft | P18 | |
+| STP: kích hoạt, thời gian, phóng to Pistol (`STP-1..3`) | Ready for TDD | — | |
+| STP: cường hóa từng vũ khí, vũ khí mới (`STP-4`, `STP-5`) | Ready for TDD | — | P38 Provisional; hệ số B39 |
 | CMB: sát thương chạm theo tầm đánh (`CMB-2`) | Ready for TDD | — | |
-| CMB: knockback (`CMB-3`) | Baseline | P26 | |
+| CMB: knockback, kháng (`CMB-3`) | Ready for TDD | — | P42 Provisional |
 | ENM: ba loại quái (`ENM-5`, `ENM-6`) | Baseline | P29 | |
 | BOS: nền tảng (`BOS-1..3`) | Baseline | P30, P31 | Data model Boss Definition / Skill Set / Pool không phụ thuộc catalog |
 | SPW: đợt boss (`SPW-3`, `SPW-4`) | Ready for TDD | — | |

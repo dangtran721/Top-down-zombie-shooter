@@ -1,7 +1,7 @@
 # TDD – JUST SURVIVE! (Top-down Zombie Shooter)
 
 Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
-Đọc theo: `docs/GDD.md` **v2.1 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
+Đọc theo: `docs/GDD.md` **v2.2 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
 
@@ -47,6 +47,8 @@ Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent ch�
 | 6-LDB | Chống gửi trùng | Mỗi lượt sinh `run_id` (GUID) phía client; cột `run_id` unique; Gửi lại dùng cùng `run_id`, server trả kết quả cũ nếu đã có | GDD `LDB-6` | 2026-12-04 (đề xuất v2.0) |
 | 5-WEAPON | Vũ khí trong build | `PlayerBuild` (MonoBehaviour thêm lúc chạy trên Player, như `PlayerStats`) giữ `BuildState`; mỗi Sub Weapon là một GameObject con tạo lúc nhận. Definition của vũ khí và Tome tạm dựng trong code (`WeaponCatalog`, `TomeCatalog`, số Provisional B33–B37) tới khi có asset; projectile và hình ảnh là placeholder dựng lúc chạy, pool qua `ObjectPooling` | Player bị Destroy mỗi lượt nên build reset theo `FLW-4` không cần code reset riêng | 2026-12-04 (đề xuất v2.1) |
 | 5-TICK | Nhịp đánh ngắn hơn một frame | Mỗi vũ khí dùng `AttackTimer`: cộng dồn thời gian, mỗi frame đánh `floor(t / nhịp)` lần, giữ phần dư sang frame sau, tối đa `k_MaxAttacksPerFrame` (8) lần/frame. Không có mục tiêu thì timer dừng ở mức đủ một lượt, không tích lượt (GDD `WPN-6`) | Tổng số lượt đánh theo thời gian đúng công thức `STAT-1` khi nhịp ≥ 1/(8 × FPS) (≈ 2 ms ở 60 FPS); dưới mức đó tốc đánh thực bị giới hạn kỹ thuật 8 × FPS và phần dư bị bỏ, ghi ở rủi ro mục 8. Không phải luật gameplay | 2026-12-04 (đề xuất v2.1) |
+| 5-POWER | Star Power theo từng vũ khí | `WeaponDefinition.PoweredModifiers` (cấu hình riêng mỗi vũ khí) + `PoweredVisualScale`; `WeaponRuntime.SetPowered(bool)` chỉ bật/tắt cờ, modifier Powered tính khi đọc stat (nhân sau cùng theo `STAT-1`), nên refresh không cộng dồn và gỡ đúng một lần. `PlayerBuild.SetPowered` áp cho mọi vũ khí; vũ khí nhận giữa lúc Powered được bật ngay (GDD `STP-5`). Projectile/bom giữ giá trị lúc tạo; Aura, Orbiting Blade đọc stat mỗi frame (P38 Provisional) | Người kích hoạt là `StarPowerController` (Batch 06, chờ `SwitchWeapon.cs` được commit); tạm thời phím thử F6 | 2026-12-04 (đề xuất v2.2) |
+| 5-BURST | Main Weapon bắn lần lượt | Mỗi lượt tấn công chụp hướng ngắm, sát thương, tốc độ, knockback lúc bắt đầu; viên đầu bắn ngay, các viên sau cách nhau Shot Interval thực = `min(B47, Attack Interval / số viên)` nên lượt luôn xong trước lượt kế. Lượt mới bắt đầu khi lượt cũ còn viên (chỉ khi nhịp ngắn hơn frame) thì bắn nốt viên cũ ngay. Không hàng đợi, không bỏ viên, không trần số viên (GDD `WPN-9`, P43 Provisional) | Số viên rất lớn ở nhịp ngắn: nhiều đạn trong một frame (rủi ro mục 8) | 2026-12-04 (đề xuất v2.2) |
 | 6-REPO | Lớp leaderboard | Interface `ILeaderboardRepository`; `SupabaseLeaderboardRepository` và `MockLeaderboardRepository` (dùng khi chưa có cấu hình hoặc để test flow) | | 2026-12-04 (đề xuất v2.0) |
 
 ## 3. Hệ thống
@@ -158,8 +160,11 @@ Mọi công thức dưới đây nằm ở `StatFormula`. Đã chốt tạm (GDD
 - Nhịp tấn công: `nhịp gốc / (1 + tổng % Attack Speed)`. Nhịp ngắn hơn một frame: 5-TICK.
 - Dash Cooldown: `gốc / (1 + tổng %)`, tính từ lúc dash kết thúc, không sàn, không âm.
 - Max HP tăng: `hp += maxMới − maxCũ`, kẹp ở `maxMới` (GDD `PLY-7`). Max HP giảm (chưa có nguồn): chỉ kẹp.
-- Knockback (Provisional, P26): `lực = gốc × (1 + tổng %)`; quái thường bị đẩy trong 0,15 s, boss không bị đẩy.
-- Projectile Count (Provisional, P27): `số = gốc + tổng Flat` (số nguyên). Main Weapon tỏa quạt đều 10° mỗi viên quanh hướng ngắm.
+- Knockback (GDD `CMB-3`, chốt tạm R2.10): `lực = gốc × (1 + tổng %) × (1 − kháng)`. Quái thường: khóa di chuyển, vận tốc 4 unit/s × lực trong 0,15 s. Boss: kháng mặc định 0,7 (B42), cộng độ dời vào vị trí, không đụng `MovementLocked`; boss đang dùng skill không bị đẩy (P42 Provisional).
+- Projectile Count: `số = gốc + tổng Flat (+ Flat Powered)` (số nguyên). Main Weapon bắn lần lượt cùng hướng (5-BURST). Orbiting Blade: số lưỡi; Bomb: số bom mỗi lượt.
+- Lightning: số lần truyền = Chain Count; mục tiêu đầu trong Targeting Range, mục tiêu kế trong Chain Range quanh địch vừa trúng, không trùng trong chuỗi.
+- Orbiting Blade: Hit Cooldown theo từng địch = nhịp gốc / (1 + % Attack Speed); bán kính quỹ đạo = Area.
+- Bomb: bán kính nổ = Area; nổ sau Fuse Duration; còn lượt nổ thì nổ lại sau 0,25 s.
 - HP Regen (`PLY-5`): mỗi frame `hp = min(hp + regen × dt, max)`; thông báo HUD tối đa 10 lần/giây.
 - EXP (`LVL-1`, `LVL-6`): `exp += gain × ExpGain`; lặp `while (exp >= maxExp) { exp -= maxExp; maxExp *= hệ số; cấp chờ++ }`.
 - Sát thương chạm (`CMB-2`): trong tầm đánh B10 (so khoảng cách thật, không bình phương), mỗi nhịp B09. Sát thương đạn, HP sau sát thương, nhịp spawn: như v1.0.
@@ -192,6 +197,8 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | Tăng trưởng không giới hạn (`BLD-4`): Projectile Count, Attack Speed lớn | Số projectile và lần đánh mỗi giây tăng không trần → vượt 300 entity, frame time | Đo ở cấp cao; nếu vượt, đề xuất user (không tự thêm trần): gộp projectile, giới hạn kỹ thuật số projectile active rồi tăng sát thương bù |
 | Movement Speed, Projectile Speed lớn | Xuyên vật cản / xuyên địch giữa hai bước physics | Rigidbody2D player và projectile dùng Continuous collision; projectile nhanh dùng raycast theo bước |
 | Dash Cooldown tiệm cận 0 (GDD P25, user chấp nhận tạm) | Bất tử gần liên tục ở cấp T10 cao | Theo dõi khi playtest |
+| Projectile Count và Attack Speed cao (Main Weapon, Boomerang, Fireball, Bomb) | Số projectile active tăng theo tích hai stat; mỗi viên một Rigidbody2D trigger | Đo ở cấp cao; báo user trước khi gộp hay giới hạn |
+| Lưỡi Orbiting Blade, bom, đạn là object gốc (không làm con Player) | Rò object khi hết lượt | Kiểm tra `_owner == null` (projectile, bom) và hủy lưỡi khi vũ khí bị hủy; test Retry |
 | Nhịp đánh ngắn hơn 1/(8 × FPS) | Tốc đánh thực bị giới hạn kỹ thuật (5-TICK) | Log cảnh báo một lần khi chạm giới hạn; báo user nếu playtest chạm tới |
 | Flow field trên map lớn | Tính lại tốn CPU | Lưới thô (0,5–1 unit/ô), tính lại theo chu kỳ; đo marker |
 | Knockback đẩy quái vào vật cản / ra khỏi lưới | Quái kẹt | Knockback qua Rigidbody2D (physics chặn vật cản); hết knockback quay lại đọc flow field |
@@ -254,3 +261,6 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-04 | Build, Sub Weapon và Tome dựng lúc chạy trên Player (`PlayerBuild`, `WeaponCatalog`, `TomeCatalog` trong code), hình ảnh placeholder | `ARCH-DATA` (tuning trong asset) | Chưa có asset art và chưa được sửa prefab; gameplay phải chạy độc lập với UI/Art | Khi tạo asset `WeaponDefinition`/`TomeDefinition` và prefab projectile thật |
 | 2026-12-04 | Nhịp đánh dưới một frame: cộng dồn, tối đa 8 lượt/frame | `PERF-HOTPATH` | Giữ đúng tốc đánh theo công thức trong mọi trường hợp chơi được, chặn vòng lặp vô hạn khi tốc đánh tăng không giới hạn | Khi playtest chạm giới hạn |
 | 2026-12-04 | Knockback dùng `EnemyController.MovementLocked` + vận tốc Rigidbody2D, component thêm lúc chạy | `ARCH-COMMS` | Không sửa `EnemyController` (UI Agent đang sửa dở) | Khi Batch 07 đổi di chuyển quái sang flow field |
+| 2026-12-04 | Bỏ Pistol → Rifle (GDD R2.10): Main Weapon luôn là Pistol, Powered chỉ phóng to và cường hóa qua `PoweredModifiers` | — | User đổi luật; giữ một `WeaponRuntime` | Code và asset Rifle còn vì `SwitchWeapon.cs` (UI Agent) đang dùng; gỡ ở Batch 06 |
+| 2026-12-04 | Cường hóa Star Power là cờ trên `WeaponRuntime`, modifier tính lúc đọc | `ARCH-DATA` | Áp / gỡ đúng một lần, refresh không cộng dồn, không tạo runtime mới | Khi Powered cần trạng thái phức tạp hơn modifier |
+| 2026-12-04 | Lưỡi Orbiting Blade có Rigidbody2D kinematic riêng, là object gốc | — | Collider con không gộp vào Rigidbody2D của Player | Khi có prefab lưỡi thật |

@@ -1,6 +1,6 @@
 # Project Status – JUST SURVIVE! (Top-down Zombie Shooter)
 
-Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ bb27572 + thay đổi chưa commit · Theo GDD v2.1 Draft (R2.09), TDD v2.0, `docs/UI-Contract.md` v0.2
+Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ cc5e071 + thay đổi chưa commit · Theo GDD v2.2 Draft (R2.09, R2.10), TDD v2.0, `docs/UI-Contract.md` v0.3
 
 ## 0. Tóm tắt
 - **As-built:** game v1.x + stat/modifier (Batch 02) + nền tảng vũ khí, Boomerang, Fireball, Magic Aura (Batch 03) + Tome, BuildState (Batch 04). Chưa có Upgrade Pool nên Sub Weapon và Tome chỉ nhận được bằng phím thử F1–F5 (Editor / Development Build).
@@ -21,12 +21,16 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 03: `WeaponDefinition`, `WeaponRuntime`, `WeaponCatalog` (số Provisional B33, B35–B37), `AttackTimer` (TDD 5-TICK), `EnemyRegistry`, `WeaponHit`, `KnockbackReceiver` | Xong (code), Provisional P16, P23, P26, P27, P37 | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 03: Main Weapon (Pistol/Rifle) đọc `WeaponRuntime` chung: sát thương, nhịp, số viên tỏa quạt, tốc độ đạn, knockback | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 03: Boomerang (W01), Fireball (W02), Magic Aura (W03) với hình placeholder | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
-| Batch 03: Lightning, Orbiting Blade, Bomb (W04–W06) | Chưa làm (P19–P21) | — | — |
+| Batch 03: Lightning (W04), Orbiting Blade (W05), Bomb (W06) theo R2.10, hình placeholder | Xong (code), Provisional P39–P41 | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 03: Main Weapon bắn lần lượt cùng hướng (`WPN-9`), thay tỏa quạt | Xong (code), Provisional P43 | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 03: Targeting Range riêng mỗi vũ khí (Boomerang 8, Fireball 10, Lightning 7 unit; B43) | Xong (data) | Compile Passed | 2026-12-04 |
+| Batch 03: boss chịu knockback giảm theo kháng 0,7 (`CMB-3`, B42); boss đang dùng skill không bị đẩy (P42 Provisional) | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 06 nền: modifier Powered riêng từng vũ khí, Pistol phóng to, vũ khí mới nhận giữa Powered được cường hóa (`STP-2`, `STP-4`, `STP-5`) | Xong (code); kích hoạt thật chưa có, thử bằng F6 | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 03: projectile với vật cản (`WPN-8`) | Chưa làm (chưa có vật cản, Batch 07); cờ `BlockedByObstacles` đã có trong definition | — | — |
 | Batch 04: `TomeDefinition`, `TomeCatalog` (12 Tome, B34 Provisional), `TomeRuntime`, `BuildState` (1+3+3, không thay thế, `CreateSnapshot`), `PlayerBuild` | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 04: reset build khi bắt đầu lượt | Xong nhờ `PlayerBuild` nằm trên Player (bị Destroy mỗi lượt) | Play Mode Pending (Retry) | 2026-12-04 |
 | Batch 05: Upgrade Pool, Level Up nhiều cấp (`LVL-6`) | Chưa làm; chạm file UI (`UI/LevelPopUp/*`) | — | — |
-| Batch 06: Star Power cho mọi vũ khí | Chặn: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit); P18 | — | — |
+| Batch 06: `StarPowerController` (đếm sao, kích hoạt, refresh) thay `SwitchWeapon`, bỏ đổi Rifle | Chặn: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit). Hiện game vẫn đổi sang Rifle khi đủ 20 sao (code cũ) | — | — |
 | Batch 07: Map, vật cản, flow field | Chưa làm; cần user thêm layer `Obstacle` và vật cản vào map prefab | — | — |
 | Batch 08: Enemy / Boss foundation | Chưa làm | — | — |
 | Batch 09: Run Statistics, leaderboard (Mock trước) | Chưa làm; Supabase chưa có project / khóa | — | — |
@@ -37,7 +41,9 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit; scene chưa nối dây) | Compile 10:26 (UI Agent) | 2026-12-04 |
 
 ### Cách thử Batch 03–04 khi vào được màn chơi
-F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên. Console ghi kết quả. Chỉ có trong Editor và Development Build.
+F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; Shift + F1 / F2 / F3 nhận Lightning / Orbiting Blade / Bomb (tối đa 3 Sub Weapon); F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên; F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian).
+
+Ca test R2.10 khi vào được màn chơi: Lightning không đánh trùng trong một chuỗi; Orbiting Blade không trúng mỗi frame; bom không đi theo player; Main Weapon bắn đúng số viên lần lượt; boss bị đẩy ít hơn; vũ khí chỉ nhắm trong tầm; F6 nhiều lần không cộng dồn cường hóa; nhận vũ khí giữa lúc Powered được cường hóa ngay; Pistol về kích thước thường; Retry xóa vũ khí, lưỡi, bom; đo khi Projectile Count và Attack Speed cao. Console ghi kết quả. Chỉ có trong Editor và Development Build.
 
 ## 2. Số đo so với ngân sách
 Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
@@ -52,6 +58,7 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-04 11:52 | Batch 02 + thay đổi chưa commit của UI Agent, Editor 6000.3.30f1 (Ctrl+R) | Sạch: `Assembly-CSharp.dll` mới (11:52:48), `Editor.log` không có `error CS` |
 | 2026-12-04 13:07 | Sửa Batch 02 theo R2.09 + Batch 03 + Batch 04 | Lỗi: `enum Type` có sẵn (`UpgradeStats.cs`) che `System.Type` trong `PlayerBuild.cs`; đã sửa |
 | 2026-12-04 13:11 | Như trên sau khi sửa | Compile Passed: `Assembly-CSharp.dll` mới (13:11:02), không có `error CS` / `warning CS` mới trong `Assets/00Script` |
+| 2026-12-04 13:29 | R2.10: bắn lần lượt, W04–W06, modifier Powered, kháng knockback | Compile Passed: `Assembly-CSharp.dll` mới (13:29:15), không có `error CS` / `warning CS` |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.1 (implementation gap):
@@ -59,7 +66,7 @@ Code khác luật GDD v2.1 (implementation gap):
 | Vấn đề | Mức | ID liên quan | Trạng thái |
 | --- | --- | --- | --- |
 | Chưa có Upgrade Pool: Sub Weapon và Tome chỉ nhận qua phím thử; popup vẫn là 4 nâng cấp cũ gồm Full HP | Cao | `LVL-4`, `LVL-5`, `LVL-6` | Mở, Batch 05 |
-| Chưa có W04–W06 | Trung bình | P19–P21 | Chờ thiết kế |
+| Đủ 20 sao vẫn đổi sang Rifle (code cũ trong `SwitchWeapon`), trái `WPN-2` mới | Cao | `WPN-2`, `STP-2` | Chặn bởi file UI Agent chưa commit; Batch 06 |
 | Star Power chỉ đổi Rifle, không cường hóa Sub Weapon; kích hoạt chồng thì coroutine cũ đổi về Pistol sớm | Trung bình | `STP-2..4`, `WPN-3` | Mở, Batch 06 |
 | Map không có vật cản, quái đuổi thẳng, không có quái xuyên vật cản | Cao | `NAV`, `ENM-5` | Mở, Batch 07 |
 | Boss không có Definition / Pool theo map / telegraph event | Trung bình | `BOS` | Mở, Batch 08 |

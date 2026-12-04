@@ -1,6 +1,6 @@
 # UI Integration Contract – JUST SURVIVE!
 
-Phiên bản: v0.2 (2026-12-04) · Theo GDD v2.1 Draft, TDD v2.0 (+ R2.09).
+Phiên bản: v0.3 (2026-12-04) · Theo GDD v2.2 Draft, TDD v2.0 (+ R2.09, R2.10).
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -20,11 +20,12 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Thời gian sống | `RunStats.SurvivalSeconds` (float, s) | Đọc property | Không | Kế hoạch (Batch 09) |
 | Hồi chiêu dash | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration` (s), `IsDashing`. Đang dash: Remaining = Duration (hồi chiêu chưa bắt đầu, GDD `PLY-1`) | Đọc property | Không | Có |
 | Stat player (hiển thị chi tiết) | `PlayerStats.Active.Get(StatType)` | float | C# `PlayerStats.Changed` (tạm, thay cho `k_PlayerStatsChanged`) | Có |
-| Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Dạng Pistol/Rifle: Batch 06 | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
+| Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`, `IsPowered`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Luôn là Pistol; không còn dạng Rifle (GDD R2.10) | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
 | 3 ô Sub Weapon | `Build.SubWeapons` (`IReadOnlyList<WeaponRuntime>`, 0–3 phần tử theo thứ tự nhận; ô trống = không có phần tử; số ô `BuildState.k_SubWeaponSlots`) | `WeaponRuntime` | C# `PlayerBuild.Changed` | Có |
 | 3 ô Tome | `Build.Tomes` (`IReadOnlyList<TomeRuntime>`: `Definition.Id`, `DisplayName`, `Stat`, `Level`) | `TomeRuntime` | C# `PlayerBuild.Changed` | Có |
 | Tiến độ sao | `StarPowerController` (hiện ở `SwitchWeapon`) | Hiện `k_StarCountUpdate` `int` tổng sao; sẽ thành `StarSnapshot { int Collected; int Threshold; }` | Khi nhặt / reset | Một phần (Batch 06) |
-| Star Power: trạng thái, thời gian còn | `StarPowerController.IsPowered`, `RemainingSeconds`, `DurationSeconds` | Đọc property; `k_StarPowerStarted`, `k_StarPowerEnded`, `k_StarPowerRefreshed` | Bắt đầu / kết thúc / refresh | Kế hoạch (Batch 06) |
+| Star Power: trạng thái | `PlayerBuild.Active.IsPowered`; từng vũ khí `WeaponRuntime.IsPowered` | Đọc property; C# `PlayerBuild.Changed` khi bật / tắt | Bật / tắt | Có (chưa có nguồn kích hoạt thật, chỉ phím F6) |
+| Star Power: thời gian còn, sự kiện | `StarPowerController.RemainingSeconds`, `DurationSeconds`; `k_StarPowerStarted`, `k_StarPowerEnded`, `k_StarPowerRefreshed` | Đọc property | Bắt đầu / kết thúc / refresh | Kế hoạch (Batch 06) |
 | Boss | Xem mục 3 | | | |
 
 ## 2. Lên cấp
