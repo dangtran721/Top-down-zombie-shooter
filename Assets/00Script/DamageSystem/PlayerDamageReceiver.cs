@@ -6,12 +6,14 @@ public class PlayerDamageReceiver : DamageReceiverControl
     const float k_RegenNotifyInterval = 0.1f;
 
     PlayerStats _stats;
+    PlayerController _controller;
     float _regenNotifyTimer;
 
     protected override Faction DefautFaction() => Faction.Player;
     protected override void Start()
     {
         base.Start();
+        _controller = this.GetComponent<PlayerController>();
         _stats = PlayerStats.GetOrAdd(this.gameObject);
         _stats.SetBase(StatType.MaxHp, _maxHp);
         _stats.Changed += OnStatsChanged;
@@ -37,6 +39,8 @@ public class PlayerDamageReceiver : DamageReceiverControl
     }
     protected override void TakeDamage(float damage)
     {
+        // Bất tử khi dash (GDD PLY-2)
+        if (_controller != null && _controller.IsDashing) return;
         base.TakeDamage(damage);
 
         FXManager.Instance.FXSpawner("Blood",
@@ -66,14 +70,15 @@ public class PlayerDamageReceiver : DamageReceiverControl
             EventBus.Instance.Notify(EventKeys.k_HpUpdate, _currentHeal, _maxHp);
         }
     }
-    // Max HP đổi thì HP hiện tại giữ nguyên, chỉ kẹp lại (as-built, GDD P02 chưa chốt)
+    // Max HP tăng thì HP hiện tại cộng đúng phần chênh lệch, không vượt Max HP mới (GDD PLY-7)
     void OnStatsChanged()
     {
         float maxHp = _stats.Get(StatType.MaxHp);
         if (Mathf.Approximately(maxHp, _maxHp)) return;
 
+        float gained = Mathf.Max(0f, maxHp - _maxHp);
         _maxHp = maxHp;
-        _currentHeal = Mathf.Min(_currentHeal, _maxHp);
+        _currentHeal = Mathf.Min(_currentHeal + gained, _maxHp);
         EventBus.Instance.Notify(EventKeys.k_HpUpdate, _currentHeal, _maxHp);
     }
     // Nâng cấp cũ (B25) tới khi Upgrade Pool thay: đổi giá trị gốc, giữ đúng công thức cũ

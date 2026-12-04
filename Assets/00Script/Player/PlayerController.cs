@@ -27,7 +27,9 @@ public class PlayerController : MonoBehaviour
     PlayerStats _stats;
     public Faction From => _from;
     // HUD đọc mỗi frame thay vì nhận event (docs/UI-Contract.md)
-    public float DashCooldownRemaining => Mathf.Max(0f, _timeCounting);
+    // Đang dash thì hồi chiêu chưa bắt đầu (GDD PLY-1)
+    public float DashCooldownRemaining => _isDashing ? DashCooldownDuration : Mathf.Max(0f, _timeCounting);
+    public bool IsDashing => _isDashing;
     public float DashCooldownDuration => _stats.Get(StatType.DashCooldown);
 
     void Awake()
@@ -65,9 +67,7 @@ public class PlayerController : MonoBehaviour
     }
     void PlayerMove()
     {
-        Vector2 movement = _rigi.linearVelocity;
-        movement.x = Input.GetAxisRaw("Horizontal");
-        movement.y = Input.GetAxisRaw("Vertical");
+        Vector2 movement = this.ReadMoveInput();
         float speed = _stats.Get(StatType.MoveSpeed);
         if (_isDashing) speed += _dashBoost;
         _rigi.linearVelocity = movement * speed;
@@ -77,10 +77,11 @@ public class PlayerController : MonoBehaviour
 
     void PlayerDash()
     {
-        if (Input.GetKeyDown(KeyCode.E) && _timeDashCount <= 0 && _timeCounting <=0)
+        // Không có hướng di chuyển thì không dash, không tốn hồi chiêu (GDD PLY-1)
+        if (Input.GetKeyDown(KeyCode.E) && !_isDashing && _timeCounting <= 0
+            && this.ReadMoveInput() != Vector2.zero)
         {
             _timeDashCount = _dashTime; // thời gian dash
-            _timeCounting = _stats.Get(StatType.DashCooldown); // cooldown
             _isDashing = true;
             _trailRenderer.emitting = true;
         }
@@ -88,9 +89,14 @@ public class PlayerController : MonoBehaviour
         {
             _isDashing = false;
             _trailRenderer.emitting = false;
-
+            // Hồi chiêu bắt đầu khi dash kết thúc (GDD PLY-1)
+            _timeCounting = _stats.Get(StatType.DashCooldown);
         }
 
+    }
+    Vector2 ReadMoveInput()
+    {
+        return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
     }
     void UpdatePlayerAnimation()
     {

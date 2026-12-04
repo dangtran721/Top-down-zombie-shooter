@@ -1,34 +1,35 @@
 using UnityEngine;
 
-// Mọi công thức stat gom về đây. Tất cả là Provisional (GDD P22, P24, P25, P27):
-// chốt công thức khác thì chỉ sửa file này, không sửa nơi gọi
+// Mọi công thức stat gom về đây (GDD STAT-1, chốt tạm ở R2.09; P26, P27 còn Provisional).
+// Đổi công thức sau playtest thì chỉ sửa file này, không sửa nơi gọi
 public static class StatFormula
 {
     public static float Evaluate(StatType stat, float baseValue, StatModifiers modifiers)
     {
-        float value = baseValue + modifiers.GetFlat(stat);
-        float percent = modifiers.GetPercent(stat);
+        return Evaluate(stat, baseValue, modifiers.GetFlat(stat), modifiers.GetPercent(stat));
+    }
 
-        switch (stat)
+    // Stat = (Base + tổng Flat) × (1 + tổng %); Dash Cooldown = Base / (1 + tổng %), không sàn, không âm
+    public static float Evaluate(StatType stat, float baseValue, float flat, float percent)
+    {
+        float value = baseValue + flat;
+        if (stat == StatType.DashCooldown)
         {
-            // Rút ngắn theo hàm nghịch đảo nên không bao giờ âm dù cấp Tome không giới hạn (P25)
-            case StatType.DashCooldown:
-                return InverseScale(Mathf.Max(0f, value), percent);
-            default:
-                return value * (1f + percent);
+            return InverseScale(Mathf.Max(0f, value), percent);
         }
+        return value * (1f + percent);
     }
 
-    // Nhịp tấn công: nhịp gốc / (1 + tổng % Attack Speed) (P24)
-    public static float AttackInterval(float baseInterval, StatModifiers modifiers)
+    // Attack Interval = Base Interval / (1 + tổng % Attack Speed)
+    public static float AttackInterval(float baseInterval, float attackSpeedPercent)
     {
-        return InverseScale(baseInterval, modifiers.GetPercent(StatType.AttackSpeed));
+        return InverseScale(baseInterval, attackSpeedPercent);
     }
 
-    // Số projectile: gốc + tổng cộng thẳng, số nguyên (P27)
-    public static int ProjectileCount(int baseCount, StatModifiers modifiers)
+    // Số projectile: gốc + tổng Flat, số nguyên (P27 Provisional)
+    public static int ProjectileCount(float baseCount, float flat)
     {
-        return Mathf.Max(0, baseCount + Mathf.FloorToInt(modifiers.GetFlat(StatType.ProjectileCount)));
+        return Mathf.Max(0, Mathf.FloorToInt(baseCount + flat));
     }
 
     static float InverseScale(float value, float percent)
