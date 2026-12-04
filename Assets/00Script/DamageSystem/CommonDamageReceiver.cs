@@ -19,7 +19,7 @@ public class CommonDamageReceiver : DamageReceiverControl
         drop.ItemDrop();
 
         this.gameObject.SetActive(false);
-        PlayerLevel.Instance.GainExp(10f);
+        PlayerLevel.Instance.GainExp(PlayerLevel.Instance.Config.ExpPerEnemyKill);
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");
 
         EventBus.Instance.Notify(EventKeys.k_EnemyCountControl);

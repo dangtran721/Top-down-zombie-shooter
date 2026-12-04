@@ -46,7 +46,7 @@ public class PlayerDamageReceiver : DamageReceiverControl
     }
     void HealPickUp(object[] data)
     {
-        _currentHeal = Mathf.Min(_currentHeal + 50, _maxHp);
+        _currentHeal = Mathf.Min(_currentHeal + PlayerLevel.Instance.Config.HealPickUpAmount, _maxHp);
         EventBus.Instance.Notify(EventKeys.k_HpUpdate,
         _currentHeal, _maxHp);
     }

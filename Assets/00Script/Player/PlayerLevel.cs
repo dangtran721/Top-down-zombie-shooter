@@ -18,9 +18,13 @@ public class PlayerLevel : MonoBehaviour
         EventBus.Instance.Sub(EventKeys.k_ResetExp, ResetExp);
     }
     [SerializeField] int _currentLevel = 1;
+    [SerializeField] ProgressionConfig _progressionConfig;
     float _currentExp = 0;
     float _playerMaxExp = 100;
     float _tempCurrentExp, _tempPlayerMaxExp;
+
+    // Chưa gán asset thì dùng số mặc định (bằng số cũ)
+    public ProgressionConfig Config => _progressionConfig != null ? _progressionConfig : ProgressionConfig.Default;
 
     void ResetExp(object[] data)
     {
@@ -41,7 +45,7 @@ public class PlayerLevel : MonoBehaviour
     {
         _currentLevel++;
         _currentExp -= _playerMaxExp;
-        _playerMaxExp *= 1.2f;
+        _playerMaxExp *= this.Config.MaxExpMultiplier;
         Debug.Log("level Up!");
         UIStateMain.Instance.SwitchState(UIState.LevelPopUp);
         EventBus.Instance.Notify(EventKeys.k_Show);

@@ -20,7 +20,7 @@ public class BossDamageReceiver : DamageReceiverControl
         dropped.ItemDrop();
         
         this.gameObject.SetActive(false);
-        PlayerLevel.Instance.GainExp(10f);
+        PlayerLevel.Instance.GainExp(PlayerLevel.Instance.Config.ExpPerMiniBossKill);
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");
         FXManager.Instance.FXSpawner("BossBlood", this.transform.position);
         EventBus.Instance.Notify(EventKeys.k_MiniBossCountControl);

@@ -38,8 +38,9 @@ public class SpawnerModifier : MonoBehaviour
 
      IEnumerator Ienemymax()
     {
-        yield return new WaitForSeconds(5f);
-        _spawnerStats.MaxEnemy += 5;
+        SpawnConfig config = _spawnerStats.Config;
+        yield return new WaitForSeconds(config.MaxEnemyGrowDelay);
+        _spawnerStats.MaxEnemy += config.MaxEnemyGrowAmount;
     }
 
     IEnumerator IdelaySpawn()
@@ -59,21 +60,22 @@ public class SpawnerModifier : MonoBehaviour
                 StartCoroutine(Ienemymax());
             }
 
-            yield return new WaitForSeconds(10f);
+            SpawnConfig config = _spawnerStats.Config;
+            yield return new WaitForSeconds(config.WaveDuration);
             {
                 _spawnerStats.CurrentWave++;
 
                 UIManager.Instance.WaveUpdate(_spawnerStats.CurrentWave);
-                _spawnerStats.SpawnTime -= 0.2f;
+                _spawnerStats.SpawnTime -= config.SpawnTimeDecreasePerWave;
 
-                if (_spawnerStats.SpawnTime <= 0.5f)
+                if (_spawnerStats.SpawnTime <= config.FastSpawnThreshold)
                 {
-                    _spawnerStats.SpawnTime -= 0.1f;
+                    _spawnerStats.SpawnTime -= config.FastSpawnExtraDecrease;
                 }
                 // Mức sàn; không yield break để wave vẫn tiếp tục đếm
-                if (_spawnerStats.SpawnTime < 0.1f)
+                if (_spawnerStats.SpawnTime < config.MinSpawnTime)
                 {
-                    _spawnerStats.SpawnTime = 0.1f;
+                    _spawnerStats.SpawnTime = config.MinSpawnTime;
                 }
             }
         }

@@ -14,7 +14,7 @@ public class ZombieDrop : Drop
         GameObject a = ObjectPooling.Instant.GetObjects(DropItemPrefaps[0]);
         a.transform.position = this.transform.position;
         a.SetActive(true);
-        if (_rand > 990)
+        if (_rand > PlayerLevel.Instance.Config.HealDropThreshold)
         {
             this.HealDrop();
         }

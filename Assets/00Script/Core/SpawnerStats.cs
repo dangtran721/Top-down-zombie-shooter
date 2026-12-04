@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class SpawnerStats : MonoBehaviour
 {
+    [Header("Config")]
+    [SerializeField] SpawnConfig _spawnConfig;
+
     [Header("RuntimeStats")]
     [SerializeField] public float SpawnTime = 2;
     [SerializeField] public int MaxEnemy = 20, MaxMiniBoss = 1;
@@ -10,6 +13,10 @@ public class SpawnerStats : MonoBehaviour
     //BaseStats:
     float BaseSpawnTime;
     int BaseCurrentWave, BaseMaxEnemy;
+
+    // Chưa gán asset thì dùng số mặc định (bằng số cũ)
+    public SpawnConfig Config => _spawnConfig != null ? _spawnConfig : SpawnConfig.Default;
+
     void Awake()
     {
         BaseSpawnTime = SpawnTime;

@@ -38,7 +38,7 @@ public class SpawnerControl : MonoBehaviour
         }
         // Get rate
         _getSpawnPos.GetRandomEnemySpawnPos();
-        _spawnRate.GetSpawnRate();
+        _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
          rand = _spawnRate.RandEnemyNumber;
         if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy)
         {
@@ -49,7 +49,7 @@ public class SpawnerControl : MonoBehaviour
             _spawnerStats.EnemyCount++;
         }
 
-        if (_spawnerStats.CurrentWave % 10 == 0)
+        if (_spawnerStats.CurrentWave % _spawnerStats.Config.BossWaveInterval == 0)
         {
             //spawn miniboss:
             if (_miniSpawnerAllow)
@@ -71,17 +71,17 @@ public class SpawnerControl : MonoBehaviour
     void MiniBossSpawnModifier()
     {
         
-         if (!_miniSpawnerAllow && _spawnerStats.CurrentWave % 10 != 0)
+         if (!_miniSpawnerAllow && _spawnerStats.CurrentWave % _spawnerStats.Config.BossWaveInterval != 0)
         {
-            _spawnerStats.MaxMiniBoss *= 2;
+            _spawnerStats.MaxMiniBoss *= _spawnerStats.Config.MiniBossGrowMultiplier;
             _miniSpawnerAllow = true;
         }
     }
 
     void OnMiniBossSpawned()
     {
-        _spawnerStats.MaxEnemy /= 2;
-        _spawnerStats.SpawnTime = 2;
+        _spawnerStats.MaxEnemy /= _spawnerStats.Config.BossWaveMaxEnemyDivisor;
+        _spawnerStats.SpawnTime = _spawnerStats.Config.BossWaveSpawnTime;
     }
 
     void GetPlayerPos(object[] data)
