@@ -1,0 +1,25 @@
+# Chỉ dẫn cho agent
+
+File này dành cho agent (Claude, Codex...), không phải tài liệu thiết kế, và là điểm vào duy nhất của dự án. Quy tắc chung (phạm vi, Git, commit, tiết kiệm token, CodeGraph, tách session) nằm ở `~/.agents/AGENT.md`; ở đây chỉ có phần riêng của dự án. `CLAUDE.md` và `AGENTS.md` chỉ trỏ về file này.
+
+## Quy tắc riêng (nạp sẵn)
+Chỉ ghi điều agent phải biết ở mọi session của dự án này. Giữ ngắn; thứ chỉ cần khi làm một việc cụ thể thì để ở mục dưới.
+
+- Unity 6000.3.30f1, URP 2D, một scene `Assets/Scenes/NewScene.unity`; map là prefab Instantiate / Destroy. Code ở `Assets/00Script` (bỏ qua `CallBackTest`).
+- Code dùng Input Manager cũ; tên event của `EventBus` lấy từ `EventKeys`, không gõ chuỗi.
+- Luật gameplay không tự chốt: chỗ thiếu hoặc code khác GDD thì thêm dòng P vào `docs/GDD.md` và hỏi user.
+
+## Mở khi làm đúng việc đó
+- `docs/TDD.md` (nếu có): mở khi thiết kế hoặc thêm tính năng; bảng "Đã chốt" là điều không hỏi lại.
+- `docs/Project Status.md` (nếu có): mở khi build, test, đo hoặc cần biết hiện trạng; ghi trạng thái và kết quả tóm tắt vào đây (xem "Ghi tài liệu"), không ghi vào TDD. Mẫu: `~/.agents/rules/unity-tech-design/C-template-project-status.md`. Khi bắt đầu session tiếp tục phát triển dự án, đọc mục 3–4 của Project Status để biết hiện trạng bàn giao. Mục 1–2 chỉ đọc khi task cần. Task độc lập không cần biết hiện trạng thì không bắt buộc đọc Project Status.
+- `docs/GDD.md`: mở khi làm hoặc đổi gameplay; đọc bảng Readiness, mục hệ thống đang làm và các dòng Pending, Balancing của nó. Pending không phải luật.
+
+## Ghi tài liệu
+Nguồn quy tắc: `ARCH-WHERE-TO-WRITE` (`~/.agents/rules/unity-tech-design/00-cach-dung.md`). Ghi theo sự kiện, chỉ vào tài liệu bị ảnh hưởng và đã có (tài liệu nào chưa có thì tạo khi lần đầu cần), không chép cùng nội dung sang nơi khác:
+- Project Status: trạng thái, kết quả tóm tắt, link báo cáo; tách "đã triển khai" với "đã kiểm chứng".
+- Báo cáo hiệu năng (ví dụ `docs/performance/<chủ đề>.md`): số liệu chi tiết, điều kiện và cách đo, BEFORE/AFTER.
+- Plan của task lớn: tiến độ, blocker, bước tiếp theo.
+- TDD: thiết kế kỹ thuật hiện hành; Decision Log: quyết định quan trọng, lý do, trade-off.
+- `~/.agents/bases/CANDIDATES.md`: bài học mới dùng lại được cho dự án khác (repo riêng, commit riêng).
+
+Tài liệu đi cùng commit của thay đổi; trước khi commit, rà lại danh sách trên.
