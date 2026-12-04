@@ -1,11 +1,11 @@
 # TDD – JUST SURVIVE! (Top-down Zombie Shooter)
 
 Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
-Đọc theo: `docs/GDD.md` **v2.0 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
+Đọc theo: `docs/GDD.md` **v2.1 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
 
-Dự án brownfield. TDD v1.0 ghi kiến trúc as-built; v2.0 thêm kiến trúc đích cho GDD v2.0 và cách đi từ as-built tới đó. Nguyên tắc: tái dùng kiến trúc hiện có (EventBus, pool, một scene, map prefab, `UIStateMain`), không viết lại toàn bộ. Công thức chưa chốt ở GDD (P22–P27) nằm trong data hoặc một chỗ duy nhất trong code (`StatFormula`), không thành quyết định kỹ thuật cố định.
+Dự án brownfield. TDD v1.0 ghi kiến trúc as-built; v2.0 thêm kiến trúc đích cho GDD v2.0 và cách đi từ as-built tới đó. Nguyên tắc: tái dùng kiến trúc hiện có (EventBus, pool, một scene, map prefab, `UIStateMain`), không viết lại toàn bộ. Công thức stat đã chốt tạm ở GDD `STAT-1` (R2.09) và các công thức còn Pending (P26, P27) đều nằm ở một chỗ trong code (`StatFormula`), đổi được sau playtest.
 
 ## 1. Project Profile
 | Mục | Giá trị | Ghi chú |
@@ -41,10 +41,12 @@ Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent ch�
 | 7-UI | UI tech, điều hướng, dừng gameplay | uGUI + TMP; `UIStateMain`; dừng bằng `Time.timeScale = 0` | Mọi timer gameplay dùng scaled time | 2026-12-04 |
 | 5-STAT | Stat và modifier | Stat là enum `StatType`; modifier cộng thẳng + phần trăm giữ trong `StatModifiers` (mảng theo enum, không cấp phát khi đọc); công thức gom ở `StatFormula` + `StatFormulaConfig` (SO, có `Default`) | Đổi công thức P22–P27 chỉ sửa một chỗ | 2026-12-04 (đề xuất v2.0) |
 | 5-BUILD | Chủ sở hữu build | `BuildState` (C# thuần) giữ Main Weapon, 3 Sub Weapon, 3 Tome và cấp; do `RunController` tạo mỗi lượt. Weapon MonoBehaviour chỉ đọc stat đã tính | UI đọc `BuildState`, không giữ bản sao | 2026-12-04 (đề xuất v2.0) |
-| 5-UPGRADE | Lên cấp | `UpgradePool` (C# thuần) sinh `UpgradeChoice` (dữ liệu đầy đủ cho thẻ); `LevelUpController` dừng game, hàng đợi nhiều cấp (Provisional P04 (a)), áp lựa chọn | `PopUpManager`, `UpgradeStats`, `UpgradeOption.Picked` bị thay; UI chỉ hiển thị | 2026-12-04 (đề xuất v2.0) |
+| 5-UPGRADE | Lên cấp | `UpgradePool` (C# thuần) sinh `UpgradeChoice` (dữ liệu đầy đủ cho thẻ); `LevelUpController` dừng game, hàng đợi nhiều cấp, rút lại pool sau mỗi lựa chọn (GDD `LVL-6`), áp lựa chọn | `PopUpManager`, `UpgradeStats`, `UpgradeOption.Picked` bị thay; UI chỉ hiển thị | 2026-12-04 (đề xuất v2.0) |
 | 6-NAV | Điều hướng quái | Flow field dùng chung trên lưới của map: BFS từ ô player, tính lại theo chu kỳ (mặc định 0,2 s) hoặc khi player đổi ô; quái thường đọc hướng ô của mình; quái xuyên vật cản đuổi thẳng. Vật cản: collider tĩnh trên layer `Obstacle`, lưới dựng một lần khi map bắt đầu | Không pathfinding riêng mỗi quái; chi phí O(số ô) mỗi chu kỳ | 2026-12-04 (đề xuất v2.0) |
 | 6-QUERY | Tìm mục tiêu, AoE | `EnemyRegistry` giữ danh sách quái đang active; tìm gần nhất bằng duyệt tuyến tính; AoE dùng `Physics2D.OverlapCircle` với mảng dựng sẵn | Đổi sang spatial hash khi số đo cần | 2026-12-04 (đề xuất v2.0) |
 | 6-LDB | Chống gửi trùng | Mỗi lượt sinh `run_id` (GUID) phía client; cột `run_id` unique; Gửi lại dùng cùng `run_id`, server trả kết quả cũ nếu đã có | GDD `LDB-6` | 2026-12-04 (đề xuất v2.0) |
+| 5-WEAPON | Vũ khí trong build | `PlayerBuild` (MonoBehaviour thêm lúc chạy trên Player, như `PlayerStats`) giữ `BuildState`; mỗi Sub Weapon là một GameObject con tạo lúc nhận. Definition của vũ khí và Tome tạm dựng trong code (`WeaponCatalog`, `TomeCatalog`, số Provisional B33–B37) tới khi có asset; projectile và hình ảnh là placeholder dựng lúc chạy, pool qua `ObjectPooling` | Player bị Destroy mỗi lượt nên build reset theo `FLW-4` không cần code reset riêng | 2026-12-04 (đề xuất v2.1) |
+| 5-TICK | Nhịp đánh ngắn hơn một frame | Mỗi vũ khí dùng `AttackTimer`: cộng dồn thời gian, mỗi frame đánh `floor(t / nhịp)` lần, giữ phần dư sang frame sau, tối đa `k_MaxAttacksPerFrame` (8) lần/frame. Không có mục tiêu thì timer dừng ở mức đủ một lượt, không tích lượt (GDD `WPN-6`) | Tổng số lượt đánh theo thời gian đúng công thức `STAT-1` khi nhịp ≥ 1/(8 × FPS) (≈ 2 ms ở 60 FPS); dưới mức đó tốc đánh thực bị giới hạn kỹ thuật 8 × FPS và phần dư bị bỏ, ghi ở rủi ro mục 8. Không phải luật gameplay | 2026-12-04 (đề xuất v2.1) |
 | 6-REPO | Lớp leaderboard | Interface `ILeaderboardRepository`; `SupabaseLeaderboardRepository` và `MockLeaderboardRepository` (dùng khi chưa có cấu hình hoặc để test flow) | | 2026-12-04 (đề xuất v2.0) |
 
 ## 3. Hệ thống
@@ -150,16 +152,18 @@ Bảng `scores` (chưa tạo; GDD P12–P14 đã chốt ở v2.0):
 - Ánh xạ trạng thái client: HTTP lỗi / timeout → `NetworkError` (cho Gửi lại); `rejected` → `Rejected` (không Gửi lại); `accepted` / `duplicate` → `Submitted` kèm hạng.
 - Index `(map_id, wave desc, survival_seconds desc, created_at asc)`.
 
-## 6. Công thức (Provisional trừ khi ghi khác)
-Mọi công thức dưới đây nằm ở `StatFormula` / `StatFormulaConfig`; GDD P22–P27 chốt thì sửa ở đó.
-- Stat cuối (P22): `(gốc + tổng cộng thẳng) × (1 + tổng %)`; Star Power nhân sau cùng (B39).
-- Nhịp tấn công (P24): `nhịp = nhịp gốc / (1 + tổng % Attack Speed)`, sàn kỹ thuật 1 frame (không phải luật; vũ khí bắn nhiều lần trong một frame nếu nhịp ngắn hơn frame thì cộng dồn thời gian, không mất lượt).
-- Dash Cooldown (P25): `gốc / (1 + mức × cấp T10)`; không bao giờ âm.
-- Knockback (P26): `lực = gốc × (1 + tổng %) × (1 − kháng)`, boss kháng 1.
-- Projectile Count (P27): `số = gốc + tổng cộng thẳng` (số nguyên).
+## 6. Công thức
+Mọi công thức dưới đây nằm ở `StatFormula`. Đã chốt tạm (GDD `STAT-1`, R2.09) trừ khi ghi Provisional.
+- Stat cuối: `(gốc + tổng Flat) × (1 + tổng %)`. Modifier của vũ khí = nâng cấp riêng của vũ khí + Tome của player cho stat tương thích (P23 Provisional: vũ khí tương thích stat khi có stat gốc hoặc thuộc tính nâng cấp đó). Star Power nhân sau cùng (hệ số B39, P18 còn Pending; hiện 1).
+- Nhịp tấn công: `nhịp gốc / (1 + tổng % Attack Speed)`. Nhịp ngắn hơn một frame: 5-TICK.
+- Dash Cooldown: `gốc / (1 + tổng %)`, tính từ lúc dash kết thúc, không sàn, không âm.
+- Max HP tăng: `hp += maxMới − maxCũ`, kẹp ở `maxMới` (GDD `PLY-7`). Max HP giảm (chưa có nguồn): chỉ kẹp.
+- Knockback (Provisional, P26): `lực = gốc × (1 + tổng %)`; quái thường bị đẩy trong 0,15 s, boss không bị đẩy.
+- Projectile Count (Provisional, P27): `số = gốc + tổng Flat` (số nguyên). Main Weapon tỏa quạt đều 10° mỗi viên quanh hướng ngắm.
 - HP Regen (`PLY-5`): mỗi frame `hp = min(hp + regen × dt, max)`; thông báo HUD tối đa 10 lần/giây.
-- EXP (`LVL-1`): `exp += gain × ExpGain`; lặp `while (exp >= maxExp) { exp -= maxExp; maxExp *= hệ số; cấp chờ++ }` (P04 Provisional (a)).
-- Sát thương đạn, sát thương chạm, HP sau sát thương, nhịp spawn: như v1.0.
+- EXP (`LVL-1`, `LVL-6`): `exp += gain × ExpGain`; lặp `while (exp >= maxExp) { exp -= maxExp; maxExp *= hệ số; cấp chờ++ }`.
+- Sát thương chạm (`CMB-2`): trong tầm đánh B10 (so khoảng cách thật, không bình phương), mỗi nhịp B09. Sát thương đạn, HP sau sát thương, nhịp spawn: như v1.0.
+- Chết một lần: `DamageReceiverControl` bỏ qua sát thương khi HP đã về 0, nên nhiều đòn cùng frame không thưởng hai lần.
 - Thời gian sống: cộng `Time.deltaTime` (scaled) khi lượt chạy (`RUN-2`, đã chốt).
 
 ## 7. Performance Budget
@@ -187,7 +191,8 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | --- | --- | --- |
 | Tăng trưởng không giới hạn (`BLD-4`): Projectile Count, Attack Speed lớn | Số projectile và lần đánh mỗi giây tăng không trần → vượt 300 entity, frame time | Đo ở cấp cao; nếu vượt, đề xuất user (không tự thêm trần): gộp projectile, giới hạn kỹ thuật số projectile active rồi tăng sát thương bù |
 | Movement Speed, Projectile Speed lớn | Xuyên vật cản / xuyên địch giữa hai bước physics | Rigidbody2D player và projectile dùng Continuous collision; projectile nhanh dùng raycast theo bước |
-| Dash Cooldown tiệm cận 0 (GDD P25) | Bất tử liên tục | Đã ghi P25 cho user |
+| Dash Cooldown tiệm cận 0 (GDD P25, user chấp nhận tạm) | Bất tử gần liên tục ở cấp T10 cao | Theo dõi khi playtest |
+| Nhịp đánh ngắn hơn 1/(8 × FPS) | Tốc đánh thực bị giới hạn kỹ thuật (5-TICK) | Log cảnh báo một lần khi chạm giới hạn; báo user nếu playtest chạm tới |
 | Flow field trên map lớn | Tính lại tốn CPU | Lưới thô (0,5–1 unit/ô), tính lại theo chu kỳ; đo marker |
 | Knockback đẩy quái vào vật cản / ra khỏi lưới | Quái kẹt | Knockback qua Rigidbody2D (physics chặn vật cản); hết knockback quay lại đọc flow field |
 | `EnemyRegistry` duyệt tuyến tính | O(N) mỗi lần tìm | N ≤ 300, vài lần/giây: chấp nhận; đo trước khi đổi |
@@ -246,3 +251,6 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-04 | `PlayerStats` thêm lúc chạy (`AddComponent`) nếu prefab chưa có | `ARCH-DATA` | Không sửa 4 map prefab bằng tay; stat gốc vẫn đọc từ field prefab cũ | Khi user thêm component vào prefab |
 | 2026-12-04 | Flow field dùng chung cho điều hướng | `ARCH-*` (không có pathfinding trong base) | 300 quái, một đích (player): một BFS mỗi chu kỳ rẻ hơn A* mỗi quái; NavMesh 2D cần package ngoài | Khi có quái cần đích khác player |
 | 2026-12-04 | Chống gửi trùng bằng `run_id` do client sinh | 6-NET | Gửi lại an toàn, không cần tài khoản | Khi cần chống gian lận mạnh hơn |
+| 2026-12-04 | Build, Sub Weapon và Tome dựng lúc chạy trên Player (`PlayerBuild`, `WeaponCatalog`, `TomeCatalog` trong code), hình ảnh placeholder | `ARCH-DATA` (tuning trong asset) | Chưa có asset art và chưa được sửa prefab; gameplay phải chạy độc lập với UI/Art | Khi tạo asset `WeaponDefinition`/`TomeDefinition` và prefab projectile thật |
+| 2026-12-04 | Nhịp đánh dưới một frame: cộng dồn, tối đa 8 lượt/frame | `PERF-HOTPATH` | Giữ đúng tốc đánh theo công thức trong mọi trường hợp chơi được, chặn vòng lặp vô hạn khi tốc đánh tăng không giới hạn | Khi playtest chạm giới hạn |
+| 2026-12-04 | Knockback dùng `EnemyController.MovementLocked` + vận tốc Rigidbody2D, component thêm lúc chạy | `ARCH-COMMS` | Không sửa `EnemyController` (UI Agent đang sửa dở) | Khi Batch 07 đổi di chuyển quái sang flow field |

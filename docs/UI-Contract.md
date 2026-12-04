@@ -1,11 +1,12 @@
 # UI Integration Contract – JUST SURVIVE!
 
-Phiên bản: v0.1 (2026-12-04) · Theo GDD v2.0 Draft, TDD v2.0.
+Phiên bản: v0.2 (2026-12-04) · Theo GDD v2.1 Draft, TDD v2.0 (+ R2.09).
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
 - Gameplay là nguồn sự thật của gameplay state. UI chỉ đọc dữ liệu, hiển thị và gửi hành động. UI không tự tính sát thương, nâng cấp, cấp, xếp hạng, Star Power, không giữ bản sao build.
 - Thông báo thay đổi qua `EventBus` với key trong `EventKeys` (quy ước dự án). Payload là một struct snapshot đặt ở `data[0]`, không phải danh sách `object` rời.
+- Ngoại lệ tạm: `EventKeys.cs` đang do UI Agent sửa dở nên Gameplay chưa thêm key mới. Dữ liệu build và stat hiện báo qua C# event (`PlayerBuild.Changed`, `PlayerStats.Changed`); sẽ thêm key `k_BuildChanged`, `k_PlayerStatsChanged` sau khi `EventKeys.cs` được commit. UI đăng ký trong `OnEnable`, hủy trong `OnDisable`, và lấy lại `PlayerBuild.Active` khi bắt đầu lượt (player mới mỗi lượt).
 - Giá trị đổi mỗi frame (thời gian sống, hồi chiêu dash, thời gian Star Power còn lại) **không có event**: UI đọc property mỗi frame (hoặc ít hơn) từ nguồn ghi trong bảng.
 - Mọi nguồn dữ liệu trong lượt bị reset khi bắt đầu lượt mới (`FLW-4`). UI nghe `k_RunStarted` để xóa hiển thị cũ.
 - Trạng thái cột "Có chưa": **Có** = đã có trong code; **Kế hoạch (Batch n)** = tên và hình dạng đã chốt cho UI chuẩn bị, code chưa có. Đổi tên phải cập nhật file này trước.
@@ -17,11 +18,11 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | EXP, EXP cần, cấp player | `PlayerLevel` | Hiện gọi thẳng `UIManager.ExpUpdate(cur, max)`; sẽ thành `k_ExpUpdate` với `ExpSnapshot { float Current; float Required; int Level; }` | Khi đổi | Một phần (Batch 05 đổi sang event) |
 | Wave | `SpawnerStats.CurrentWave` | Hiện gọi thẳng `UIManager.WaveUpdate(int)`; sẽ thành `k_WaveChanged` `int` | Khi đổi | Một phần |
 | Thời gian sống | `RunStats.SurvivalSeconds` (float, s) | Đọc property | Không | Kế hoạch (Batch 09) |
-| Hồi chiêu dash | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration` (s) | Đọc property | Không | Kế hoạch (Batch 02) |
-| Stat player (hiển thị chi tiết) | `PlayerStats.Get(StatType)` | float | `k_PlayerStatsChanged` (không payload) | Kế hoạch (Batch 02) |
-| Main Weapon, cấp | `BuildState.MainWeapon` → `WeaponSlotView` | `WeaponSlotView { string Id; string Name; int Level; bool IsPowered; }` | `k_BuildChanged` (không payload; đọc `BuildState`) | Kế hoạch (Batch 03–04) |
-| 3 ô Sub Weapon | `BuildState.SubWeapons` (mảng 3, ô trống = `Id` rỗng) | `WeaponSlotView[]` | `k_BuildChanged` | Kế hoạch |
-| 3 ô Tome | `BuildState.Tomes` | `TomeSlotView { string Id; string Name; StatType Stat; int Level; }` | `k_BuildChanged` | Kế hoạch |
+| Hồi chiêu dash | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration` (s), `IsDashing`. Đang dash: Remaining = Duration (hồi chiêu chưa bắt đầu, GDD `PLY-1`) | Đọc property | Không | Có |
+| Stat player (hiển thị chi tiết) | `PlayerStats.Active.Get(StatType)` | float | C# `PlayerStats.Changed` (tạm, thay cho `k_PlayerStatsChanged`) | Có |
+| Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Dạng Pistol/Rifle: Batch 06 | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
+| 3 ô Sub Weapon | `Build.SubWeapons` (`IReadOnlyList<WeaponRuntime>`, 0–3 phần tử theo thứ tự nhận; ô trống = không có phần tử; số ô `BuildState.k_SubWeaponSlots`) | `WeaponRuntime` | C# `PlayerBuild.Changed` | Có |
+| 3 ô Tome | `Build.Tomes` (`IReadOnlyList<TomeRuntime>`: `Definition.Id`, `DisplayName`, `Stat`, `Level`) | `TomeRuntime` | C# `PlayerBuild.Changed` | Có |
 | Tiến độ sao | `StarPowerController` (hiện ở `SwitchWeapon`) | Hiện `k_StarCountUpdate` `int` tổng sao; sẽ thành `StarSnapshot { int Collected; int Threshold; }` | Khi nhặt / reset | Một phần (Batch 06) |
 | Star Power: trạng thái, thời gian còn | `StarPowerController.IsPowered`, `RemainingSeconds`, `DurationSeconds` | Đọc property; `k_StarPowerStarted`, `k_StarPowerEnded`, `k_StarPowerRefreshed` | Bắt đầu / kết thúc / refresh | Kế hoạch (Batch 06) |
 | Boss | Xem mục 3 | | | |
@@ -30,7 +31,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Mục | Nội dung |
 | --- | --- |
 | State owner | `LevelUpController` (Batch 05) |
-| Mở | `k_LevelUpShown`: `data[0]` = `UpgradeChoice[]` (1–3 phần tử, P36), `data[1]` = int số cấp còn chờ sau lần này (P04). Gameplay đã đặt `Time.timeScale = 0` và chuyển `UIState.LevelPopUp` |
+| Mở | `k_LevelUpShown`: `data[0]` = `UpgradeChoice[]` (1–3 phần tử, P36), `data[1]` = int số cấp còn chờ sau lần này (GDD `LVL-6`: popup liên tiếp, thẻ rút lại sau mỗi lựa chọn). Gameplay đã đặt `Time.timeScale = 0` và chuyển `UIState.LevelPopUp` |
 | Hành động UI | `LevelUpController.Instance.Choose(int index)`; chỉ một lần mỗi lần hiện. UI nên khóa nút ~0,4 s sau khi hiện để tránh bấm nhầm khi đang giữ chuột bắn |
 | Đóng | `k_LevelUpClosed`; còn cấp chờ thì `k_LevelUpShown` tiếp ngay |
 | Lỗi | `Choose` với index sai hoặc gọi hai lần: bỏ qua, log warning |
@@ -68,7 +69,7 @@ Hiện tại boss dùng thanh máu world-space qua `k_EnemyHpBar` (gửi tới m
 | State owner | `RunController` (Batch 09) |
 | Event | `k_RunEnded`: `data[0]` = `RunResult` (chụp một lần, bất biến) |
 | `RunResult` | `string RunId; string PlayerName; string MapId; int Wave; float SurvivalSeconds; int Kills; int PlayerLevel; FinalBuild Build; string GameVersion;` |
-| `FinalBuild` | `BuildEntry Main; BuildEntry[] Subs; BuildEntry[] Tomes;` với `BuildEntry { string Id; int Level; }` |
+| `FinalBuild` | `BuildEntry Main; BuildEntry[] Subs; BuildEntry[] Tomes;` với `BuildEntry { string Id; int Level; }`. Có: `BuildState.CreateSnapshot()` |
 | Hành động UI | `RunController.Instance.Retry()`, `RunController.Instance.ExitToMenu()`; mở Leaderboard qua `UIStateMain` |
 | Reset | Retry / Main Menu bỏ kết quả chưa gửi (`LDB-6`) |
 

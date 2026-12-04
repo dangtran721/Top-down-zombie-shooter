@@ -1,36 +1,43 @@
 # Project Status – JUST SURVIVE! (Top-down Zombie Shooter)
 
-Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ 635442b + thay đổi chưa commit · Theo GDD v2.0 Draft, TDD v2.0, `docs/UI-Contract.md` v0.1
+Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ bb27572 + thay đổi chưa commit · Theo GDD v2.1 Draft (R2.09), TDD v2.0, `docs/UI-Contract.md` v0.2
 
 ## 0. Tóm tắt
-- **As-built:** game v1.x chạy được trong code (Pistol/Rifle, 4 nâng cấp, 3 loại địch, wave, star power đổi Rifle, map không vật cản). Chưa test Play Mode sau các commit gần đây.
-- **Design target:** GDD v2.0 Draft (Build 1+3+3, Sub Weapon, Tome, Upgrade Pool, Star Power cho mọi vũ khí, vật cản và flow field, Boss Pool, Run Statistics, leaderboard có Final Build).
-- **Đang làm:** Batch 02 (stat và modifier) xong phần code, compile sạch; chờ test Play Mode. Batch 03 tiếp theo.
-- **Không có test tự động** (không asmdef, TDD Decision Log). "Đã kiểm chứng" dưới đây chỉ là compile, trừ khi ghi khác.
+- **As-built:** game v1.x + stat/modifier (Batch 02) + nền tảng vũ khí, Boomerang, Fireball, Magic Aura (Batch 03) + Tome, BuildState (Batch 04). Chưa có Upgrade Pool nên Sub Weapon và Tome chỉ nhận được bằng phím thử F1–F5 (Editor / Development Build).
+- **Design target:** GDD v2.1 Draft.
+- **Kiểm chứng:** Batch 02–04 **Compile Passed** (xem mục 2a). **Play Mode Pending** cho mọi batch: scene chưa nối dây phần UI mới (NullReference ở màn chọn map) nên chưa vào được màn chơi.
+- **Không có test tự động** (không asmdef, TDD Decision Log).
 
 ## 1. Trạng thái
-Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P) / Đang làm / Chưa làm / Chặn (chờ P).
+Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P) / Đang làm / Chưa làm / Chặn.
 
 | Hệ thống / tính năng | Trạng thái | Kiểm chứng bằng | Ngày |
 | --- | --- | --- | --- |
-| Batch 01: audit, GDD v2.0 Draft, TDD v2.0, UI Contract v0.1 | Xong (tài liệu) | Review | 2026-12-04 |
-| Batch 02: `StatType`, `StatModifiers`, `StatFormula`, `PlayerStats` | Xong (code), Provisional công thức (P22, P24, P25, P27) | Compile sạch (mục 2a) | 2026-12-04 |
-| Batch 02: Movement Speed, Dash Cooldown đọc từ `PlayerStats`; HUD đọc `DashCooldownRemaining` | Xong (code) | Compile sạch; chưa Play Mode | 2026-12-04 |
-| Batch 02: HP Regen (`PLY-5`), Max HP qua stat, EXP Modifier, Magnet Range qua stat | Xong (code); regen gốc = 0 nên chưa thấy trong game tới khi có Tome | Compile sạch; chưa Play Mode | 2026-12-04 |
-| Batch 02: Damage / Attack Interval / Knockback cho vũ khí | Chưa làm (dời sang Batch 03 cùng `WeaponRuntime`) | — | — |
-| Batch 03: Weapon foundation, Boomerang, Fireball, Magic Aura | Chưa làm | — | — |
-| Batch 04: Tome × 12, `BuildState` | Chưa làm | — | — |
-| Batch 05: Upgrade Pool, Level Up | Chưa làm; chạm file UI (`UI/LevelPopUp/*`) | — | — |
-| Batch 06: Star Power cho mọi vũ khí | Chặn một phần: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit); P18 Provisional | — | — |
+| Batch 01: audit, GDD, TDD, UI Contract | Xong (tài liệu); cập nhật GDD v2.1, UI Contract v0.2 theo R2.09 | Review | 2026-12-04 |
+| Batch 02: `StatType`, `StatModifiers`, `StatFormula` theo `STAT-1` (chốt tạm R2.09) | Xong (code) | Compile sạch (bản đầu, 11:52); sửa theo R2.09: Compile Passed (13:11); Play Mode Pending | 2026-12-04 |
+| Batch 02: dash cần input hướng, hồi chiêu bắt đầu sau khi dash kết thúc (`PLY-1`), bất tử khi dash (`PLY-2`) | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 02: Max HP tăng thì HP cộng phần chênh lệch (`PLY-7`), HP Regen, EXP Modifier, Magnet Range | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 02: chết một lần (bỏ qua sát thương khi HP đã 0) | Xong (code) | Compile Passed | 2026-12-04 |
+| Batch 03: `WeaponDefinition`, `WeaponRuntime`, `WeaponCatalog` (số Provisional B33, B35–B37), `AttackTimer` (TDD 5-TICK), `EnemyRegistry`, `WeaponHit`, `KnockbackReceiver` | Xong (code), Provisional P16, P23, P26, P27, P37 | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 03: Main Weapon (Pistol/Rifle) đọc `WeaponRuntime` chung: sát thương, nhịp, số viên tỏa quạt, tốc độ đạn, knockback | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 03: Boomerang (W01), Fireball (W02), Magic Aura (W03) với hình placeholder | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 03: Lightning, Orbiting Blade, Bomb (W04–W06) | Chưa làm (P19–P21) | — | — |
+| Batch 03: projectile với vật cản (`WPN-8`) | Chưa làm (chưa có vật cản, Batch 07); cờ `BlockedByObstacles` đã có trong definition | — | — |
+| Batch 04: `TomeDefinition`, `TomeCatalog` (12 Tome, B34 Provisional), `TomeRuntime`, `BuildState` (1+3+3, không thay thế, `CreateSnapshot`), `PlayerBuild` | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 04: reset build khi bắt đầu lượt | Xong nhờ `PlayerBuild` nằm trên Player (bị Destroy mỗi lượt) | Play Mode Pending (Retry) | 2026-12-04 |
+| Batch 05: Upgrade Pool, Level Up nhiều cấp (`LVL-6`) | Chưa làm; chạm file UI (`UI/LevelPopUp/*`) | — | — |
+| Batch 06: Star Power cho mọi vũ khí | Chặn: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit); P18 | — | — |
 | Batch 07: Map, vật cản, flow field | Chưa làm; cần user thêm layer `Obstacle` và vật cản vào map prefab | — | — |
 | Batch 08: Enemy / Boss foundation | Chưa làm | — | — |
 | Batch 09: Run Statistics, leaderboard (Mock trước) | Chưa làm; Supabase chưa có project / khóa | — | — |
 | Batch 10: tích hợp, đo WebGL | Chưa làm | — | — |
-| v1.x: PLY di chuyển, dash, HP; WPN Pistol/Rifle; CMB; ENM; SPW; LVL 4 nâng cấp; ITM; FLW; Audio | Đã triển khai (as-built) | Chưa Play Mode | — |
-| v1.x: bất tử khi dash (`PLY-2`) | Chặn (P01) | — | — |
-| v1.x: sát thương chạm liên tục (`CMB-2`) | Chặn (P08) | — | — |
-| v1.x: đợt boss `SPW-3`, `SPW-4` | Chặn (P09) | — | — |
+| `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chặn: `EnemyController.cs` đang được UI Agent sửa (chưa commit) | — | — |
+| `SPW-3`, `SPW-4` đợt boss theo thời gian, boss sống ở lại (P09 đã chốt tạm) | Chưa làm (không thuộc Batch 03–04) | — | — |
+| v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
 | UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit; scene chưa nối dây) | Compile 10:26 (UI Agent) | 2026-12-04 |
+
+### Cách thử Batch 03–04 khi vào được màn chơi
+F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên. Console ghi kết quả. Chỉ có trong Editor và Development Build.
 
 ## 2. Số đo so với ngân sách
 Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
@@ -43,21 +50,23 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | Ngày | Phạm vi | Kết quả |
 | --- | --- | --- |
 | 2026-12-04 11:52 | Batch 02 + thay đổi chưa commit của UI Agent, Editor 6000.3.30f1 (Ctrl+R) | Sạch: `Assembly-CSharp.dll` mới (11:52:48), `Editor.log` không có `error CS` |
+| 2026-12-04 13:07 | Sửa Batch 02 theo R2.09 + Batch 03 + Batch 04 | Lỗi: `enum Type` có sẵn (`UpgradeStats.cs`) che `System.Type` trong `PlayerBuild.cs`; đã sửa |
+| 2026-12-04 13:11 | Như trên sau khi sửa | Compile Passed: `Assembly-CSharp.dll` mới (13:11:02), không có `error CS` / `warning CS` mới trong `Assets/00Script` |
 
 ## 3. Lỗi và chênh lệch còn mở
-Code khác luật GDD v2.0 (implementation gap):
+Code khác luật GDD v2.1 (implementation gap):
 
 | Vấn đề | Mức | ID liên quan | Trạng thái |
 | --- | --- | --- | --- |
-| Chưa có Sub Weapon, Tome, Build, Upgrade Pool; còn 4 nâng cấp cũ gồm Full HP | Cao | `BLD`, `WPN-6..8`, `TOM`, `LVL-4`, `LVL-5` | Mở, Batch 03–05 |
+| Chưa có Upgrade Pool: Sub Weapon và Tome chỉ nhận qua phím thử; popup vẫn là 4 nâng cấp cũ gồm Full HP | Cao | `LVL-4`, `LVL-5`, `LVL-6` | Mở, Batch 05 |
+| Chưa có W04–W06 | Trung bình | P19–P21 | Chờ thiết kế |
 | Star Power chỉ đổi Rifle, không cường hóa Sub Weapon; kích hoạt chồng thì coroutine cũ đổi về Pistol sớm | Trung bình | `STP-2..4`, `WPN-3` | Mở, Batch 06 |
 | Map không có vật cản, quái đuổi thẳng, không có quái xuyên vật cản | Cao | `NAV`, `ENM-5` | Mở, Batch 07 |
 | Boss không có Definition / Pool theo map / telegraph event | Trung bình | `BOS` | Mở, Batch 08 |
 | Không có Run Statistics, thời gian sống, kill, Final Build, leaderboard | Cao | `RUN`, `LDB` | Mở, Batch 09 |
-| Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | P04 | Mở |
-| Zombie chỉ gây sát thương một lần mỗi lần chạm | Cao | `CMB-2`, P08 | Chặn |
-| Boss hồi sinh trong đợt; MaxEnemy chia đôi vĩnh viễn; số boss nhân đôi mỗi đợt | Cao | `SPW-3`, `SPW-4`, P09 | Chặn |
-| Dash không bất tử | Trung bình | `PLY-2`, P01 | Chặn |
+| Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | `LVL-6` | Mở, Batch 05 |
+| Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Chặn bởi file UI Agent chưa commit |
+| Boss hồi sinh trong đợt; MaxEnemy chia đôi vĩnh viễn; số boss nhân đôi mỗi đợt | Cao | `SPW-3`, `SPW-4` | Mở |
 | Boss cho EXP và vật phẩm như zombie thường | Thấp | `ENM-4`, B15 | Mở |
 | Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Mở (UI Agent / user) |
 
@@ -71,15 +80,19 @@ Known issues kỹ thuật (chi tiết TDD mục 8):
 | `AudioManager.LoopMusic` không phát bài kế | Thấp | Mở |
 | Chưa có trần quái (P05); tăng trưởng không giới hạn (`BLD-4`) chưa đo | Trung bình | Mở |
 | `SpawnConfig`, `ProgressionConfig` chưa gán asset | Thấp | Mở |
-| `PlayerStats` được `AddComponent` lúc chạy (prefab chưa có); muốn chỉnh B32 trong Inspector thì user thêm component vào Player trong 4 map prefab | Thấp | Mở |
+| `PlayerStats`, `PlayerBuild`, `KnockbackReceiver` được `AddComponent` lúc chạy (prefab chưa có); muốn chỉnh B32 trong Inspector thì user thêm `PlayerStats` vào Player trong 4 map prefab | Thấp | Mở |
+| Vũ khí phụ gọi FX `Blood` mỗi lần trúng (Aura trúng nhiều địch mỗi nhịp) | Thấp | Mở, chưa đo |
+| Nhịp đánh dưới 1/(8 × FPS) bị giới hạn kỹ thuật (TDD 5-TICK) | Thấp | Ghi nhận; log cảnh báo khi chạm |
+| Rủi ro bất tử gần liên tục khi Dash Tome cấp cao (P25, user chấp nhận tạm) | Thấp | Theo dõi khi playtest |
 
 ## 4. Bàn giao và việc tiếp theo
-Pending đang chặn (cần user): P01 (dash đứng yên), P08 (định nghĩa chạm), P09 (boss qua nhiều wave). Pending có Provisional, không chặn: P04, P16–P37 (xem GDD).
+Không còn Pending chặn phần lõi. Chặn vì file: `EnemyController.cs` (CMB-2), `SwitchWeapon.cs` (Batch 06), `UI/LevelPopUp/*` và `EventKeys.cs` (Batch 05) do UI Agent đang sửa dở.
 
-- [ ] User test Play Mode Batch 02: chạy, dash, nhận nâng cấp Dash cooldown và Max HP, nhặt sao (nam châm), Retry; hành vi phải như trước.
-- [ ] UI Agent commit thay đổi đang dở (để Gameplay sửa `SwitchWeapon`, `EventKeys`, `EnemyController`, `SpawnMap`).
-- [ ] Batch 03: `WeaponDefinition`, `WeaponRuntime`, `EnemyRegistry`, Boomerang, Fireball, Magic Aura, knockback.
-- [ ] Batch 04–09 theo TDD mục 10.
+- [ ] UI Agent nối dây scene để vào được màn chơi, rồi commit thay đổi đang dở.
+- [ ] Play Mode: dash đứng yên không kích hoạt; hồi chiêu tính sau dash; không mất máu khi dash; F1–F5 nhận vũ khí, Tome; Retry xóa build.
+- [ ] Batch 05: Upgrade Pool, Level Up nhiều cấp.
+- [ ] `CMB-2`, `SPW-3`/`SPW-4` theo R2.09.
+- [ ] Batch 06–09 theo TDD mục 10.
 - [ ] Tạo project Supabase (user), đưa URL + khóa anon; tới lúc đó dùng Mock repository.
 - [ ] Build WebGL đầu tiên và đo theo TDD mục 7.
 
@@ -103,3 +116,10 @@ Nguồn chính thức là data (TDD mục 5); bảng này chỉ để đọc nha
 | B26–B28 | 0,9%; hồi 50 HP; nam châm bán kính 3, hút 3 unit/s |
 | B29 | 20 sao |
 | B32 | HP Regen 0 HP/s |
+| B33 | Mỗi lần nâng: Damage +10 (Aura +3), Attack Speed / Tick Rate / Projectile Speed / Area / Travel Distance +10%, Projectile Count +1, Knockback +1 (Aura +0,5) |
+| B34 | Tome % +10%/cấp; Projectile +1/cấp; Regen +10 HP/s/cấp |
+| B35 | Boomerang 30 dmg, 1,5 s, 1 cái, 8 unit/s, knockback 2, quãng 5 unit |
+| B36 | Fireball 40 dmg, 2 s, 1 quả, 7 unit/s, knockback 3, bán kính nổ 1,5 |
+| B37 | Aura 10 dmg mỗi 0,5 s, bán kính 2, knockback 0,5 |
+| B43 | Tầm tìm mục tiêu 9 unit |
+| Knockback (P26) | Lực 1 = 4 unit/s trong 0,15 s; boss không bị đẩy |

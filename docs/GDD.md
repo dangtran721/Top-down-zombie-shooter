@@ -1,6 +1,6 @@
 # GDD – JUST SURVIVE! (working title)
 
-**Phiên bản:** v2.0 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.1 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -33,6 +33,7 @@ Nguồn:
 | D15 | Không có nút Quit (trên web trang không tự đóng được) | 2026-12-04 |
 | D16 | Pause có nút Settings; Back ở Settings về màn đã mở nó (Main Menu hoặc Pause) | 2026-12-04 |
 | R2 | Requirement v2.01–v2.08 ("JUST SURVIVE! — Game Design Update & Gameplay Implementation"), user gửi ngày 2026-12-04. Các luật dưới đây ghi R2 là từ tài liệu này | 2026-12-04 |
+| R2.09 | Requirement Delta v2.09 – Core Logic: user **tạm chốt** P01, P02, P04, P08, P09, P22, P24, P25 để tiếp tục làm; xem lại sau playtest | 2026-12-04 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -65,13 +66,18 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 4. Player `PLY`
 - Mục đích: pillar 1.
 - Di chuyển 8 hướng tự do trong map, tốc độ theo stat Movement Speed (B01). Không vượt biên map, không đi xuyên vật cản (`NAV-1`).
-- `PLY-1` Dash: bấm `E` khi hết hồi chiêu; tốc độ tăng thêm (B02) trong một khoảng ngắn (B03), sau đó bắt đầu hồi chiêu theo stat Dash Cooldown (B04, P25). Dash theo hướng đang di chuyển; không xuyên vật cản. Xem P01.
+- `PLY-1` Dash: bấm `E` khi hết hồi chiêu **và đang có input hướng di chuyển**; không có hướng thì không dash, không tốn hồi chiêu (R2.09, P01). Tốc độ tăng thêm (B02) trong một khoảng ngắn (B03) theo hướng đang di chuyển; không xuyên vật cản. Hồi chiêu (stat Dash Cooldown, B04) **bắt đầu khi dash kết thúc** (R2.09, P25).
 - `PLY-2` Trong lúc dash, player không nhận sát thương từ bất kỳ nguồn nào (D07).
 - `PLY-3` HP: bắt đầu lượt với HP đầy (B05). Mọi nguồn hồi máu không đưa HP vượt HP tối đa (D01).
 - `PLY-4` HP về 0 thì player chết, lượt chơi kết thúc (`FLW-3`).
 - `PLY-5` HP Regen: hồi HP liên tục theo thời gian với lượng HP/giây bằng stat HP Regen (B32); vẫn hồi khi đang nhận sát thương; theo `PLY-3` (R2).
-- `PLY-6` Player stat trong một lượt: Max HP, Current HP, HP Regen, Movement Speed, Dash Cooldown, Magnet Range, EXP Modifier. Giá trị đầu lượt là giá trị cơ bản (B01, B04, B05, B28, B32); Tome (`TOM`) thay đổi chúng. Công thức: P22. Max HP tăng thì HP hiện tại: P02.
-- Chưa chốt: P01, P02, P22, P25, B01–B05, B32.
+- `PLY-6` Player stat trong một lượt: Max HP, Current HP, HP Regen, Movement Speed, Dash Cooldown, Magnet Range, EXP Modifier. Giá trị đầu lượt là giá trị cơ bản (B01, B04, B05, B28, B32); Tome (`TOM`) thay đổi chúng theo `STAT-1`.
+- `PLY-7` Max HP tăng thì Current HP tăng thêm đúng phần chênh lệch, không vượt Max HP mới (R2.09, P02).
+- `STAT-1` Công thức stat (R2.09, P22): `Stat = (Base + tổng Flat) × (1 + tổng %)`. Star Power nhân sau cùng với stat tương thích (hệ số: P18). Riêng hai stat nhịp:
+  - Attack Interval = Base Interval / (1 + tổng % Attack Speed) (R2.09, P24).
+  - Dash Cooldown = Base Cooldown / (1 + tổng % Dash Cooldown Modifier); không có sàn (R2.09, P25).
+- Không có stat cap, level cap (`BLD-4`).
+- Chưa chốt: B01–B05, B32.
 
 ## 5. Build `BLD`
 - Mục đích: pillar 3.
@@ -117,28 +123,28 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | ID | Tome | Thuộc tính | Áp lên | Ghi chú |
 | --- | --- | --- | --- | --- |
 | T01 | Damage | Sát thương | Weapon tương thích | |
-| T02 | Attack Speed | Tốc độ tấn công | Weapon tương thích | Công thức: P24 |
+| T02 | Attack Speed | Tốc độ tấn công | Weapon tương thích | `STAT-1` |
 | T03 | Projectile Count | Số projectile | Weapon tương thích | P27 |
 | T04 | Knockback | **Lực** đẩy lùi, không phải xác suất | Weapon tương thích | P26 |
 | T05 | Area | Vùng ảnh hưởng | Weapon tương thích | |
 | T06 | Projectile Speed | Tốc độ projectile | Weapon tương thích | |
-| T07 | Max HP | HP tối đa | Player | P02 |
+| T07 | Max HP | HP tối đa | Player | `PLY-7` |
 | T08 | HP Regen | HP hồi mỗi giây, **cộng thẳng** | Player | `PLY-5` |
 | T09 | Movement Speed | Tốc độ di chuyển | Player | |
-| T10 | Dash Cooldown | Rút ngắn hồi chiêu dash; không dùng công thức trừ phần trăm thẳng làm hồi chiêu âm | Player | P25 |
+| T10 | Dash Cooldown | Rút ngắn hồi chiêu dash theo `STAT-1`, không âm, không sàn | Player | |
 | T11 | Magnet | Tầm hút vật phẩm | Player | |
-| T12 | EXP | Lượng EXP nhận | Player | P04 |
+| T12 | EXP | Lượng EXP nhận | Player | `LVL-6` |
 
-- Chưa chốt: P22–P27, B34.
+- Chưa chốt: P23, P26, P27, B34.
 
 ## 8. Chiến đấu `CMB`
 - Mục đích: pillar 1, 2.
 - Hai phe: Player và Enemy. Đạn và đòn đánh không gây sát thương cho cùng phe; đạn đi xuyên qua đơn vị cùng phe.
 - `CMB-1` Đạn Main Weapon trúng đơn vị phe kia: trừ HP đúng bằng sát thương của viên, viên biến mất (`WPN-5`). Sub Weapon theo luật riêng trong catalog.
-- `CMB-2` Sát thương chạm: khi quái còn chạm player, cứ mỗi nhịp (B09) gây sát thương một lần; sát thương mỗi lần ngẫu nhiên trong khoảng của loại quái (B11) (D03). Xem P08.
+- `CMB-2` Sát thương chạm: khi player nằm trong tầm đánh của quái (B10), cứ mỗi nhịp (B09) quái gây sát thương một lần; collider không cần chạm thật (R2.09, P08). Sát thương mỗi lần ngẫu nhiên trong khoảng của loại quái (B11) (D03).
 - `CMB-3` Knockback: đòn có lực knockback đẩy địch lùi ra xa nguồn đòn theo lực đó. Áp lên boss thế nào, cách tính: P26.
 - HP của địch về 0: chết ngay, rơi item (`ITM-1`), cho EXP (`LVL-1`), cộng 1 kill (`RUN-1`). Mỗi lần chết chỉ thưởng một lần, kể cả khi nhiều đòn trúng cùng frame.
-- Chưa chốt: P08, P26, B09.
+- Chưa chốt: P26, B09.
 
 ## 9. Địch `ENM`
 - Mục đích: pillar 1, 4. Hình ảnh không giới hạn ở zombie (R2).
@@ -149,7 +155,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Quái dừng lại khi tới gần player (B10), gây sát thương chạm (`CMB-2`). Khác nhau ở HP, tốc độ, sát thương (B11).
 - `ENM-6` Quái không được kẹt vĩnh viễn ở vật cản và không chồng lên nhau bất hợp lý (`NAV-3`).
 - Concept chưa chốt, không triển khai như luật: Runner, Ranged, Explosive, Summoner, Support (F02). Enemy pool theo map: P29.
-- Chưa chốt: P05, P08, P29, B10, B11, B41.
+- Chưa chốt: P05, P29, B10, B11, B41.
 
 ## 10. Boss `BOS`
 - Mục đích: pillar 1, 2.
@@ -161,7 +167,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `ENM-4` Boss cho EXP và vật phẩm rơi lớn hơn quái thường (D08, B15).
 - `BOS-3` Skill có báo hiệu (telegraph) trước khi gây sát thương, đủ để người chơi đọc được.
 - Concept tham khảo, không phải catalog: Brute, Summoner, Phantom, Destroyer (P30).
-- Chưa chốt: P09, P30–P32, B12–B15.
+- Chưa chốt: P30–P32, B12–B15.
 
 ## 11. Spawner và wave `SPW`
 - Mục đích: pillar 1. Giữ wave của v1.x làm baseline; R2 chưa thiết kế lại, giá trị hiện tại chỉ là thử (P33).
@@ -169,13 +175,14 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Quái spawn ngoài vùng camera. Mỗi lần spawn chọn loại theo tỉ lệ (B17). Vị trí spawn phải hợp lệ: không nằm trong vật cản (`NAV-2`). Xem P07.
 - `SPW-1` Nhịp spawn nhanh dần theo wave, không nhanh hơn mức sàn (B18).
 - `SPW-2` Số quái còn sống không vượt giới hạn hiện tại; giới hạn tăng dần khi đã đầy (B19). Xem P05.
-- `SPW-3` Đợt boss: cứ mỗi B20 wave là một đợt boss. Đầu đợt spawn đủ số boss của đợt một lần (B21), chọn từ Boss Pool của map (`BOS-1`); boss bị giết không hồi sinh trong đợt (D04). Xem P09.
-- `SPW-4` Trong đợt boss, giới hạn quái và nhịp spawn giảm (B22); hết đợt boss, hai giá trị trở về mức trước đợt (D04).
-- Chưa chốt: P05, P07, P09, P32, P33, B16–B22.
+- `SPW-3` Đợt boss: cứ mỗi B20 wave là một đợt boss. Đợt boss là một wave như mọi wave, wave vẫn tăng theo thời gian (R2.09, P09). Đầu đợt spawn đủ số boss của đợt một lần (B21), chọn từ Boss Pool của map (`BOS-1`); boss bị giết không hồi sinh trong đợt (D04). Boss chưa chết vẫn ở lại khi sang wave sau, kể cả khi đợt boss kế bắt đầu (đợt kế vẫn spawn đủ số boss của nó).
+- `SPW-4` Trong đợt boss, giới hạn quái và nhịp spawn giảm (B22); hết wave của đợt boss, hai giá trị trở về mức trước đợt (D04), không phụ thuộc boss còn sống.
+- Chưa chốt: P05, P07, P32, P33, B16–B22.
 
 ## 12. EXP, cấp, Upgrade Pool `LVL`
 - Mục đích: pillar 2, 3.
-- `LVL-1` Giết địch cho EXP (B15, B23), nhân với EXP Modifier của player. EXP đầy thanh thì lên cấp; EXP thừa chuyển sang cấp sau; EXP cần cho cấp sau tăng theo hệ số (B24). Nhiều cấp từ một lần nhận: P04.
+- `LVL-1` Giết địch cho EXP (B15, B23), nhân với EXP Modifier của player. EXP đầy thanh thì lên cấp; EXP thừa chuyển sang cấp sau; EXP cần cho cấp sau tăng theo hệ số (B24). Một lần nhận EXP đủ cho nhiều cấp thì lên đủ số cấp (R2.09, P04).
+- `LVL-6` Nhiều cấp đang chờ: hiện từng popup liên tiếp; sau mỗi lựa chọn, rút lại Upgrade Pool theo build mới; gameplay chỉ chạy tiếp khi hết hàng đợi (R2.09, P04).
 - `LVL-2` Lên cấp: gameplay dừng, hiện 3 lựa chọn ngẫu nhiên từ Upgrade Pool dùng chung; chọn một thì áp nâng cấp, đóng popup, gameplay chạy tiếp. Không có nút bỏ qua. Pool không đủ 3 lựa chọn hợp lệ: P36.
 - `LVL-3` (đã bỏ ở v2.0: bốn nâng cấp Damage / Dash cooldown / Max HP / Full HP; xem Changelog).
 - `LVL-4` Bốn loại lựa chọn: New Weapon, Weapon Upgrade, New Tome, Tome Upgrade. Không còn Full Heal. Nâng cấp stat player cũ chuyển thành Tome.
@@ -185,12 +192,12 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
   - Một Weapon có thể có nhiều thẻ trong cùng lần lên cấp nếu mỗi thẻ tăng thuộc tính khác nhau; không có hai thẻ trùng cả vật phẩm lẫn thuộc tính. Thuộc tính của thẻ Weapon Upgrade được rút khi tạo thẻ và hiển thị trên thẻ.
   - Trọng số, xác suất, phân bố theo loại: P28.
 - Nâng cấp có hiệu lực tới hết lượt (`BLD-5`).
-- Chưa chốt: P04, P28, P36, B23, B24.
+- Chưa chốt: P28, P36, B23, B24.
 
 ## 13. Star Power `STP`
 - Mục đích: pillar 2. Trạng thái cường hóa tạm thời của hệ thống vũ khí (R2).
 - `STP-1` Nhặt sao (`ITM-3`); cứ đủ số sao (B29) thì tự kích hoạt Star Power trong một khoảng thời gian (B07). Giá trị thử: 20 sao, 5 giây (baseline v1.x, không phải số chốt).
-- `STP-2` Khi Powered: Main Weapon ở dạng Rifle (`WPN-2`) và mọi Sub Weapon được cường hóa. Hết thời gian thì mọi vũ khí về trạng thái thường. Không phải tiến hóa vĩnh viễn.
+- `STP-2` Khi Powered: Main Weapon ở dạng Rifle (`WPN-2`) và mọi Sub Weapon được cường hóa; hệ số Star Power nhân sau cùng với stat tương thích (`STAT-1`). Hết thời gian thì mọi vũ khí về trạng thái thường. Không phải tiến hóa vĩnh viễn.
 - `STP-3` Kích hoạt lại khi đang Powered: thời gian đặt lại về đủ, không cộng dồn (D06).
 - `STP-4` Cường hóa Sub Weapon: dạng Powered riêng hay buff chung, hệ số, ngưỡng sao tăng dần, vũ khí mới nhận giữa lúc Powered: P18. Bản prototype dùng modifier thử chung, ghi Provisional.
 - Chưa chốt: P18, B07, B29, B39.
@@ -264,7 +271,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | Pause | Settings | Settings | Gameplay vẫn dừng (D16) |
 | Pause | Main Menu | Main Menu | Bỏ lượt, không gửi (`RUN-4`) |
 | Đang chơi | Lên cấp | Popup lên cấp | Gameplay dừng |
-| Popup lên cấp | Chọn nâng cấp | Đang chơi (hoặc popup kế, P04) | Áp nâng cấp |
+| Popup lên cấp | Chọn nâng cấp | Đang chơi (hoặc popup kế, `LVL-6`) | Áp nâng cấp |
 | Đang chơi | HP = 0 | Game Over | Gameplay dừng, chụp kết quả, gửi (`LDB-1`) |
 | Game Over | Gửi lỗi → Gửi lại | Game Over | Gửi lại cùng kết quả, không tạo dòng trùng (`LDB-6`) |
 | Game Over | Leaderboard | Leaderboard | Kết quả chưa gửi xong vẫn giữ khi quay lại Game Over |
@@ -312,15 +319,15 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 ## Pending
 | ID | Mức | Hệ thống | Vấn đề | Phương án đang xét (chưa duyệt) | Chặn phần việc nào | Mở | Chốt |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 | Cao | PLY | Đứng yên bấm `E` vẫn tính là dash: không di chuyển nhưng vẫn bất tử (`PLY-2`) và tốn hồi chiêu. Kết hợp Dash Cooldown Tome không giới hạn (P25) thành bất tử định kỳ tại chỗ | (a) Dash chỉ kích hoạt khi có input hướng; (b) đứng yên thì dash theo hướng ngắm; (c) chấp nhận | Triển khai `PLY-2` | 2026-12-04 | |
-| P02 | Trung bình | PLY, TOM | Max HP tăng (T07) thì HP hiện tại có tăng theo không | (a) Giữ HP hiện tại; (b) cộng HP hiện tại thêm đúng phần tăng; (c) giữ tỉ lệ HP | Hoàn thiện T07 | 2026-12-04 | |
+| P01 | Cao | PLY | Đứng yên bấm `E` vẫn tính là dash: không di chuyển nhưng vẫn bất tử (`PLY-2`) và tốn hồi chiêu. Kết hợp Dash Cooldown Tome không giới hạn (P25) thành bất tử định kỳ tại chỗ | (a) Dash chỉ kích hoạt khi có input hướng; (b) đứng yên thì dash theo hướng ngắm; (c) chấp nhận | Triển khai `PLY-2` | 2026-12-04 | v2.1 (tạm, R2.09): (a) → `PLY-1` |
+| P02 | Trung bình | PLY, TOM | Max HP tăng (T07) thì HP hiện tại có tăng theo không | (a) Giữ HP hiện tại; (b) cộng HP hiện tại thêm đúng phần tăng; (c) giữ tỉ lệ HP | Hoàn thiện T07 | 2026-12-04 | v2.1 (tạm, R2.09): (b) → `PLY-7` |
 | P03 | Thấp | LVL | Full HP xuất hiện khi HP đầy; Damage và Max HP cộng không giới hạn | — | — | 2026-12-04 | v2.0: bỏ Full HP (`LVL-4`), không trần (`BLD-4`) |
-| P04 | Trung bình | LVL | Một lần nhận EXP đủ cho nhiều cấp (boss thưởng lớn, EXP Tome) chỉ lên 1 cấp, EXP thừa vượt thanh | (a) Lên đủ số cấp, hiện popup lần lượt; (b) chặn EXP thừa ở mức đầy thanh cấp kế. **Provisional:** (a) | Triển khai `ENM-4`, T12 | 2026-12-04 | |
+| P04 | Trung bình | LVL | Một lần nhận EXP đủ cho nhiều cấp (boss thưởng lớn, EXP Tome) chỉ lên 1 cấp, EXP thừa vượt thanh | (a) Lên đủ số cấp, hiện popup lần lượt; (b) chặn EXP thừa ở mức đầy thanh cấp kế. **Provisional:** (a) | Triển khai `ENM-4`, T12 | 2026-12-04 | v2.1 (tạm, R2.09): (a), rút lại pool sau mỗi lựa chọn → `LVL-1`, `LVL-6` |
 | P05 | Trung bình | SPW | Giới hạn quái tăng mãi, không có trần; Project Profile 50–300 entity | (a) Trần cố định theo B; (b) trần theo map. Không tự thêm trần chỉ để đạt FPS | Cân bằng wave muộn | 2026-12-04 | |
 | P06 | Thấp | ITM | Sao chỉ dùng cho star power, không cho EXP | — | — | 2026-12-04 | v2.0: giữ (a), sao không cho EXP (`ITM-3`) |
 | P07 | Thấp | SPW, MAP | Quái spawn theo mép camera nên có thể ở ngoài biên map hoặc trong vật cản | (a) Giữ ngoài biên nhưng phải đi vào được; (b) kẹp trong biên và bỏ ô vật cản. **Provisional:** (b) | Spawn hợp lệ (`NAV-2`) | 2026-12-04 | |
-| P08 | Blocker | CMB | "Còn chạm" cho `CMB-2` chưa định nghĩa: quái dừng ở khoảng B10, có thể không còn chồng collider với player | (a) Còn chạm = trong tầm đánh B10; (b) chồng collider, bỏ khoảng dừng | Triển khai `CMB-2` | 2026-12-04 | |
-| P09 | Trung bình | SPW, BOS | Boss đợt trước chưa chết khi tới đợt boss kế; boss còn sống khi đợt boss hết thì `SPW-4` có khôi phục ngay không | (a) Đợt boss kéo dài tới khi boss chết; (b) đợt boss theo thời gian như wave, boss còn sống ở lại | Triển khai `SPW-3`, `SPW-4` | 2026-12-04 | |
+| P08 | Blocker | CMB | "Còn chạm" cho `CMB-2` chưa định nghĩa: quái dừng ở khoảng B10, có thể không còn chồng collider với player | (a) Còn chạm = trong tầm đánh B10; (b) chồng collider, bỏ khoảng dừng | Triển khai `CMB-2` | 2026-12-04 | v2.1 (tạm, R2.09): (a) → `CMB-2` |
+| P09 | Trung bình | SPW, BOS | Boss đợt trước chưa chết khi tới đợt boss kế; boss còn sống khi đợt boss hết thì `SPW-4` có khôi phục ngay không | (a) Đợt boss kéo dài tới khi boss chết; (b) đợt boss theo thời gian như wave, boss còn sống ở lại | Triển khai `SPW-3`, `SPW-4` | 2026-12-04 | v2.1 (tạm, R2.09): (b), boss ở lại cả khi đợt boss kế bắt đầu → `SPW-3`, `SPW-4` |
 | P10 | Thấp | FLW | Nút Quit trên WebGL | — | — | 2026-12-04 | v1.1: (a) → D15 |
 | P11 | Cao | LDB | Xem leaderboard ở đâu, lúc nào | — | — | 2026-12-04 | v2.0: Main Menu và Game Over, kèm hạng lượt vừa rồi → `LDB-5` |
 | P12 | Cao | LDB | Quy tắc tên | — | — | 2026-12-04 | v2.0: (a) → `LDB-8` |
@@ -333,10 +340,10 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 | P19 | Trung bình | WPN | Cơ chế Lightning: cách đánh, số mục tiêu, chain, vùng | Provisional: đánh trúng ngay địch gần nhất, nhảy tới N địch kế cận | W04 | 2026-12-04 | |
 | P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | |
 | P21 | Trung bình | WPN | Cơ chế Bomb: chọn chỗ đặt, thời gian nổ chậm, cách nổ | Provisional: thả bom tại vị trí địch gần nhất, nổ sau fuse | W06 | 2026-12-04 | |
-| P22 | Cao | PLY, WPN, TOM | Công thức tính stat cuối từ giá trị gốc, nâng cấp vũ khí, Tome, Star Power (thứ tự cộng / nhân) | Provisional: `(gốc + cộng thẳng) × (1 + tổng %)`, Star Power nhân sau cùng | Mọi stat | 2026-12-04 | |
+| P22 | Cao | PLY, WPN, TOM | Công thức tính stat cuối từ giá trị gốc, nâng cấp vũ khí, Tome, Star Power (thứ tự cộng / nhân) | Provisional: `(gốc + cộng thẳng) × (1 + tổng %)`, Star Power nhân sau cùng | Mọi stat | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional; hệ số Star Power vẫn ở P18 → `STAT-1` |
 | P23 | Cao | TOM, WPN | Ma trận tương thích Tome ↔ vũ khí | Provisional: theo danh sách thuộc tính của P16 (vũ khí có thuộc tính nào thì chịu Tome đó) | `TOM-3` | 2026-12-04 | |
-| P24 | Trung bình | TOM, WPN | Attack Speed tăng thì nhịp đánh tính thế nào; tăng không giới hạn thì nhịp tiến về 0 | Provisional: `nhịp = nhịp gốc / (1 + tổng %)` | T02 | 2026-12-04 | |
-| P25 | Cao | TOM, PLY | Công thức Dash Cooldown không âm khi cấp không giới hạn. Mọi công thức tiệm cận 0 đều làm hồi chiêu ngắn hơn thời gian dash ở cấp cao → bất tử liên tục (`PLY-2`, exploit, xem P01) | Provisional: `hồi chiêu = gốc / (1 + mức × cấp)`; đề xuất user xét sàn bằng thời gian dash hoặc giảm bất tử | T10 | 2026-12-04 | |
+| P24 | Trung bình | TOM, WPN | Attack Speed tăng thì nhịp đánh tính thế nào; tăng không giới hạn thì nhịp tiến về 0 | Provisional: `nhịp = nhịp gốc / (1 + tổng %)` | T02 | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional → `STAT-1` |
+| P25 | Cao | TOM, PLY | Công thức Dash Cooldown không âm khi cấp không giới hạn. Mọi công thức tiệm cận 0 đều làm hồi chiêu ngắn hơn thời gian dash ở cấp cao → bất tử liên tục (`PLY-2`, exploit, xem P01) | Provisional: `hồi chiêu = gốc / (1 + mức × cấp)`; đề xuất user xét sàn bằng thời gian dash hoặc giảm bất tử | T10 | 2026-12-04 | v2.1 (tạm, R2.09): hồi chiêu bắt đầu sau khi dash kết thúc, `gốc / (1 + %)`, không sàn → `PLY-1`, `STAT-1`. Rủi ro bất tử gần liên tục ở cấp cao được chấp nhận, xem lại sau playtest |
 | P26 | Trung bình | CMB, TOM | Knockback: lực gốc từng vũ khí, cách tính khi tăng, boss có chịu không, Aura đẩy quái ra khỏi vùng có làm mất nhịp sát thương không | Provisional: `lực = gốc × (1 + tổng %)`, boss chịu 0 | `CMB-3`, T04 | 2026-12-04 | |
 | P27 | Trung bình | WPN, TOM | Projectile Count: Tome cộng số nguyên hay %; nhiều viên xếp thế nào (tỏa quạt, nối tiếp) | Provisional: cộng số nguyên; Main Weapon tỏa quạt đều quanh hướng ngắm; Boomerang/Fireball nhắm N địch gần nhất | T03, `WPN-5` | 2026-12-04 | |
 | P28 | Trung bình | LVL | Trọng số và xác suất của Upgrade Pool, phân bố theo loại | Provisional: mọi thẻ hợp lệ cùng trọng số | `LVL-5` | 2026-12-04 | |
@@ -364,7 +371,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B07 | STP | Thời gian Star Power | s | Không | Tỉ lệ thời gian Powered |
 | B08 | WPN | Sát thương, nhịp bắn của Pistol và Rifle | HP, s/phát | Không | Số phát để hạ từng loại địch |
 | B09 | CMB | Nhịp sát thương chạm | s | Không | HP mất mỗi giây khi bị bao vây |
-| B10 | ENM | Khoảng dừng khi tới gần player | unit | Có thể (P08) | — |
+| B10 | ENM | Tầm đánh của quái (cũng là khoảng dừng; `CMB-2`) | unit | Không | — |
 | B11 | ENM | HP, tốc độ, khoảng sát thương chạm của từng loại quái và boss | HP, unit/s, HP | Không | Thời gian hạ |
 | B12 | BOS | Chu kỳ chọn skill của boss | s | Không | — |
 | B13 | BOS | Số cây, khoảng cách hai cây, sát thương, tốc độ cây, thời gian báo hiệu | cái, s, HP, unit/s, s | Không | Tỉ lệ né được |
@@ -443,6 +450,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.1 Draft | 2026-12-04 | Tạm chốt P01, P02, P04, P08, P09, P22, P24, P25 (R2.09); thêm `PLY-7`, `STAT-1`, `LVL-6` | Dash đứng yên vẫn kích hoạt → cần input hướng; hồi chiêu dash tính từ lúc bấm → từ lúc dash kết thúc; Max HP tăng giữ HP hiện tại → cộng phần chênh lệch; chạm = chồng collider → trong tầm đánh; nhiều cấp một lần chỉ lên 1 cấp → lên đủ, popup liên tiếp; đợt boss chờ boss chết (chưa định) → theo thời gian, boss sống ở lại | R2.09 |
 | v2.0 Draft | 2026-12-04 | Hợp nhất Requirement v2.01–v2.08: đổi tên JUST SURVIVE!, pillars mới; thêm Build, Sub Weapon (W01–W06), Tome (T01–T12), Upgrade Pool, Star Power cho mọi vũ khí, Map catalog, vật cản và điều hướng, quái xuyên vật cản, Boss system, Run Statistics, Final Build trên leaderboard, Art direction. Chốt P03, P06, P11–P14. Thêm P16–P37; B32–B43; H01, H02; F02–F04 | 2 súng (Pistol/Rifle) → Main Weapon hai dạng chung cấp + 3 Sub Weapon tự đánh; 4 nâng cấp (Damage, Dash cooldown, Max HP, Full HP) → Upgrade Pool Weapon/Tome, bỏ Full HP, stat player thành Tome; Star Power chỉ đổi Rifle → cường hóa mọi vũ khí; map trống → map có vật cản, quái đi vòng; một boss → Boss Pool theo map; kết quả lượt (tên, map, wave, thời gian) → thêm kill, cấp, Final Build, phiên bản; Main Menu Start/Settings → Play/Leaderboard/Settings; Dungeon F01 → M03 (P34) | R2 |
 | v1.1 | 2026-12-04 | Chốt P10: bỏ nút Quit; thêm Settings vào Pause | Main Menu có Quit → không có Quit; Pause chỉ Resume / Main Menu → thêm Settings, Back về Pause | D15, D16 |
 | v1.0 | 2026-12-04 | Baseline đầu tiên, viết từ code as-built và câu trả lời của user; thêm leaderboard online, đổi nền tảng sang WebGL | Hồi máu vượt max → không vượt max; sát thương chạm 1 lần mỗi lần chạm → liên tục theo nhịp; boss hồi sinh trong đợt, giảm quái vĩnh viễn → spawn một lần, giảm quái chỉ trong đợt; Dungeon bấm Start gây lỗi → khóa; star power chồng nhau → đặt lại thời gian; dash không bất tử → bất tử; PC offline, chỉ lưu âm lượng → WebGL, leaderboard online, lưu thêm tên | D01–D14 |
@@ -452,21 +460,22 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 
 | Hệ thống (hoặc phạm vi) | Mức | P đang chặn | Ghi chú |
 | --- | --- | --- | --- |
-| PLY: di chuyển, HP, HP Regen (`PLY-3..6`) | Ready for TDD | — | Công thức stat P22 dùng Provisional qua data |
-| PLY: bất tử khi dash (`PLY-2`) | Baseline | P01 | |
+| PLY: di chuyển, HP, HP Regen, stat (`PLY-3..7`, `STAT-1`) | Ready for TDD | — | |
+| PLY: dash, bất tử khi dash (`PLY-1`, `PLY-2`) | Ready for TDD | — | Exploit P25 được chấp nhận tạm |
 | BLD: ô build, reset (`BLD-1..5`) | Ready for TDD | — | |
 | WPN: Main Weapon (`WPN-1..5`) | Ready for TDD | — | P16, P27 chỉ ảnh hưởng data |
 | WPN: Sub Weapon chung, Boomerang, Fireball, Magic Aura | Baseline | P16, P17, P37 | Làm được với Provisional trong data; không khóa data model |
 | WPN: Lightning, Orbiting Blade, Bomb | Draft | P19–P21 | Chỉ prototype Provisional |
-| TOM | Baseline | P22–P27 | Data model (Tome tăng một stat, cộng tuyến tính) ổn định |
-| LVL: Upgrade Pool (`LVL-1`, `LVL-2`, `LVL-4`, `LVL-5`) | Ready for TDD | — | P04, P28, P36 dùng Provisional |
+| TOM | Ready for TDD | — | `STAT-1` đã chốt tạm; P23, P26, P27 dùng Provisional qua data |
+| LVL: Upgrade Pool, nhiều cấp (`LVL-1`, `LVL-2`, `LVL-4..6`) | Ready for TDD | — | P28, P36 dùng Provisional |
 | STP: kích hoạt, thời gian, đổi Rifle (`STP-1..3`) | Ready for TDD | — | |
 | STP: cường hóa Sub Weapon (`STP-4`) | Draft | P18 | |
-| CMB: sát thương chạm liên tục (`CMB-2`) | Baseline | P08 | |
+| CMB: sát thương chạm theo tầm đánh (`CMB-2`) | Ready for TDD | — | |
 | CMB: knockback (`CMB-3`) | Baseline | P26 | |
 | ENM: ba loại quái (`ENM-5`, `ENM-6`) | Baseline | P29 | |
 | BOS: nền tảng (`BOS-1..3`) | Baseline | P30, P31 | Data model Boss Definition / Skill Set / Pool không phụ thuộc catalog |
-| SPW | Baseline | P09 (đợt boss), P33 | P05, P07 không chặn |
+| SPW: đợt boss (`SPW-3`, `SPW-4`) | Ready for TDD | — | |
+| SPW: scaling | Baseline | P33 | P05, P07 không chặn |
 | MAP, NAV | Baseline | P34 (layout), P31 | Hạ tầng map, vật cản, điều hướng làm được |
 | ITM | Baseline | — | |
 | RUN | Ready for TDD | — | |
