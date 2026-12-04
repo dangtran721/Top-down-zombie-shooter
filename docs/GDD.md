@@ -324,11 +324,42 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 - Leaderboard: chọn map, top 10 (hạng, tên, wave, thời gian sống), chi tiết Final Build của một dòng, hạng của lượt vừa rồi; trạng thái đang tải / rỗng / lỗi mạng.
 - Minimap: đề xuất, không bắt buộc (F04).
 
-## Art direction (không phải luật gameplay)
-- Phong cách Scribble / hand-drawn doodle: nét không đều, mực đậm, texture giấy, tô tay; vui, ngớ ngẩn, hỗn loạn, năng lượng; tương phản cao, dễ đọc. Không pixel art hay realistic làm hướng chính.
-- Tham chiếu: `Just Survive Scribble Art Atlas(1).png` là concept, không phải sprite sheet production. Không suy ra mechanic từ hình quái, boss trong atlas.
-- Collider gameplay độc lập với sprite; logic không phụ thuộc kích thước texture, animation, VFX.
-- Game feel đề xuất (chưa chốt bộ hiệu ứng): muzzle flash nét vẽ, comic hit, squash & stretch, vệt tốc độ khi knockback, afterimage khi dash, bụi scribble, mực khi quái chết, highlight Star Power, banner cảnh báo boss, sticker lên cấp. Gameplay chỉ cung cấp event để gắn sau.
+## Art Direction (không phải luật gameplay)
+Mục này chỉ giữ định hướng tổng thể. Đặc tả chi tiết (palette, typography, nhân vật, quái, boss, vũ khí, môi trường, VFX, tiêu chuẩn asset) thuộc `docs/Art-Direction.md`; con số và thông số art ở đó không mặc định là luật gameplay.
+
+### Art Vision
+Phong cách Hand-drawn Scribble / Playful Doodle: một thế giới như được vẽ bằng bút mực và tô màu thủ công trên giấy.
+
+### Mood & Tone
+Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị chân thực. Không dùng pixel art hay realistic làm hướng chính.
+
+### Visual Pillars
+- ART-01 Hand-drawn Imperfection: nét vẽ không đều có chủ đích.
+- ART-02 Paper & Ink: ngôn ngữ hình ảnh giấy, mực, tô màu thủ công.
+- ART-03 Playful Shapes: hình khối đơn giản, ngộ nghĩnh, dễ nhận diện.
+- ART-04 Expressive Combat: phản hồi chiến đấu kiểu truyện tranh.
+- ART-05 Gameplay Readability: ưu tiên đọc được gameplay hơn trang trí.
+
+### Visual Reference
+- JUST SURVIVE! Art Assets Pack (v1.0) do user cung cấp là tham chiếu hình ảnh chính.
+- Art Atlas (`Just Survive Scribble Art Atlas(1).png`) là concept, không phải sprite sheet production, không phải nguồn xác định mechanic.
+- Rifle trong Art Atlas đã bị thay bởi R2.10: Pistol phóng to khi Star Power (`STP-2`).
+
+### Constraints
+- Hình ảnh độc lập với gameplay state và collider; logic không phụ thuộc kích thước texture, animation, VFX.
+- VFX và animation không tự quyết định luật gameplay; gameplay chỉ cung cấp event để gắn (`docs/UI-Contract.md` mục 7).
+- Không suy ra mechanic từ concept art.
+- Không đánh đổi khả năng đọc gameplay để thêm chi tiết hình ảnh.
+- Game feel đề xuất (chưa chốt, chuyển sang `docs/Art-Direction.md` khi tạo): muzzle flash nét vẽ, comic hit, squash & stretch, vệt tốc độ khi knockback, afterimage khi dash, bụi scribble, mực khi quái chết, highlight Star Power, banner cảnh báo boss, sticker lên cấp.
+
+### Related Specifications
+| Tài liệu | Nội dung | Trạng thái |
+| --- | --- | --- |
+| `docs/Art-Direction.md` | Đặc tả hình ảnh đầy đủ và tiêu chuẩn production asset | Chưa có; UI & Art Agent viết |
+| `docs/UI-Design.md` | Layout, component, interaction, animation, responsive của UI | Chưa có; UI & Art Agent viết |
+| `docs/UI-Contract.md` | Dữ liệu, event, action giữa Gameplay và UI | Có (v0.3) |
+
+Một thông tin, một nguồn: luật (ví dụ Pistol phóng to khi Star Power) ở GDD; phóng to bao nhiêu, nét vẽ ra sao ở Art Direction; HUD thể hiện Powered thế nào ở UI Design; UI nhận trạng thái bằng event nào ở UI Contract; code làm thế nào ở TDD.
 
 ## Pending
 | ID | Mức | Hệ thống | Vấn đề | Phương án đang xét (chưa duyệt) | Chặn phần việc nào | Mở | Chốt |
