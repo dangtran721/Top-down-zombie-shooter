@@ -26,7 +26,7 @@ public abstract class GunBase : MonoBehaviour
     }
     void Start()
     {
-        EventBus.Instance.Sub("AddDmg", AddDmg);
+        EventBus.Instance.Sub(EventKeys.k_AddDmg, AddDmg);
         _canShoot = true;
         Damage = Stats.dmg;
     }
@@ -142,7 +142,7 @@ public abstract class GunBase : MonoBehaviour
 
     void OnDestroy()
     {
-        EventBus.Instance.Unsub("AddDmg", AddDmg);
+        EventBus.Instance.Unsub(EventKeys.k_AddDmg, AddDmg);
     }
     void OnDisable()
     {

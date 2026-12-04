@@ -21,9 +21,7 @@ public class EnemySpawner : MonoBehaviour
         enemy.transform.position = SpawnPos;
         enemy.transform.parent = this.transform;
         enemy.gameObject.SetActive(true);
-        EventBus.Instance.Notify("EventSpawnUpdate");
-
-//        EventBus.Instance.Notify("EnemyDeactive", enemy);
+        EventBus.Instance.Notify(EventKeys.k_EventSpawnUpdate);
 
         if (enemy.TryGetComponent<EnemyController>(out var ctrl))
         {
@@ -37,9 +35,8 @@ public class EnemySpawner : MonoBehaviour
         MiniBoss.transform.position = SpawnPos;
         MiniBoss.transform.parent = this.transform;
         MiniBoss.gameObject.SetActive(true);
-        EventBus.Instance.Notify("EventSpawnUpdate");
+        EventBus.Instance.Notify(EventKeys.k_EventSpawnUpdate);
 
-       // EventBus.Instance.Notify("EnemyDeactive", MiniBoss);
         if (MiniBoss.TryGetComponent<EnemyController>(out var ctrl))
         {
             ctrl.PlayerPos = PlayerPos;

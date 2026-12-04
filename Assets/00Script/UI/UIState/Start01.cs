@@ -26,7 +26,7 @@ public class Start01 : MonoBehaviour
 
     void StartClicked()
     {
-        EventBus.Instance.Notify("SpawnMaps", _dropdown.value);
+        EventBus.Instance.Notify(EventKeys.k_SpawnMaps, _dropdown.value);
         value = _dropdown.value;
         UIStateMain.Instance.SwitchState(UIState.InGameHub);
     }

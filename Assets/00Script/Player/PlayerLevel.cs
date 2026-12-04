@@ -15,7 +15,7 @@ public class PlayerLevel : MonoBehaviour
 
         _tempCurrentExp = _currentExp;
         _tempPlayerMaxExp = _playerMaxExp;
-        EventBus.Instance.Sub("ResetExp", ResetExp);
+        EventBus.Instance.Sub(EventKeys.k_ResetExp, ResetExp);
     }
     [SerializeField] int _currentLevel = 1;
     float _currentExp = 0;
@@ -44,11 +44,11 @@ public class PlayerLevel : MonoBehaviour
         _playerMaxExp *= 1.2f;
         Debug.Log("level Up!");
         UIStateMain.Instance.SwitchState(UIState.LevelPopUp);
-        EventBus.Instance.Notify("Show");
+        EventBus.Instance.Notify(EventKeys.k_Show);
         Time.timeScale = 0f;
     }
     void OnDisable()
     {
-        EventBus.Instance.Unsub("ResetExp", ResetExp);
+        EventBus.Instance.Unsub(EventKeys.k_ResetExp, ResetExp);
     }
 }

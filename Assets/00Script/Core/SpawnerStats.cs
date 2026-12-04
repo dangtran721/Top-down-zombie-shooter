@@ -18,7 +18,7 @@ public class SpawnerStats : MonoBehaviour
     }
     void Start()
     {
-        EventBus.Instance.Sub("ResetMap", EventResetMap);
+        EventBus.Instance.Sub(EventKeys.k_ResetMap, EventResetMap);
     }
 
     void EventResetMap(object[] data)
@@ -30,10 +30,10 @@ public class SpawnerStats : MonoBehaviour
         MiniBossCount = 0;
         MaxMiniBoss = 1;
         UIManager.Instance.WaveUpdate(BaseCurrentWave);
-        EventBus.Instance.Notify("ResetStarText");
-        EventBus.Instance.Notify("ResetExp");
-        EventBus.Instance.Notify("HealItemDespawn");
-        EventBus.Instance.Notify("LittleStarItemDespawn");
+        EventBus.Instance.Notify(EventKeys.k_ResetStarText);
+        EventBus.Instance.Notify(EventKeys.k_ResetExp);
+        EventBus.Instance.Notify(EventKeys.k_HealItemDespawn);
+        EventBus.Instance.Notify(EventKeys.k_LittleStarItemDespawn);
     }
   
    

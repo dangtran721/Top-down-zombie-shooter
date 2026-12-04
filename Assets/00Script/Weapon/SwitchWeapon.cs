@@ -54,13 +54,11 @@ public class SwitchWeapon : MonoBehaviour
     }
     void OnEnable()
     {
-        // EventBus.Instance.Sub("SwitchWeapon", EventSwitch);
-        EventBus.Instance.Sub("POWERbyStarcount", EventSwitch);
+        EventBus.Instance.Sub(EventKeys.k_POWERbyStarcount, EventSwitch);
     }
     void OnDisable()
     {
-        // EventBus.Instance.Unsub("SwitchWeapon", EventSwitch);
-        EventBus.Instance.Unsub("POWERbyStarcount", EventSwitch);
+        EventBus.Instance.Unsub(EventKeys.k_POWERbyStarcount, EventSwitch);
     }
     IEnumerator SwitchingEnd()
     {

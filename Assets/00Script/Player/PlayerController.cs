@@ -37,11 +37,11 @@ public class PlayerController : MonoBehaviour
     }
     void OnEnable()
     {
-        EventBus.Instance.Sub("ReduceDashCoolDown", ReduceDashCoolDown);
+        EventBus.Instance.Sub(EventKeys.k_ReduceDashCoolDown, ReduceDashCoolDown);
     }
     void OnDisable()
     {
-        EventBus.Instance.Unsub("ReduceDashCoolDown", ReduceDashCoolDown);
+        EventBus.Instance.Unsub(EventKeys.k_ReduceDashCoolDown, ReduceDashCoolDown);
     }
     void Update()
     {

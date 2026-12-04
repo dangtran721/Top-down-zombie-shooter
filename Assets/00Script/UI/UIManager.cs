@@ -58,15 +58,15 @@ public class UIManager : MonoBehaviour
     }
     void OnEnable()
     {
-        EventBus.Instance.Sub("HpUpdate", EventHpUpdate);
-        EventBus.Instance.Sub("DeactiveUIHUB", Deactive);
-        EventBus.Instance.Sub("ActiveUIHUB", Active);
+        EventBus.Instance.Sub(EventKeys.k_HpUpdate, EventHpUpdate);
+        EventBus.Instance.Sub(EventKeys.k_DeactiveUIHUB, Deactive);
+        EventBus.Instance.Sub(EventKeys.k_ActiveUIHUB, Active);
     }
     void OnDisable()
     {
-        EventBus.Instance.Unsub("HpUpdate", EventHpUpdate);
-        EventBus.Instance.Unsub("DeactiveUIHUB", Deactive);
-        EventBus.Instance.Unsub("ActiveUIHUB", Active);
+        EventBus.Instance.Unsub(EventKeys.k_HpUpdate, EventHpUpdate);
+        EventBus.Instance.Unsub(EventKeys.k_DeactiveUIHUB, Deactive);
+        EventBus.Instance.Unsub(EventKeys.k_ActiveUIHUB, Active);
     }
 }
 

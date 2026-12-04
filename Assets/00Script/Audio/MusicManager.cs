@@ -11,9 +11,8 @@ public class MusicManager : MonoBehaviour
     }
     void Start()
     {
-        EventBus.Instance.Sub("MenuMusic", EventMainMenu);
-        //  EventBus.Instance.Sub("JungleMusic", JungleMusic);
-        EventBus.Instance.Sub("MapMusic", MapMusic);
+        EventBus.Instance.Sub(EventKeys.k_MenuMusic, EventMainMenu);
+        EventBus.Instance.Sub(EventKeys.k_MapMusic, MapMusic);
     }
     void MainMenu()
     {

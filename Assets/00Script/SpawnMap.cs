@@ -20,17 +20,17 @@ public class SpawnMap : MonoBehaviour
         {
             TempMap = Instantiate(MapPrefaps[(int)data[0]]);
             TempMap.SetActive(true);
-            EventBus.Instance.Notify("ResetMap");
+            EventBus.Instance.Notify(EventKeys.k_ResetMap);
             // mở nhạc theo số map:
-            EventBus.Instance.Notify("MapMusic",(int)data[0]);
+            EventBus.Instance.Notify(EventKeys.k_MapMusic,(int)data[0]);
         }
     }
      void OnEnable()
     {
-        EventBus.Instance.Sub("SpawnMaps", MapSpawner);
+        EventBus.Instance.Sub(EventKeys.k_SpawnMaps, MapSpawner);
     }
     void OnDisable()
     {
-        EventBus.Instance.Unsub("SpawnMaps", MapSpawner);
+        EventBus.Instance.Unsub(EventKeys.k_SpawnMaps, MapSpawner);
     }
 }

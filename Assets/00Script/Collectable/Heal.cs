@@ -6,16 +6,16 @@ public class Heal : MonoBehaviour, ICollect
 {
     void Awake()
     {
-        EventBus.Instance.Sub("HealItemDespawn", this.EventDespawner);
+        EventBus.Instance.Sub(EventKeys.k_HealItemDespawn, this.EventDespawner);
     }
     void OnDestroy()
     {
-        EventBus.Instance.Unsub("HealItemDespawn", this.EventDespawner);
+        EventBus.Instance.Unsub(EventKeys.k_HealItemDespawn, this.EventDespawner);
     }
 
     public void Collect()
     {
-        EventBus.Instance.Notify("HealPickUp");
+        EventBus.Instance.Notify(EventKeys.k_HealPickUp);
         this.Despawner();
     }
     public void Attractive(Transform target)

@@ -8,8 +8,8 @@ public class GameOver : MonoBehaviour
     [SerializeField] Start01 _start01;
     void Awake()
     {
-        EventBus.Instance.Sub("GameOver", ShowGameOver);
-        EventBus.Instance.Sub("DestroyTempMap",EventDestroyTempMap);
+        EventBus.Instance.Sub(EventKeys.k_GameOver, ShowGameOver);
+        EventBus.Instance.Sub(EventKeys.k_DestroyTempMap,EventDestroyTempMap);
     }
 
     void Start()
@@ -31,22 +31,22 @@ public class GameOver : MonoBehaviour
         Destroy(_temp.TempMap);
         // tắt enemy khi map bị destroy
 
-        EventBus.Instance.NotifySnapShot("EnemySelfDeactive");
+        EventBus.Instance.NotifySnapShot(EventKeys.k_EnemySelfDeactive);
 
-        EventBus.Instance.Notify("ResetMap");
+        EventBus.Instance.Notify(EventKeys.k_ResetMap);
 
         UIStateMain.Instance.SwitchState(UIState.InGameHub);
-        EventBus.Instance.Notify("SpawnMaps", _start01.value);
+        EventBus.Instance.Notify(EventKeys.k_SpawnMaps, _start01.value);
         Time.timeScale = 1;
     }
     void MainMenuClicked()
     {
         Destroy(_temp.TempMap);
         // tắt enemy khi map bị destroy
-        EventBus.Instance.NotifySnapShot("EnemySelfDeactive");
+        EventBus.Instance.NotifySnapShot(EventKeys.k_EnemySelfDeactive);
 
         //reset wave của map
-        EventBus.Instance.Notify("ResetMap");
+        EventBus.Instance.Notify(EventKeys.k_ResetMap);
 
         UIStateMain.Instance.SwitchState(UIState.MainMenu);
         Time.timeScale = 1;
@@ -58,8 +58,8 @@ public class GameOver : MonoBehaviour
 
     void OnDestroy()
     {
-        EventBus.Instance.Unsub("GameOver", ShowGameOver);
-        EventBus.Instance.Unsub("DestroyTempMap",EventDestroyTempMap);
+        EventBus.Instance.Unsub(EventKeys.k_GameOver, ShowGameOver);
+        EventBus.Instance.Unsub(EventKeys.k_DestroyTempMap,EventDestroyTempMap);
     }
 
 }

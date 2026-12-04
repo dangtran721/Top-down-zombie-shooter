@@ -7,7 +7,7 @@ public class LevelPopUp : MonoBehaviour
     [SerializeField] GameObject CanvasPopUp;
     void Start()
     {
-       EventBus.Instance.Sub("Show", EventShow);
+       EventBus.Instance.Sub(EventKeys.k_Show, EventShow);
     }
 
     void EventShow(object[] data)
@@ -35,7 +35,7 @@ public class LevelPopUp : MonoBehaviour
     }
     void OnDisable()
     {
-      EventBus.Instance.Unsub("Show", EventShow);
+      EventBus.Instance.Unsub(EventKeys.k_Show, EventShow);
       //this.Show();
     }
 }

@@ -10,7 +10,7 @@ public class CommonDamageReceiver : DamageReceiverControl
     protected override void TakeDamage(float damage)
     {
         base.TakeDamage(damage);
-        EventBus.Instance.Notify("EnemyHpBar",
+        EventBus.Instance.Notify(EventKeys.k_EnemyHpBar,
         _currentHeal, _maxHp, this.gameObject.transform);
     }
     protected override void OnDeath()
@@ -22,7 +22,7 @@ public class CommonDamageReceiver : DamageReceiverControl
         PlayerLevel.Instance.GainExp(10f);
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");
 
-        EventBus.Instance.Notify("EnemyCountControl");
+        EventBus.Instance.Notify(EventKeys.k_EnemyCountControl);
         
     }
 }

@@ -11,8 +11,8 @@ public class SpawnerModifier : MonoBehaviour
     }
     void Start()
     {
-        EventBus.Instance.Sub("EnemyCountControl", EnemyCountControl);
-        EventBus.Instance.Sub("MiniBossCountControl", MiniBossCountControl);
+        EventBus.Instance.Sub(EventKeys.k_EnemyCountControl, EnemyCountControl);
+        EventBus.Instance.Sub(EventKeys.k_MiniBossCountControl, MiniBossCountControl);
     }
      void LoadComponents()
     {

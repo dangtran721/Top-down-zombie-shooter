@@ -18,7 +18,7 @@ public class StarText : MonoBehaviour
         _text.text = _starCount.ToString();
         if (_starCount % 20 == 0)
         {
-            EventBus.Instance.Notify("POWERbyStarcount");
+            EventBus.Instance.Notify(EventKeys.k_POWERbyStarcount);
         }
     }
 
@@ -31,14 +31,14 @@ public class StarText : MonoBehaviour
     void OnEnable()
     {
         _text.text = _starCount.ToString();
-        EventBus.Instance.Sub("StarText", EventTextUpdate);
-        EventBus.Instance.Sub("ResetStarText", ResetStarText);
+        EventBus.Instance.Sub(EventKeys.k_StarText, EventTextUpdate);
+        EventBus.Instance.Sub(EventKeys.k_ResetStarText, ResetStarText);
     }
     
     void OnDisable()
     {
-        EventBus.Instance.Unsub("StarText", EventTextUpdate);
-        EventBus.Instance.Unsub("ResetStarText", ResetStarText);
+        EventBus.Instance.Unsub(EventKeys.k_StarText, EventTextUpdate);
+        EventBus.Instance.Unsub(EventKeys.k_ResetStarText, ResetStarText);
     }
     
 }

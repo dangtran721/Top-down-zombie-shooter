@@ -32,16 +32,16 @@ public class UpgradeOption : MonoBehaviour
         switch (_upgradeType)
         {
             case Type.DashCoolDown:
-                EventBus.Instance.NotifyFloat("ReduceDashCoolDown", 0.05f);
+                EventBus.Instance.NotifyFloat(EventKeys.k_ReduceDashCoolDown, 0.05f);
                 break;
             case Type.Damage:
-                EventBus.Instance.NotifyFloat("AddDmg", 1f);
+                EventBus.Instance.NotifyFloat(EventKeys.k_AddDmg, 1f);
                 break;
             case Type.MaxHp:
-                EventBus.Instance.NotifyFloat("AddMaxHp", 0.1f);
+                EventBus.Instance.NotifyFloat(EventKeys.k_AddMaxHp, 0.1f);
                 break;
             case Type.FullHp:
-                EventBus.Instance.Notify("FullHp");
+                EventBus.Instance.Notify(EventKeys.k_FullHp);
                 break;
                 
         }

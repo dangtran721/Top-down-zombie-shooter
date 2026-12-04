@@ -4,11 +4,11 @@ public class SelfDespawn : BaseDespawn
 {
     void Start()
     {
-        EventBus.Instance.Sub("EnemySelfDeactive", SelfDespawner);
+        EventBus.Instance.Sub(EventKeys.k_EnemySelfDeactive, SelfDespawner);
     }
     void OnDestroy()
     {
-        EventBus.Instance.Unsub("EnemySelfDeactive", SelfDespawner);
+        EventBus.Instance.Unsub(EventKeys.k_EnemySelfDeactive, SelfDespawner);
     }
 
     void SelfDespawner (object[] data)

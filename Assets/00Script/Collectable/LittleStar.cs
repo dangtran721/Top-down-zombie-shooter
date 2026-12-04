@@ -10,7 +10,7 @@ public class LittleStar : MonoBehaviour, ICollect
     void Awake()
     {
         _anim = this.GetComponent<Animator>();
-        EventBus.Instance.Sub("LittleStarItemDespawn", this.EventDespawner);
+        EventBus.Instance.Sub(EventKeys.k_LittleStarItemDespawn, this.EventDespawner);
     }
     void OnEnable()
     {
@@ -19,7 +19,7 @@ public class LittleStar : MonoBehaviour, ICollect
     }
     void OnDestroy()
     {
-        EventBus.Instance.Unsub("LittleStarItemDespawn", this.EventDespawner);
+        EventBus.Instance.Unsub(EventKeys.k_LittleStarItemDespawn, this.EventDespawner);
     }
 
     public void Collect()
@@ -39,7 +39,7 @@ public class LittleStar : MonoBehaviour, ICollect
     {
         this.ClollectAnim();
         yield return new WaitForSeconds(1f);
-        EventBus.Instance.Notify("StarText");
+        EventBus.Instance.Notify(EventKeys.k_StarText);
         this.gameObject.SetActive(false);
     }
 

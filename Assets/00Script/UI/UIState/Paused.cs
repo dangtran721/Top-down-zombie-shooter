@@ -45,13 +45,13 @@ public class Paused : MonoBehaviour
     void MainMenuClicked()
     {
         //DestroyTempMap
-        EventBus.Instance.Notify("DestroyTempMap");
+        EventBus.Instance.Notify(EventKeys.k_DestroyTempMap);
         // tắt enemy khi map bị destroy
 
-        EventBus.Instance.NotifySnapShot("EnemySelfDeactive");
+        EventBus.Instance.NotifySnapShot(EventKeys.k_EnemySelfDeactive);
 
         //reset wave của map
-        EventBus.Instance.Notify("ResetMap");
+        EventBus.Instance.Notify(EventKeys.k_ResetMap);
 
         UIStateMain.Instance.SwitchState(UIState.MainMenu);
         Time.timeScale = 1;

@@ -35,11 +35,11 @@ public class HpBar : MonoBehaviour
     }
     void OnEnable()
     {
-        EventBus.Instance.Sub("EnemyHpBar", EventEnemyHpBar);
+        EventBus.Instance.Sub(EventKeys.k_EnemyHpBar, EventEnemyHpBar);
     }
     void OnDisable()
     {
         _fill.fillAmount = _fullAmount;
-         EventBus.Instance.Unsub("EnemyHpBar", EventEnemyHpBar);
+         EventBus.Instance.Unsub(EventKeys.k_EnemyHpBar, EventEnemyHpBar);
     }
 }

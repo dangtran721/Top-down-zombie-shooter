@@ -17,7 +17,7 @@ public class SpawnerControl : MonoBehaviour
     void Start()
     {
         _spawnerModifier.CoroutineAct();
-        EventBus.Instance.Sub("PlayerSpawned", GetPlayerPos);
+        EventBus.Instance.Sub(EventKeys.k_PlayerSpawned, GetPlayerPos);
     }
   
     void LoadComponents()

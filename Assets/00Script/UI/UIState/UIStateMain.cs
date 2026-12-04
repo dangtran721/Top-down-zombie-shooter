@@ -78,8 +78,7 @@ public class UIStateMain : MonoBehaviour
         }
         _currentState = Next;
         OnStateChanged?.Invoke(_currentState);
-        EventBus.Instance.Notify("CursorInvisible");
-        EventBus.Instance.Notify("MenuMusic");
+        EventBus.Instance.Notify(EventKeys.k_MenuMusic);
 
     }
     //tắt UI khi k ingame
@@ -87,10 +86,10 @@ public class UIStateMain : MonoBehaviour
     {
         if (Next == UIState.InGameHub || Next == UIState.GameOver)
         {
-            EventBus.Instance.Notify("ActiveUIHUB");
+            EventBus.Instance.Notify(EventKeys.k_ActiveUIHUB);
             return;
         }
-        EventBus.Instance.Notify("DeactiveUIHUB");
+        EventBus.Instance.Notify(EventKeys.k_DeactiveUIHUB);
     }
 }
 
