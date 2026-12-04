@@ -120,7 +120,8 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B06, B08 | `WeaponStats` (`Pistol.asset`, `Rifle.asset`); `BulletBase._lifeTime` |
 | B07, B29 | `ProgressionConfig` (`StarsPerPower`; thời gian Star Power viết cứng `5f` trong `SwitchWeapon` tới khi `StarPowerController` có) |
 | B09–B14 | Như v1.0 (prefab quái, `ZombieBoss`) |
-| B15, B23, B24, B26, B27 | `ProgressionConfig` |
+| B15 | `BossDefinition` (`BossCatalog`): EXP, số sao của boss. `ProgressionConfig.ExpPerMiniBossKill` không còn dùng |
+| B23, B24, B26, B27 | `ProgressionConfig` |
 | B16–B22 | `SpawnConfig` |
 | B25 | Bỏ; giá trị cũ còn viết cứng trong `UpgradeOption.Picked` tới khi `UpgradePool` thay |
 | B28 | Collider `Magnet` (prefab) nhân hệ số Magnet Range; tốc độ hút `3f` trong `LittleStar` |

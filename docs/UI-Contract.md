@@ -56,13 +56,13 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 ## 3. Boss
 | Dữ liệu | Nguồn | Event | Có chưa |
 | --- | --- | --- | --- |
-| Boss xuất hiện | `BossController` | `k_BossSpawned`: `BossSnapshot { int InstanceId; string Name; float Hp; float MaxHp; }` | Kế hoạch (Batch 08) |
-| HP boss | `BossController` | `k_BossHpChanged`: `BossSnapshot` | Kế hoạch |
-| Boss chết | `BossController` | `k_BossDied`: `int InstanceId` | Kế hoạch |
-| Báo hiệu skill | `BossController` | `k_BossSkillTelegraph`: `BossTelegraph { int InstanceId; string SkillId; float Seconds; Vector2 Position; Vector2 Direction; }` | Kế hoạch |
+| Boss xuất hiện | `BossRegistry` (static) | C# `BossRegistry.BossSpawned(BossSnapshot)` (tạm, thay `k_BossSpawned`): `BossSnapshot { int InstanceId; string Id; string Name; float Hp; float MaxHp; }`; danh sách đang sống `BossRegistry.Active` | Có |
+| HP boss | `BossRegistry` | C# `BossHpChanged(BossSnapshot)` | Có |
+| Boss chết | `BossRegistry` | C# `BossDied(int InstanceId)`. Hết lượt (Retry, Main Menu) boss bị tắt mà không có `BossDied`: UI xóa danh sách khi `RunController.RunStarted` / `RunDiscarded` | Có |
+| Báo hiệu skill | `BossRegistry` | C# `SkillTelegraphed(BossTelegraph)`: `BossTelegraph { int InstanceId; string SkillId; float Seconds; Vector2 Position; Vector2 Direction; }`; `SkillId` là `throw_tree` hoặc `dash` (`BossCatalog`) | Có |
 | Nhiều boss | UI giữ danh sách theo `InstanceId` | | |
 
-Hiện tại boss dùng thanh máu world-space qua `k_EnemyHpBar` (gửi tới mọi thanh, xem TDD rủi ro); giữ tới khi Batch 08.
+Thanh máu world-space qua `k_EnemyHpBar` vẫn chạy song song (gửi tới mọi thanh, xem TDD rủi ro).
 
 ## 4. Game Over / Run Summary
 | Mục | Nội dung |

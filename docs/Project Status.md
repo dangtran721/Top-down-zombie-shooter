@@ -32,7 +32,8 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 05: Upgrade Pool, Level Up nhiều cấp (`LVL-6`) | Chưa làm; chạm file UI (`UI/LevelPopUp/*`) | — | — |
 | Batch 06: `StarPowerController` (đếm sao, kích hoạt, refresh) thay `SwitchWeapon`, bỏ đổi Rifle | Chặn: `SwitchWeapon.cs` đang được UI Agent sửa (chưa commit). Hiện game vẫn đổi sang Rifle khi đủ 20 sao (code cũ) | — | — |
 | Batch 07: Map, vật cản, flow field | Chưa làm; cần user thêm layer `Obstacle` và vật cản vào map prefab | — | — |
-| Batch 08: Enemy / Boss foundation | Chưa làm | — | — |
+| Batch 08: `BossDefinition`, `BossCatalog` (boss hiện có = B01), `BossRegistry` (xuất hiện, HP, chết, báo hiệu skill, nhiều boss), chọn boss ngẫu nhiên trong pool, thưởng boss theo definition (100 EXP, 5 sao; B15 thử) | Xong (code); pool chung mọi map tới Batch 07 | Compile Passed; Play Mode Pending | 2026-12-04 |
+| Batch 08: Enemy Definition, quái xuyên vật cản, boss/skill mới | Chưa làm (quái xuyên vật cản cần vật cản, Batch 07; catalog chờ P29, P30) | — | — |
 | Batch 09: `RunController` (thời gian sống theo scaled time, kill, cấp, wave, Final Build, `RunResult`), `PlayerProfile` (luật tên) | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 09: `LeaderboardService` (tự gửi khi chết, Gửi lại cùng `run_id`, bỏ khi rời Game Over, tải top 10), Mock repository, Supabase repository, `docs/supabase/leaderboard.sql` | Xong (code); Supabase chưa chạy thử (chưa có project); hiện dùng Mock | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 09: UI Game Over / màn Leaderboard dùng dữ liệu này | Chưa làm (UI Agent, theo UI-Contract mục 4–5) | — | — |
@@ -62,6 +63,7 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-04 13:11 | Như trên sau khi sửa | Compile Passed: `Assembly-CSharp.dll` mới (13:11:02), không có `error CS` / `warning CS` mới trong `Assets/00Script` |
 | 2026-12-04 13:29 | R2.10: bắn lần lượt, W04–W06, modifier Powered, kháng knockback | Compile Passed: `Assembly-CSharp.dll` mới (13:29:15), không có `error CS` / `warning CS` |
 | 2026-12-04 13:57 | Đợt boss, Batch 09 (Run Statistics, leaderboard) | Compile Passed: `Assembly-CSharp.dll` mới (13:57:00), không có `error CS` / `warning CS` |
+| 2026-12-04 14:06 | Batch 08 nền tảng boss | Compile Passed: `Assembly-CSharp.dll` mới (14:06:17), không có `error CS` / `warning CS` |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.1 (implementation gap):
@@ -76,7 +78,6 @@ Code khác luật GDD v2.1 (implementation gap):
 | Có Run Statistics và leaderboard (Mock) nhưng UI chưa hiển thị; chưa có ô nhập tên | Cao | `RUN`, `LDB`, `FLW-1` | Mở, UI Agent |
 | Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | `LVL-6` | Mở, Batch 05 |
 | Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Chặn bởi file UI Agent chưa commit |
-| Boss cho EXP và vật phẩm như zombie thường | Thấp | `ENM-4`, B15 | Mở |
 | Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Mở (UI Agent / user) |
 
 Known issues kỹ thuật (chi tiết TDD mục 8):
