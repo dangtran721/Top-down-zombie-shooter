@@ -1,0 +1,92 @@
+# Art Direction – INK PANIC!
+
+Phiên bản: v1.0 (2026-12-04) · Theo GDD v2.3 Draft (mục "Art Direction", R3).
+Chủ tài liệu: UI & Art Agent. Không phải luật gameplay: con số ở đây không ràng buộc gameplay; luật ở GDD. Layout UI ở `docs/UI-Design.md`; danh sách asset ở `docs/Asset-Manifest.md`; quyết định Spine theo `docs/Spine-Standard.md` (Draft).
+Trạng thái: **Designed**; chưa có asset production nào trong Unity.
+
+## 0. Reference đã duyệt (giữ nguyên)
+- `~/Personal/JustSurvive_Art/00_ArtDirection/reference.html`: art direction đã duyệt (không phải UI production).
+- `~/Personal/Just Survive Scribble Art Atlas.png`: concept; không phải sprite sheet production, không suy ra mechanic. Rifle trong atlas đã bị thay (GDD R2.10).
+- Sprite sheet quái sáp màu trong `JustSurvive_Art/02_Characters/`: tham chiếu nét và cách tô.
+- Gói art mang tên cũ JUST SURVIVE!; nét vẽ và cách tô vẫn là chuẩn, chỉ branding và chủ đề (mực / nước) đổi.
+
+## 1. Branding
+- Tên game: **INK PANIC!** (GDD R3). Tên cũ JUST SURVIVE! chỉ còn trong lịch sử.
+- Art style: Childlike Scribble Cartoon. UI design system: Scribble Splash UI. World: Scribble Ink World. Hero: Water Kid.
+- Tagline đề xuất: "Splash the Ink. Save the Drawing!"
+- Chưa kiểm tra trùng tên, nhãn hiệu.
+
+### 1.1 Logo (A03 `logo_ink_panic`)
+- Chữ chính xác `INK PANIC!`, hai dòng: INK / PANIC!.
+- Chữ sáp màu nguệch ngoạc như trẻ con viết, không đều.
+- Nền là một vết mực tím đậm (ink #49334F); chữ INK màu kem (paper #FFF4DC), chữ PANIC! màu vàng (star #F5D45C); vài giọt nước cyan (water #70C8CA) điểm xuyết.
+- Ngoài vết mực trong suốt; không bake tagline; không thêm chữ khác.
+- Nguồn 1024×384; vừa rect 780×260 của Main Menu, không méo. Giữ Asset ID A03.
+
+## 2. Style
+- Nét đen chồng, lệch, thật sự nguệch ngoạc như trẻ con vẽ; tô sáp không kín, lem nhẹ, có vân giấy trong vùng màu.
+- Không phải clean vector phủ texture sáp; không glossy, 3D, realistic, pixel art.
+- Mood: vui nhộn, hỗn loạn, năng động, kiểu truyện tranh; không kinh dị. **Không có máu, không có xác.**
+- Bốn lớp nghĩa dùng chung cho world và UI: Sketchbook (giấy, nét bút), Ink Chaos (nguy hiểm, quái, thua), Toy Box (vũ khí, sticker, trang bị Hero), Water (hành động tích cực, sức mạnh).
+- Palette baseline ở `docs/UI-Design.md` mục 2.1; world dùng cùng token. So với reference trước khi khóa (pack v1.0: ink #302c28, paper #f5edd9, green #91ad6d, orange #e78049, purple #b39acb, yellow #f4c95c).
+- Đọc được gameplay quan trọng hơn trang trí (GDD ART-05): Hero, quái, đạn, item, telegraph boss phải tách khỏi nền bằng outline và độ tương phản.
+
+## 3. World: Scribble Ink World
+- Mỗi map là một bức tranh trong trí tưởng tượng của trẻ con, vẽ trên giấy. Theme giữ theo GDD `MAP`: Jungle (mở), Desert (mở), Dungeon (khóa).
+- **Ink River** bao quanh toàn bộ map: là biên map (GDD `MAP-1`); Hero không vào được.
+- **Spawn Puddle**: vũng mực nằm trong map, nơi quái trồi lên (GDD `SPW-5`).
+- Camera theo Hero (GDD mục 0). Sông mực có thể hiện ở mọi mép camera, nên HUD không đặt panel đặc ở mép (UI-03).
+- Vật cản vẽ theo theme (cây, đá, tàn tích, tường), dễ nhận ra là không đi qua được (GDD `MAP-2`).
+
+## 4. Hero: Water Kid
+- Đứa trẻ chiến đấu bằng đồ chơi nước. Cầm Water Gun (Main Weapon).
+- Đeo **hai bình nước phản lực** sau lưng phục vụ dash; tia nước phụt ngược hướng dash, không phụ thuộc hướng ngắm. Không có cơ chế nhiên liệu.
+- Kính bơi (goggles), dây đeo, vòi phun là phần rời.
+- Hết HP: bị sặc mực, ngồi bệt, chóng mặt (sao xoay), jetpack rỉ nước. Chỉ là trình diễn; gameplay kết thúc theo `FLW-3` không chờ animation.
+- Pivot world: dưới chân.
+
+## 5. Vũ khí nước (Toy Box)
+Tên hiển thị theo GDD R3; ID và cơ chế giữ nguyên.
+
+| ID | Tên hiển thị | Hình trong world | Khi Powered (luật ở GDD `STP-4`) |
+| --- | --- | --- | --- |
+| `main` | Water Gun | Súng nước đồ chơi có bình; đạn là giọt / tia nước | Súng phóng to (chỉ hình, không đổi collider, `STP-2`) |
+| W01 | Splash Boomerang | Boomerang đồ chơi, vệt nước theo sau | Thêm boomerang |
+| W02 | Water Orb | Quả cầu nước xoáy, vỡ tung khi nổ | Vùng nổ lớn hơn |
+| W03 | Bubble Aura | Vòng bong bóng quanh Hero | Vòng to, bong bóng dày |
+| W04 | Splash Chain | Tia nước nối từ địch này sang địch khác | Chuỗi dài hơn |
+| W05 | Water Blade | Lưỡi nước cong xoay quanh Hero (icon chỉ vẽ một lưỡi) | Thêm lưỡi, quay nhanh |
+| W06 | Water Bomb | Bóng bay nước, nổ thành vũng nước | Nổ nhiều lần |
+
+Sticker (Tome) là sticker dán trong vở; hình icon ở `docs/Asset-Manifest.md` mục 1.2.
+
+## 6. Quái mực (Ink Chaos)
+- Quái tạo từ mực sống; sinh ra từ Ink River và Spawn Puddle.
+- Giữ ba vai trò theo GDD `ENM`: quái mực thường (đông, đuổi), quái mực khó (Heavy, to, chịu đòn), quái xuyên vật cản (lỏng như mực, trôi qua vật cản). Silhouette phải phân biệt được vai trò.
+- Boss: quái mực lớn; catalog boss là GDD P30. Telegraph skill dùng màu danger, không bị VFX che.
+- Chết: **Ink Melt** (tan thành vũng mực rồi biến mất); không máu, không xác.
+
+## 7. VFX và animation
+Không mặc định Spine cho mọi thứ. Gameplay state và timing không phụ thuộc animation backend (GDD Constraints).
+
+| Đối tượng | Cách làm | Ghi chú |
+| --- | --- | --- |
+| Hero body | Spine candidate | Pilot một Hero trước, theo cổng quyết định ở `docs/Spine-Standard.md`; Main Menu, gameplay, Game Over dùng chung rig nếu tương thích |
+| Water Gun | Sprite attachment | |
+| Water Jetpack | Sprite attachment + bone | |
+| Water Jet (dash) | Particle / procedural | |
+| Ink Stain trên Hero | Sprite attachment | |
+| Dizzy Stars | Procedural | |
+| UI component | Sprite + tween | Không Spine |
+| Ink Melt | Sprite animation / shader / hybrid candidate | Độc lập lifecycle gameplay (pool) |
+| Ink River | Layered sprite + shader | |
+| Water Wipe (chuyển cảnh) | Shader / mask | |
+| Ink Spill (Game Over) | Sprite animation / shader | |
+| Quái mực | Sprite sheet | Loop trang trí ở Main Menu dùng lại sheet |
+
+Game feel đề xuất (chưa chốt): splash nước khi bắn trúng, comic hit, squash & stretch, vệt tốc độ khi knockback, tia nước khi dash, mực văng khi quái chết, highlight Star Power, banner cảnh báo boss, stamp khi lên cấp. Chỉ gắn vào event có trong `docs/UI-Contract.md` mục 7.
+
+## 8. Chuẩn production asset
+- Theo `docs/Asset-Manifest.md` mục 0 (kích thước nguồn, trong suốt, pivot, 9-slice, không bake text).
+- Kiểm ở kích thước hiển thị thật trong WebGL trước khi duyệt cả batch.
+- Spine: chỉ cài sau khi pilot qua cổng ở `docs/Spine-Standard.md` và user duyệt (license, version, WebGL).

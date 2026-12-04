@@ -1,10 +1,10 @@
-# Project Status – JUST SURVIVE! (Top-down Zombie Shooter)
+# Project Status – INK PANIC! (Top-down Zombie Shooter)
 
-Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ cc5e071 + thay đổi chưa commit · Theo GDD v2.2 Draft (R2.09, R2.10), TDD v2.0, `docs/UI-Contract.md` v0.3
+Cập nhật: 2026-12-04 · Build: chưa có build; `main` @ cc5e071 + thay đổi chưa commit · Theo GDD v2.3 Draft (R2.09, R2.10, R3), TDD v2.0, `docs/UI-Contract.md` v0.3.1, `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0
 
 ## 0. Tóm tắt
 - **As-built:** game v1.x + stat/modifier (Batch 02) + nền tảng vũ khí, Boomerang, Fireball, Magic Aura (Batch 03) + Tome, BuildState (Batch 04). Chưa có Upgrade Pool nên Sub Weapon và Tome chỉ nhận được bằng phím thử F1–F5 (Editor / Development Build).
-- **Design target:** GDD v2.1 Draft.
+- **Design target:** GDD v2.3 Draft (tên game INK PANIC!, R3). UI / Art theo `docs/UI-Design.md`, `docs/Art-Direction.md`, `docs/Asset-Manifest.md`: **Designed**, chưa Implemented, chưa Validated.
 - **Kiểm chứng:** Batch 02–04 **Compile Passed** (xem mục 2a). **Play Mode Pending** cho mọi batch: scene chưa nối dây phần UI mới (NullReference ở màn chọn map) nên chưa vào được màn chơi.
 - **Không có test tự động** (không asmdef, TDD Decision Log).
 
@@ -41,7 +41,8 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chặn: `EnemyController.cs` đang được UI Agent sửa (chưa commit) | — | — |
 | `SPW-3`, `SPW-4` đợt boss: spawn đủ boss một lần đầu đợt, không hồi sinh, boss sống ở lại, hết đợt khôi phục giới hạn quái và nhịp spawn trước đợt | Xong (code). Hệ quả đọc theo câu chữ: bước tăng nhịp và tăng giới hạn quái trong wave boss bị bỏ khi khôi phục | Compile Passed; Play Mode Pending | 2026-12-04 |
 | v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
-| UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit; scene chưa nối dây) | Compile 10:26 (UI Agent) | 2026-12-04 |
+| UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit). `Start01`, `GameOver` tự tìm `SpawnMap`, `SpawnerStats` khi ô trống; nút Settings của Pause, text wave của Game Over chưa có trong scene | Compile 10:26 (UI Agent); bản tự tìm tham chiếu: Compile Pending | 2026-12-04 |
+| Branding INK PANIC! và UI Scribble Splash (R3): `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0, `docs/Asset-Manifest.md` v1.0 | Designed (tài liệu). Chưa Implemented: chưa có asset, chưa dựng màn nào | Review tài liệu | 2026-12-04 |
 
 ### Cách thử Batch 03–04 khi vào được màn chơi
 F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; Shift + F1 / F2 / F3 nhận Lightning / Orbiting Blade / Bomb (tối đa 3 Sub Weapon); F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên; F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian). Leaderboard: F7 cho lần gửi / tải kế tiếp của Mock lỗi mạng, F8 Gửi lại, F9 tải top 10; trạng thái ghi ra Console.
@@ -78,7 +79,10 @@ Code khác luật GDD v2.1 (implementation gap):
 | Có Run Statistics và leaderboard (Mock) nhưng UI chưa hiển thị; chưa có ô nhập tên | Cao | `RUN`, `LDB`, `FLW-1` | Mở, UI Agent |
 | Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | `LVL-6` | Mở, Batch 05 |
 | Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Chặn bởi file UI Agent chưa commit |
-| Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Mở (UI Agent / user) |
+| Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Đã sửa code (tự tìm, bỏ qua ô trống); chưa compile, chưa Play Mode |
+| Quái spawn theo mép camera (`GetSpawnPos`, P07 (b)); chưa có Ink River, Spawn Puddle | Trung bình | `SPW-5`, `MAP-1`, P45 | Mở, Batch 07 (cần map prefab có vũng mực) |
+| Tên hiển thị trong `WeaponCatalog`, `TomeCatalog` còn tên cũ (Pistol, Boomerang, Fireball...); hình vẫn là zombie, súng, máu (`FX Blood`) | Thấp | GDD R3, Art-Direction | Mở; đổi chuỗi khi làm UI mới, đổi hình theo `docs/Asset-Manifest.md` |
+| UI hiện tại dùng Pixel UI pack 3, 2D Gore UI, font LiberationSans: khác `docs/UI-Design.md` | Trung bình | UI-Design | Mở, chờ pilot style |
 
 Known issues kỹ thuật (chi tiết TDD mục 8):
 
@@ -105,6 +109,16 @@ Không còn Pending chặn phần lõi. Chặn vì file: `EnemyController.cs` (C
 - [ ] Batch 06–09 theo TDD mục 10.
 - [ ] Tạo project Supabase (user), đưa URL + khóa anon; tới lúc đó dùng Mock repository.
 - [ ] Build WebGL đầu tiên và đo theo TDD mục 7.
+- [ ] Pilot style INK PANIC! (`docs/UI-Design.md` mục 9): nút C01, thẻ C04, icon W00, logo A03, Hero A14 (pilot Spine theo `docs/Spine-Standard.md`) → user duyệt → sinh asset theo batch.
+- [ ] Chốt UI Pending U01–U11 (`docs/UI-Design.md` mục 10) và GDD P45.
+
+### Đổi tên hiển thị khi publish (chưa làm, cần user duyệt)
+Đã đổi trong tài liệu. Chưa đổi (định danh hoặc nơi publish):
+- `ProjectSettings/ProjectSettings.asset` `productName: Top Down Shooting Project` (tiêu đề tab WebGL, tên build).
+- `README.md`: tiêu đề "Top Down Zombie Shooter" và mô tả gameplay cũ (zombie, 50 sao, đổi súng).
+- Trang itch.io: tên, mô tả, ảnh bìa, tag.
+- Repository slug (đề xuất `ink-panic`), `companyName`, bundle identifier: không đổi nếu chưa có migration review.
+- Không đổi: save key PlayerPrefs (`PlayerName`, âm lượng), `map_id` và bảng Supabase, class, namespace.
 
 ## Phụ lục: giá trị thử đang dùng (ảnh chụp 2026-12-04)
 Nguồn chính thức là data (TDD mục 5); bảng này chỉ để đọc nhanh.

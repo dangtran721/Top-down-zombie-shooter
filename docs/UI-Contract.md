@@ -1,6 +1,6 @@
-# UI Integration Contract – JUST SURVIVE!
+# UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.3 (2026-12-04) · Theo GDD v2.2 Draft, TDD v2.0 (+ R2.09, R2.10).
+Phiên bản: v0.3.1 (2026-12-04) · Theo GDD v2.3 Draft, TDD v2.0 (+ R2.09, R2.10, R3). v0.3.1 chỉ đổi tên hiển thị; field, event, action không đổi. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -20,7 +20,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Thời gian sống, kill | `RunController.Instance.SurvivalSeconds` (float, s), `Kills` | Đọc property | Không | Có |
 | Hồi chiêu dash | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration` (s), `IsDashing`. Đang dash: Remaining = Duration (hồi chiêu chưa bắt đầu, GDD `PLY-1`) | Đọc property | Không | Có |
 | Stat player (hiển thị chi tiết) | `PlayerStats.Active.Get(StatType)` | float | C# `PlayerStats.Changed` (tạm, thay cho `k_PlayerStatsChanged`) | Có |
-| Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`, `IsPowered`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Luôn là Pistol; không còn dạng Rifle (GDD R2.10) | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
+| Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`, `IsPowered`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Luôn là Water Gun (tên trong code: Pistol); không còn dạng Rifle (GDD R2.10) | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
 | 3 ô Sub Weapon | `Build.SubWeapons` (`IReadOnlyList<WeaponRuntime>`, 0–3 phần tử theo thứ tự nhận; ô trống = không có phần tử; số ô `BuildState.k_SubWeaponSlots`) | `WeaponRuntime` | C# `PlayerBuild.Changed` | Có |
 | 3 ô Tome | `Build.Tomes` (`IReadOnlyList<TomeRuntime>`: `Definition.Id`, `DisplayName`, `Stat`, `Level`) | `TomeRuntime` | C# `PlayerBuild.Changed` | Có |
 | Tiến độ sao | `StarPowerController` (hiện ở `SwitchWeapon`) | Hiện `k_StarCountUpdate` `int` tổng sao; sẽ thành `StarSnapshot { int Collected; int Threshold; }` | Khi nhặt / reset | Một phần (Batch 06) |
@@ -43,7 +43,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Field | Kiểu | Ghi chú |
 | --- | --- | --- |
 | `ItemId` | string | `main`, `W01`..`W06`, `T01`..`T12` |
-| `ItemName` | string | Tên hiển thị (tiếng Anh, text cứng) |
+| `ItemName` | string | Tên hiển thị (tiếng Anh, text cứng) theo GDD R3: Water Gun, Splash Boomerang, Water Orb, Bubble Aura, Splash Chain, Water Blade, Water Bomb; Tome hiển thị là Sticker (tên từng Sticker giữ tên Tome) |
 | `Category` | enum `UpgradeCategory` | `NewWeapon`, `WeaponUpgrade`, `NewTome`, `TomeUpgrade` |
 | `CurrentLevel` | int | 0 nếu chưa có |
 | `NextLevel` | int | |

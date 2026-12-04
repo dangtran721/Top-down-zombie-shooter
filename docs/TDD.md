@@ -1,7 +1,7 @@
-# TDD – JUST SURVIVE! (Top-down Zombie Shooter)
+# TDD – INK PANIC! (Top-down Zombie Shooter)
 
 Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
-Đọc theo: `docs/GDD.md` **v2.2 Draft**. Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`.
+Đọc theo: `docs/GDD.md` **v2.3 Draft** (R3: đổi tên INK PANIC!, Ink River, `SPW-5`). Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`. Layout UI: `docs/UI-Design.md`; hình ảnh: `docs/Art-Direction.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
 
@@ -10,7 +10,7 @@ Dự án brownfield. TDD v1.0 ghi kiến trúc as-built; v2.0 thêm kiến trúc
 ## 1. Project Profile
 | Mục | Giá trị | Ghi chú |
 | --- | --- | --- |
-| Tên dự án / thể loại | JUST SURVIVE! / Hybrid survivor-like top-down 2D | Dự án cá nhân |
+| Tên dự án / thể loại | INK PANIC! (tên cũ JUST SURVIVE!; repo, productName, namespace, ID không đổi) / Hybrid survivor-like top-down 2D | Dự án cá nhân |
 | Unity version | 6000.3.30f1 | Không nâng tiếp nếu không có lý do |
 | Nền tảng | WebGL, itch.io | Chuột + bàn phím trên trình duyệt máy tính |
 | Thiết bị thấp nhất hỗ trợ | Máy dev: Lenovo 21US, i5-13420H, 16 GB RAM, Intel UHD (iGPU), Linux | Ngân sách Provisional |
@@ -59,7 +59,7 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `EventBus`, `EventKeys` | Giữ | Pub/sub | Bảng handler | — | — |
 | `ObjectPooling`, `AudioPooling` | Giữ | Pool | — | — | — |
 | `SpawnMap` | Mở rộng | Instantiate map; đọc `MapDefinition` trên prefab (Map ID, điểm xuất phát, Boss Pool) | Map hiện tại | `MapDefinition` | `MAP-1`, `FLW-1` |
-| `MapDefinition` (mới, trên map prefab) | Mới | Map ID ổn định, biên, điểm xuất phát, Boss Pool, lưới điều hướng | Định nghĩa map | — | `MAP` |
+| `MapDefinition` (mới, trên map prefab) | Mới | Map ID ổn định, biên, điểm xuất phát, Boss Pool, lưới điều hướng. Thêm (R3, đề xuất): danh sách điểm Spawn Puddle và đường Ink River (biên) do map prefab khai báo | Định nghĩa map | — | `MAP`, `SPW-5` |
 | `PlayerStats` (mới) | Mới | Stat player trong lượt: giá trị gốc (lấy từ prefab) + modifier; HP Regen | `StatModifiers` của player | `StatFormula` | `PLY-5`, `PLY-6`, `TOM` |
 | `PlayerController` | Mở rộng | Di chuyển, dash theo stat; va chạm vật cản bằng Rigidbody2D | Trạng thái dash | `PlayerStats` | `PLY-1`, `NAV-1` |
 | `PlayerDamageReceiver` | Mở rộng | HP, chết, hồi máu, regen | HP hiện tại | `PlayerStats` | `PLY-3..5` |
@@ -80,7 +80,7 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `EnemyRegistry` (mới) | Mới | Danh sách quái active; tìm gần nhất | — | — | `WPN-6` |
 | `FlowField` (mới) | Mới | Lưới, BFS từ player, hướng mỗi ô | Lưới hướng | `MapDefinition` | `NAV-2`, `NAV-3` |
 | `BossDefinition` (SO, mới), `BossController` | Mới / Refactor `ZombieBoss` | Stat, skill set, chọn skill, cooldown, telegraph, event spawn / chết | HP boss | `BossDefinition` | `BOS` |
-| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, ... | Mở rộng | Wave baseline; spawn hợp lệ (ngoài vật cản); boss từ Boss Pool | Wave, giới hạn | `MapDefinition`, `SpawnConfig` | `SPW` |
+| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, ... | Mở rộng | Wave baseline; spawn hợp lệ (ngoài vật cản); boss từ Boss Pool; chọn nguồn spawn Ink River / Spawn Puddle (`SPW-5`, P45) thay cho `GetSpawnPos` theo mép camera | Wave, giới hạn | `MapDefinition`, `SpawnConfig` | `SPW` |
 | `ZombieDrop`, `LittleStar`, `Heal`, `Magnet`, `Collector` | Mở rộng | Rơi, hút (tầm theo stat Magnet), nhặt | — | `PlayerStats`, `StarPowerController` | `ITM` |
 | `RunController` (mới) | Mới | Vòng đời lượt: tạo `BuildState`, `RunStats`; reset theo `FLW-4`; chụp `RunResult` khi chết | Lượt hiện tại | Mọi hệ thống lượt | `FLW-3`, `FLW-4` |
 | `RunStats` (mới) | Mới | Thời gian sống (chỉ khi gameplay chạy), kill, cấp | Thống kê lượt | — | `RUN` |
@@ -218,6 +218,10 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | Khóa anon public, RLS sai | Sửa / xóa bảng | Thử `PATCH`/`DELETE` bằng anon |
 | Supabase free tier tạm dừng | Lỗi tải | UI báo lỗi (`LDB-6`) |
 | Hai agent cùng sửa file | Ghi đè | Phân quyền file mục 9 |
+| Spawn Puddle trong tầm camera (`SPW-5`, P45) | Quái xuất hiện sát player, chết không tránh được | Khoảng trồi lên không gây / nhận sát thương (Provisional P45); không chọn vũng trong bán kính an toàn quanh player (B mới, đề xuất); test trên map thử |
+| Ink River là biên map | Player hoặc quái kẹt ở mép sông; flow field coi sông là ô không đi được | Collider biên giữ như `MapRuntime` hiện có; hình sông là lớp hiển thị riêng, không quyết định va chạm |
+| UI tween khi `Time.timeScale = 0` (UI-Design mục 7) | Modal đứng hình | Tween UI dùng unscaled time; chưa có thư viện tween (UI-Design U08) |
+| Spine cho Hero (Art-Direction mục 7) | Thêm runtime, kích thước build WebGL, batching | Theo cổng ở `docs/Spine-Standard.md`; pilot WebGL trước khi cài |
 
 ## 9. Phân quyền file giữa các agent
 | Vùng | Chủ | Ghi chú |
@@ -238,7 +242,7 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | 04 | `TomeDefinition` × 12, `BuildState`, reset lượt | 02, 03 | Play Mode: nhận đủ 3 + 3, Retry reset |
 | 05 | `UpgradePool`, `LevelUpController`, popup placeholder | 04; UI Agent commit phần LevelPopUp | Nhiều cấp một lần; không thẻ trùng |
 | 06 | `StarPowerController`, Rifle, buff Sub Weapon | 03; UI Agent commit `SwitchWeapon` | Refresh khi Powered |
-| 07 | `MapDefinition`, layer `Obstacle`, `FlowField`, quái xuyên vật cản, spawn hợp lệ | 02 | Không kẹt trên map thử; marker flow field |
+| 07 | `MapDefinition`, layer `Obstacle`, `FlowField`, quái xuyên vật cản, spawn hợp lệ; nguồn spawn Ink River / Spawn Puddle (`SPW-5`, chờ P45 và map prefab có vũng) | 02 | Không kẹt trên map thử; marker flow field; quái chỉ sinh ở nguồn hợp lệ |
 | 08 | `BossDefinition`, skill set, Boss Pool, telegraph event | 07 | Đợt boss wave 10 |
 | 09 | `RunController`, `RunStats`, `RunResult`, `LeaderboardService`, Supabase / Mock repo | 04 | Mock: gửi, lỗi, Gửi lại không trùng, Rejected |
 | 10 | Tích hợp UI, smoke test, Retry, đo WebGL | Tất cả | Mục 7 |
@@ -268,3 +272,6 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-04 | Bỏ Pistol → Rifle (GDD R2.10): Main Weapon luôn là Pistol, Powered chỉ phóng to và cường hóa qua `PoweredModifiers` | — | User đổi luật; giữ một `WeaponRuntime` | Code và asset Rifle còn vì `SwitchWeapon.cs` (UI Agent) đang dùng; gỡ ở Batch 06 |
 | 2026-12-04 | Cường hóa Star Power là cờ trên `WeaponRuntime`, modifier tính lúc đọc | `ARCH-DATA` | Áp / gỡ đúng một lần, refresh không cộng dồn, không tạo runtime mới | Khi Powered cần trạng thái phức tạp hơn modifier |
 | 2026-12-04 | Lưỡi Orbiting Blade có Rigidbody2D kinematic riêng, là object gốc | — | Collider con không gộp vào Rigidbody2D của Player | Khi có prefab lưỡi thật |
+| 2026-12-04 | Đổi tên game JUST SURVIVE! → INK PANIC! (GDD R3) chỉ ở tên hiển thị và tài liệu; không đổi repo, productName, class, namespace, Map ID, Item ID, save key (`PlayerName`), leaderboard namespace (`map_id`) | — | Đổi định danh cần migration (PlayerPrefs, bảng Supabase); tên hiển thị không cần | Khi publish trên itch.io (đổi productName, tiêu đề trang cần user duyệt) |
+| 2026-12-04 | Tên hiển thị vũ khí, Sticker lấy từ `DisplayName` trong catalog; ID giữ nguyên | `ARCH-DATA` | Một chỗ đổi chuỗi, không đụng logic | Khi có localization |
+| 2026-12-04 | Ink River, Spawn Puddle khai báo trên map prefab (`MapDefinition`), spawner đọc danh sách nguồn; hình mực tách khỏi collider | `ARCH-DATA` | Map thiết kế sẵn (`MAP-1`); giữ `MapRuntime` biên hiện có | Khi P45 chốt khác Provisional |

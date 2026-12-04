@@ -1,10 +1,10 @@
-# GDD – JUST SURVIVE! (working title)
+# GDD – INK PANIC!
 
-**Phiên bản:** v2.2 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.3 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
-- Working title: **JUST SURVIVE!** (tên repo vẫn là Top-down Zombie Shooter).
+- Tên game: **INK PANIC!** (R3). Tên cũ JUST SURVIVE! dùng tới v2.2, chỉ còn trong lịch sử. Tên repo (Top-down Zombie Shooter), productName, Map ID, Item ID, save key, leaderboard namespace không đổi.
 - Genre: Hybrid Survivor-like / top-down action roguelite shooter, một người chơi. Kết quả mỗi lượt gửi lên leaderboard online chung.
 - Reference: Vampire Survivors, Megabonk, 20 Minutes Till Dawn. Khác các game này: vũ khí chính tự ngắm, tự bắn bằng chuột; chỉ vũ khí phụ tự đánh.
 - Engine và platform: Unity 6, URP 2D, WebGL trên itch.io, chuột + bàn phím trên máy tính. Orientation: ngang. Camera: top-down 2D bám theo player.
@@ -34,10 +34,13 @@ Nguồn:
 | D16 | Pause có nút Settings; Back ở Settings về màn đã mở nó (Main Menu hoặc Pause) | 2026-12-04 |
 | R2 | Requirement v2.01–v2.08 ("JUST SURVIVE! — Game Design Update & Gameplay Implementation"), user gửi ngày 2026-12-04. Các luật dưới đây ghi R2 là từ tài liệu này | 2026-12-04 |
 | R2.10 | Requirement Delta v2.10 – Weapon Mechanics & Star Power: user **tạm chốt** P18, P18-B, P19, P20, P21, P26, P27, P37; bỏ Pistol → Rifle | 2026-12-04 |
+| R3 | Branding & World Direction "INK PANIC!" (user duyệt 2026-12-04): đổi tên game; world Scribble Ink World (Ink River làm biên map, quái sinh từ Ink River và Spawn Puddle, quái là mực sống, chết bằng Ink Melt, không máu, không xác); Hero là Water Kid dùng đồ chơi nước, jetpack nước cho dash (không nhiên liệu); đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực. ID và cơ chế khác giữ nguyên | 2026-12-04 |
 | R2.09 | Requirement Delta v2.09 – Core Logic: user **tạm chốt** P01, P02, P04, P08, P09, P22, P24, P25 để tiếp tục làm; xem lại sau playtest | 2026-12-04 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
+
+World concept (R3): thế giới là những bức tranh trong trí tưởng tượng của trẻ con. Water Kid dùng đồ chơi nước chống lại quái làm từ mực sống tràn ra từ Ink River bao quanh bức tranh. Chi tiết hình ảnh: `docs/Art-Direction.md`.
 
 Pillars (R2):
 1. **Combat Skill**: tự ngắm, di chuyển, chọn vị trí, dash.
@@ -61,7 +64,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Vũ khí chính không auto-aim; chỉ vũ khí phụ tự nhắm.
 
 ## 3. Scope
-- Bản đầu (MVP v2): map Jungle, Desert (Dungeon khóa, xem P34); Main Weapon Pistol; 6 Sub Weapon W01–W06; 12 Tome; level up theo Upgrade Pool; Star Power cho mọi vũ khí; vật cản và điều hướng; zombie thường, zombie khó, quái xuyên vật cản; boss hiện có làm baseline; Run Statistics; leaderboard online kèm Final Build.
+- Bản đầu (MVP v2): map Jungle, Desert (Dungeon khóa, xem P34); Main Weapon Water Gun; 6 Sub Weapon W01–W06; 12 Tome; level up theo Upgrade Pool; Star Power cho mọi vũ khí; vật cản và điều hướng; quái mực thường, quái mực khó, quái xuyên vật cản; boss hiện có làm baseline; Run Statistics; leaderboard online kèm Final Build.
 - Sau MVP: Dungeon (P34), catalog quái mở rộng (F02), catalog boss (P30), minimap (F04).
 
 ## 4. Player `PLY`
@@ -91,14 +94,14 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 ## 6. Vũ khí `WPN`
 - Mục đích: pillar 1, 2, 3. Hybrid combat: Main Weapon tự ngắm tự bắn; Sub Weapon tự đánh (R2).
-- `WPN-1` Main Weapon mặc định ở dạng Pistol.
-- `WPN-2` (đã bỏ ở v2.2: Pistol đổi sang Rifle khi Powered; xem Changelog.) Main Weapon luôn là Pistol (R2.10).
+- `WPN-1` Main Weapon là Water Gun (ID `main`; tên trong code: Pistol).
+- `WPN-2` (đã bỏ ở v2.2: Pistol đổi sang Rifle khi Powered; xem Changelog. Pistol là tên cũ của Water Gun.) Main Weapon luôn là Water Gun (R2.10).
 - `WPN-3` Star Power kích hoạt lại khi đang Powered: thời gian đặt lại về đủ (D06; luật gốc ở `STP-3`).
 - `WPN-4` Main Weapon có một cấp, một lịch sử nâng cấp và modifier riêng trong cả lượt; vào hay ra Star Power không tạo vũ khí mới, không mất cấp hay nâng cấp (R2.10).
 - `WPN-5` Đạn Main Weapon bay theo hướng ngắm, gây sát thương lên địch đầu tiên trúng phải rồi biến mất; mặc định không xuyên.
 - `WPN-9` Projectile Count của Main Weapon: mỗi lượt tấn công bắn đủ số viên **lần lượt**, cùng một hướng; mỗi viên vẫn chỉ trúng một địch (R2.10, chốt tạm P27). Nhịp giữa hai viên trong lượt (Shot Interval, B47) khác nhịp giữa hai lượt (Attack Interval). Hướng của cả lượt và cách xử lý khi chuỗi dài hơn Attack Interval: P43. Không có trần số viên.
 - Mỗi dạng có sát thương, nhịp bắn, tốc độ đạn riêng (B06, B08).
-- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu (Boomerang, Fireball, Lightning) chỉ nhắm địch trong Targeting Range riêng của vũ khí (B43), ưu tiên địch gần player nhất; không có mục tiêu hợp lệ thì chờ, không tốn lượt (R2.10, chốt tạm P37). Magic Aura, Orbiting Blade, Bomb không cần mục tiêu.
+- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu (Splash Boomerang, Water Orb, Splash Chain) chỉ nhắm địch trong Targeting Range riêng của vũ khí (B43), ưu tiên địch gần player nhất; không có mục tiêu hợp lệ thì chờ, không tốn lượt (R2.10, chốt tạm P37). Bubble Aura, Water Blade, Water Bomb không cần mục tiêu.
 - `WPN-7` Nâng cấp Weapon (cả Main Weapon): +1 cấp và tăng **một** thuộc tính rút ngẫu nhiên trong danh sách thuộc tính hợp lệ của vũ khí đó; không tăng thuộc tính không tương thích; mức tăng mỗi thuộc tính lấy từ cấu hình (B33). Hai vũ khí cùng cấp có thể có thuộc tính khác nhau. Danh sách thuộc tính từng vũ khí: P16.
 - `WPN-8` Vũ khí và vật cản: tùy vũ khí, không mặc định mọi đạn bị chặn hay xuyên. Xem P17.
 - Star Power cường hóa mọi vũ khí, mỗi vũ khí theo cách riêng (`STP-4`).
@@ -106,17 +109,17 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ### Catalog Sub Weapon
 | ID | Tên | Luật đã chốt | Chưa chốt |
 | --- | --- | --- | --- |
-| W01 | Boomerang | Nhắm địch gần nhất; bay ra rồi quay về **vị trí hiện tại** của player; xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
-| W02 | Fireball | Nhắm địch gần nhất; bay tới, nổ khi chạm địch; sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng | P16; B36 |
-| W03 | Magic Aura | Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu | Tương tác knockback với nhịp sát thương (P26); P16; B37 |
-| W04 | Lightning | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch hợp lệ kế tiếp; không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19) | Chọn địch kế tiếp (Provisional: địch chưa bị đánh gần địch vừa bị đánh nhất, trong Chain Range); giảm sát thương qua mỗi lần truyền (P39); B44 |
-| W05 | Orbiting Blade | Lưỡi dao xoay liên tục quanh player, đi theo player; gây sát thương khi chạm địch; mỗi địch có hồi chiêu nhận sát thương riêng với vũ khí này, không trúng mỗi frame; không cần mục tiêu (R2.10, chốt tạm P20) | Provisional: các lưỡi chia đều quỹ đạo, chung hồi chiêu theo từng địch; quan hệ Attack Speed, Rotation Speed, Hit Cooldown (P40); B45 |
-| W06 | Bomb | Tự thả bom tại vị trí player lúc thả; bom đứng yên tại chỗ, nổ sau Fuse Duration, sát thương diện rộng; không cần mục tiêu, không cần địch ở gần (R2.10, chốt tạm P21) | Provisional: sát thương đồng đều trong vùng; cách xếp nhiều bom, khoảng cách giữa các lần nổ (P41); B46 |
+| W01 | Splash Boomerang | Nhắm địch gần nhất; bay ra rồi quay về **vị trí hiện tại** của player; xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
+| W02 | Water Orb | Nhắm địch gần nhất; bay tới, nổ khi chạm địch; sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng | P16; B36 |
+| W03 | Bubble Aura | Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu | Tương tác knockback với nhịp sát thương (P26); P16; B37 |
+| W04 | Splash Chain | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch hợp lệ kế tiếp; không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19) | Chọn địch kế tiếp (Provisional: địch chưa bị đánh gần địch vừa bị đánh nhất, trong Chain Range); giảm sát thương qua mỗi lần truyền (P39); B44 |
+| W05 | Water Blade | Lưỡi dao xoay liên tục quanh player, đi theo player; gây sát thương khi chạm địch; mỗi địch có hồi chiêu nhận sát thương riêng với vũ khí này, không trúng mỗi frame; không cần mục tiêu (R2.10, chốt tạm P20) | Provisional: các lưỡi chia đều quỹ đạo, chung hồi chiêu theo từng địch; quan hệ Attack Speed, Rotation Speed, Hit Cooldown (P40); B45 |
+| W06 | Water Bomb | Tự thả bom tại vị trí player lúc thả; bom đứng yên tại chỗ, nổ sau Fuse Duration, sát thương diện rộng; không cần mục tiêu, không cần địch ở gần (R2.10, chốt tạm P21) | Provisional: sát thương đồng đều trong vùng; cách xếp nhiều bom, khoảng cách giữa các lần nổ (P41); B46 |
 
 - Chưa chốt: P16, P17, P39–P41, P43, B06, B08, B33, B35–B38, B43–B47.
 
-## 7. Tome `TOM`
-- Mục đích: pillar 3. Tome là nâng cấp thuộc tính dùng chung cho build (R2).
+## 7. Tome (hiển thị: Sticker) `TOM`
+- Mục đích: pillar 3. Tome là nâng cấp thuộc tính dùng chung cho build (R2). Tên hiển thị cho người chơi là **Sticker** (R3); tài liệu và code giữ thuật ngữ Tome, ID T01–T12.
 - `TOM-1` Tối đa 3 Tome mỗi lượt (`BLD-1`); nhận và nâng qua lên cấp; không thay thế; cấp không giới hạn.
 - `TOM-2` Mỗi Tome tăng một thuộc tính cố định; mỗi cấp tăng một lượng cố định (B34). Phần trăm cộng dồn tuyến tính theo cấp (cấp n = n lần mức một cấp).
 - `TOM-3` Modifier áp lên Player hoặc lên mọi Weapon tương thích, kể cả Main Weapon. Vũ khí nào chịu Tome nào: ma trận tương thích P23; không mặc định mọi Tome ảnh hưởng mọi vũ khí.
@@ -149,10 +152,10 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Chưa chốt: P42, B09, B42.
 
 ## 9. Địch `ENM`
-- Mục đích: pillar 1, 4. Hình ảnh không giới hạn ở zombie (R2).
+- Mục đích: pillar 1, 4. Quái là mực sống (R3); không giới hạn ở một hình dạng (R2).
 - `ENM-5` Ba loại quái hiện có:
-  - Zombie thường: đuổi về phía player, gây áp lực bằng số lượng; đi vòng qua vật cản.
-  - Zombie khó (Heavy): chịu đòn tốt hơn; đi vòng qua vật cản.
+  - Quái mực thường: đuổi về phía player, gây áp lực bằng số lượng; đi vòng qua vật cản.
+  - Quái mực khó (Heavy): chịu đòn tốt hơn; đi vòng qua vật cản.
   - Quái xuyên vật cản (Obstacle-phasing): đi xuyên vật cản, gây áp lực lên player đang núp địa hình. Hình ảnh, thông số: B41; xuất hiện khi nào: P29.
 - Quái dừng lại khi tới gần player (B10), gây sát thương chạm (`CMB-2`). Khác nhau ở HP, tốc độ, sát thương (B11).
 - `ENM-6` Quái không được kẹt vĩnh viễn ở vật cản và không chồng lên nhau bất hợp lý (`NAV-3`).
@@ -174,12 +177,13 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 11. Spawner và wave `SPW`
 - Mục đích: pillar 1. Giữ wave của v1.x làm baseline; R2 chưa thiết kế lại, giá trị hiện tại chỉ là thử (P33).
 - Wave tăng 1 sau mỗi khoảng thời gian cố định (B16), bắt đầu từ wave 1. HUD hiển thị wave hiện tại.
-- Quái spawn ngoài vùng camera. Mỗi lần spawn chọn loại theo tỉ lệ (B17). Vị trí spawn phải hợp lệ: không nằm trong vật cản (`NAV-2`). Xem P07.
+- `SPW-5` Nguồn spawn (R3): quái sinh ra từ **Ink River** (dải mực bao quanh map, ngoài vùng đi được của player) và các **Spawn Puddle** (vũng mực đặt sẵn trong layout map, `MAP-1`). Mỗi lần spawn chọn loại theo tỉ lệ (B17). Vị trí spawn phải hợp lệ: quái đi vào được vùng chơi, không nằm trong vật cản (`NAV-2`). Cách chọn nguồn, spawn trong tầm nhìn camera, báo hiệu trước khi quái trồi lên, nguồn spawn của boss: P45.
+- (đã thay ở v2.3: "Quái spawn ngoài vùng camera", xem Changelog.)
 - `SPW-1` Nhịp spawn nhanh dần theo wave, không nhanh hơn mức sàn (B18).
 - `SPW-2` Số quái còn sống không vượt giới hạn hiện tại; giới hạn tăng dần khi đã đầy (B19). Xem P05.
 - `SPW-3` Đợt boss: cứ mỗi B20 wave là một đợt boss. Đợt boss là một wave như mọi wave, wave vẫn tăng theo thời gian (R2.09, P09). Đầu đợt spawn đủ số boss của đợt một lần (B21), chọn từ Boss Pool của map (`BOS-1`); boss bị giết không hồi sinh trong đợt (D04). Boss chưa chết vẫn ở lại khi sang wave sau, kể cả khi đợt boss kế bắt đầu (đợt kế vẫn spawn đủ số boss của nó).
 - `SPW-4` Trong đợt boss, giới hạn quái và nhịp spawn giảm (B22); hết wave của đợt boss, hai giá trị trở về mức trước đợt (D04), không phụ thuộc boss còn sống.
-- Chưa chốt: P05, P07, P32, P33, B16–B22.
+- Chưa chốt: P05, P32, P33, P45, B16–B22.
 
 ## 12. EXP, cấp, Upgrade Pool `LVL`
 - Mục đích: pillar 2, 3.
@@ -199,26 +203,26 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 13. Star Power `STP`
 - Mục đích: pillar 2. Trạng thái cường hóa tạm thời của hệ thống vũ khí (R2).
 - `STP-1` Nhặt sao (`ITM-3`); cứ đủ số sao (B29) thì tự kích hoạt Star Power trong một khoảng thời gian (B07). Giá trị thử: 20 sao, 5 giây (baseline v1.x, không phải số chốt).
-- `STP-2` Khi Powered: Main Weapon (Pistol) phóng to về hình ảnh và được cường hóa; mọi Sub Weapon được cường hóa theo `STP-4`. Hết Star Power: mọi vũ khí về kích thước và trạng thái thường; cấp, nâng cấp, modifier giữ nguyên. Phóng to hình ảnh không đổi collider gameplay (R2.10).
+- `STP-2` Khi Powered: Main Weapon (Water Gun) phóng to về hình ảnh và được cường hóa; mọi Sub Weapon được cường hóa theo `STP-4`. Hết Star Power: mọi vũ khí về kích thước và trạng thái thường; cấp, nâng cấp, modifier giữ nguyên. Phóng to hình ảnh không đổi collider gameplay (R2.10).
 - `STP-3` Kích hoạt lại khi đang Powered: thời gian đặt lại về đủ, không cộng dồn (D06).
 - `STP-4` Mỗi vũ khí có cách cường hóa riêng, cấu hình theo từng vũ khí; không dùng một modifier chung cho mọi vũ khí. Hệ số: B39 (R2.10, chốt tạm P18).
 
 | Vũ khí | Khi Powered |
 | --- | --- |
-| Main Weapon | Pistol phóng to; hướng cường hóa đề xuất: Damage, Attack Speed |
-| Boomerang | Tăng Projectile Count |
-| Fireball | Tăng vùng nổ |
-| Magic Aura | Tăng vùng và tần suất sát thương |
-| Lightning | Tăng Chain Count |
-| Orbiting Blade | Tăng số lưỡi và tốc độ quay |
-| Bomb | Tăng số lần nổ |
+| Main Weapon | Water Gun phóng to; hướng cường hóa đề xuất: Damage, Attack Speed |
+| Splash Boomerang | Tăng Projectile Count |
+| Water Orb | Tăng vùng nổ |
+| Bubble Aura | Tăng vùng và tần suất sát thương |
+| Splash Chain | Tăng Chain Count |
+| Water Blade | Tăng số lưỡi và tốc độ quay |
+| Water Bomb | Tăng số lần nổ |
 
 - `STP-5` Nhận vũ khí mới khi đang Powered: vũ khí đó được cường hóa ngay, dùng thời gian Star Power còn lại; không reset hay kéo dài Star Power. Cường hóa được áp và gỡ đúng một lần mỗi lần Powered, không cộng dồn khi refresh (R2.10, chốt tạm P18-B). Projectile, bom, đòn đánh đã tạo trước khi trạng thái Powered đổi: P38.
 - Chưa chốt: P38, B07, B29, B39.
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
-- `MAP-1` Map top-down hữu hạn, có biên; mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt), điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
+- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map; player (Hero) không vào được Ink River, kể cả khi dash; camera bám theo Hero (R3). Mỗi map có các Spawn Puddle đặt sẵn (`SPW-5`, số lượng và vị trí theo layout, P34). Mỗi map mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
 - `MAP-2` Ràng buộc layout: không có chỗ an toàn tuyệt đối mà quái không tới được; khu chơi có đường đi hợp lý; hạn chế ngõ cụt gây chết không tránh được; đủ chỗ cho boss dùng skill và cho quái spawn, di chuyển; vật cản dễ nhận diện.
 
 | ID | Map | Theme | Layout | Vật cản | Mật độ thử | Lối chơi | Trạng thái |
@@ -311,11 +315,11 @@ Không có tiền tệ, shop, mở khóa vĩnh viễn, kho trang bị.
 | Build, cấp, modifier, mọi thứ trong lượt | Theo lượt | Không | D09, `BLD-5` |
 
 ## UI chức năng
-UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự tính sát thương, nâng cấp, cấp, xếp hạng, Star Power. Hợp đồng dữ liệu: `docs/UI-Contract.md`.
+Layout, component, asset: `docs/UI-Design.md`. UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự tính sát thương, nâng cấp, cấp, xếp hạng, Star Power. Hợp đồng dữ liệu: `docs/UI-Contract.md`.
 - Main Menu: Play, Leaderboard, Settings (không Quit, D15).
 - Chọn map: ô nhập tên (điền sẵn), danh sách map kèm xem trước và trạng thái khóa, Start, Back.
 - Settings: âm lượng Master, Music, SFX; Back.
-- HUD: HP hiện tại / tối đa, EXP, cấp player, wave, thời gian sống, hồi chiêu dash, Main Weapon và cấp, 3 ô Sub Weapon, 3 ô Tome, thanh sao (tiến độ tới Star Power), trạng thái và thời gian còn lại của Star Power, trạng thái boss (tên, HP, có thể nhiều boss). Con trỏ thay bằng tâm ngắm.
+- HUD: HP hiện tại / tối đa, EXP, cấp player, wave, thời gian sống, hồi chiêu dash, Main Weapon và cấp, 3 ô Sub Weapon, 3 ô Sticker (Tome), thanh sao (tiến độ tới Star Power), trạng thái và thời gian còn lại của Star Power, trạng thái boss (tên, HP, có thể nhiều boss). Con trỏ thay bằng tâm ngắm.
 - Thanh máu trên đầu mỗi địch; boss có thanh máu riêng.
 - Popup lên cấp: 3 thẻ; mỗi thẻ có tên vật phẩm, loại, cấp hiện tại → cấp mới, thuộc tính tăng, giá trị hiện tại → mới, mô tả, đánh dấu vật phẩm mới.
 - Báo hiệu skill boss, báo boss xuất hiện / chết.
@@ -328,7 +332,7 @@ UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự 
 Mục này chỉ giữ định hướng tổng thể. Đặc tả chi tiết (palette, typography, nhân vật, quái, boss, vũ khí, môi trường, VFX, tiêu chuẩn asset) thuộc `docs/Art-Direction.md`; con số và thông số art ở đó không mặc định là luật gameplay.
 
 ### Art Vision
-Phong cách Hand-drawn Scribble / Playful Doodle: một thế giới như được vẽ bằng bút mực và tô màu thủ công trên giấy.
+Childlike Scribble Cartoon (R3): thế giới là tranh trẻ con vẽ bằng bút và sáp màu trên giấy, nét thật sự nguệch ngoạc, không phải vector sạch phủ texture. World: Scribble Ink World; Hero: Water Kid; UI: Scribble Splash UI. Không máu, không xác: quái chết bằng Ink Melt, Hero thua thì sặc mực, ngồi bệt, chóng mặt.
 
 ### Mood & Tone
 Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị chân thực. Không dùng pixel art hay realistic làm hướng chính.
@@ -341,9 +345,9 @@ Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị 
 - ART-05 Gameplay Readability: ưu tiên đọc được gameplay hơn trang trí.
 
 ### Visual Reference
-- JUST SURVIVE! Art Assets Pack (v1.0) do user cung cấp là tham chiếu hình ảnh chính.
+- Art Assets Pack v1.0 (mang tên cũ JUST SURVIVE!) do user cung cấp là tham chiếu nét vẽ chính; chủ đề mực / nước theo R3.
 - Art Atlas (`Just Survive Scribble Art Atlas(1).png`) là concept, không phải sprite sheet production, không phải nguồn xác định mechanic.
-- Rifle trong Art Atlas đã bị thay bởi R2.10: Pistol phóng to khi Star Power (`STP-2`).
+- Rifle trong Art Atlas đã bị thay bởi R2.10: Main Weapon (Water Gun) phóng to khi Star Power (`STP-2`).
 
 ### Constraints
 - Hình ảnh độc lập với gameplay state và collider; logic không phụ thuộc kích thước texture, animation, VFX.
@@ -355,11 +359,12 @@ Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị 
 ### Related Specifications
 | Tài liệu | Nội dung | Trạng thái |
 | --- | --- | --- |
-| `docs/Art-Direction.md` | Đặc tả hình ảnh đầy đủ và tiêu chuẩn production asset | Chưa có; UI & Art Agent viết |
-| `docs/UI-Design.md` | Layout, component, interaction, animation, responsive của UI | Chưa có; UI & Art Agent viết |
+| `docs/Art-Direction.md` | Đặc tả hình ảnh đầy đủ và tiêu chuẩn production asset | Có (v1.0) |
+| `docs/UI-Design.md` | Layout, component, interaction, animation, responsive của UI | Có (v1.1) |
+| `docs/Asset-Manifest.md` | Danh sách asset dùng chung cho sinh asset và dựng UI | Có (v1.0) |
 | `docs/UI-Contract.md` | Dữ liệu, event, action giữa Gameplay và UI | Có (v0.3) |
 
-Một thông tin, một nguồn: luật (ví dụ Pistol phóng to khi Star Power) ở GDD; phóng to bao nhiêu, nét vẽ ra sao ở Art Direction; HUD thể hiện Powered thế nào ở UI Design; UI nhận trạng thái bằng event nào ở UI Contract; code làm thế nào ở TDD.
+Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star Power) ở GDD; phóng to bao nhiêu, nét vẽ ra sao ở Art Direction; HUD thể hiện Powered thế nào ở UI Design; UI nhận trạng thái bằng event nào ở UI Contract; code làm thế nào ở TDD.
 
 ## Pending
 | ID | Mức | Hệ thống | Vấn đề | Phương án đang xét (chưa duyệt) | Chặn phần việc nào | Mở | Chốt |
@@ -370,7 +375,7 @@ Một thông tin, một nguồn: luật (ví dụ Pistol phóng to khi Star Powe
 | P04 | Trung bình | LVL | Một lần nhận EXP đủ cho nhiều cấp (boss thưởng lớn, EXP Tome) chỉ lên 1 cấp, EXP thừa vượt thanh | (a) Lên đủ số cấp, hiện popup lần lượt; (b) chặn EXP thừa ở mức đầy thanh cấp kế. **Provisional:** (a) | Triển khai `ENM-4`, T12 | 2026-12-04 | v2.1 (tạm, R2.09): (a), rút lại pool sau mỗi lựa chọn → `LVL-1`, `LVL-6` |
 | P05 | Trung bình | SPW | Giới hạn quái tăng mãi, không có trần; Project Profile 50–300 entity | (a) Trần cố định theo B; (b) trần theo map. Không tự thêm trần chỉ để đạt FPS | Cân bằng wave muộn | 2026-12-04 | |
 | P06 | Thấp | ITM | Sao chỉ dùng cho star power, không cho EXP | — | — | 2026-12-04 | v2.0: giữ (a), sao không cho EXP (`ITM-3`) |
-| P07 | Thấp | SPW, MAP | Quái spawn theo mép camera nên có thể ở ngoài biên map hoặc trong vật cản | (a) Giữ ngoài biên nhưng phải đi vào được; (b) kẹp trong biên và bỏ ô vật cản. **Provisional:** (b) | Spawn hợp lệ (`NAV-2`) | 2026-12-04 | |
+| P07 | Thấp | SPW, MAP | Quái spawn theo mép camera nên có thể ở ngoài biên map hoặc trong vật cản | (a) Giữ ngoài biên nhưng phải đi vào được; (b) kẹp trong biên và bỏ ô vật cản. **Provisional:** (b) | Spawn hợp lệ (`NAV-2`) | 2026-12-04 | v2.3 (R3): thay bằng nguồn spawn Ink River / Spawn Puddle → `SPW-5`; chi tiết ở P45 |
 | P08 | Blocker | CMB | "Còn chạm" cho `CMB-2` chưa định nghĩa: quái dừng ở khoảng B10, có thể không còn chồng collider với player | (a) Còn chạm = trong tầm đánh B10; (b) chồng collider, bỏ khoảng dừng | Triển khai `CMB-2` | 2026-12-04 | v2.1 (tạm, R2.09): (a) → `CMB-2` |
 | P09 | Trung bình | SPW, BOS | Boss đợt trước chưa chết khi tới đợt boss kế; boss còn sống khi đợt boss hết thì `SPW-4` có khôi phục ngay không | (a) Đợt boss kéo dài tới khi boss chết; (b) đợt boss theo thời gian như wave, boss còn sống ở lại | Triển khai `SPW-3`, `SPW-4` | 2026-12-04 | v2.1 (tạm, R2.09): (b), boss ở lại cả khi đợt boss kế bắt đầu → `SPW-3`, `SPW-4` |
 | P10 | Thấp | FLW | Nút Quit trên WebGL | — | — | 2026-12-04 | v1.1: (a) → D15 |
@@ -408,6 +413,7 @@ Một thông tin, một nguồn: luật (ví dụ Pistol phóng to khi Star Powe
 | P42 | Trung bình | CMB, BOS | Knockback lên boss đang thực hiện skill (dash, ném cây) | Provisional: boss đang dùng skill không bị đẩy | `CMB-3` | 2026-12-04 | |
 | P43 | Trung bình | WPN | Main Weapon bắn lần lượt: hướng lấy lúc bắt đầu lượt hay theo chuột từng viên; chuỗi dài hơn Attack Interval thì sao | Provisional: snapshot hướng lúc bắt đầu lượt; Shot Interval thực = min(B47, Attack Interval / số viên) để chuỗi luôn xong trước lượt kế, không hàng đợi, không bỏ viên | `WPN-9` | 2026-12-04 | |
 | P44 | Thấp | LDB | Tên có được chứa khoảng trắng ở giữa không (`LDB-8` chỉ nêu chữ cái có dấu, chữ số) | Provisional: cho phép khoảng trắng ở giữa | `LDB-8` | 2026-12-04 | |
+| P45 | Trung bình | SPW, MAP | Chi tiết nguồn spawn `SPW-5`: chọn Ink River hay Spawn Puddle mỗi lần spawn thế nào; Spawn Puddle trong tầm camera có được spawn không; có báo hiệu (quái trồi lên) trước khi quái gây sát thương không; boss spawn từ đâu | Provisional: Ink River spawn ở đoạn sông ngoài camera gần player nhất như mép camera cũ; Spawn Puddle spawn cả trong camera, quái trồi lên trong một khoảng ngắn (không gây và không nhận sát thương khi đang trồi); tỉ lệ chọn nguồn là B mới; boss spawn từ Ink River | `SPW-5`, map prefab | 2026-12-04 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -492,20 +498,26 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Đợt boss | Wave chia hết cho B20 | — |
 | Boss | Địch lớn có bộ skill riêng; boss hiện có ném cây và dash (trong code: MiniBoss) | — |
 | Build | Main Weapon + tối đa 3 Sub Weapon + tối đa 3 Tome của một lượt | Build |
-| Main Weapon | Vũ khí tự ngắm, tự bắn; luôn là Pistol, khi Powered phóng to và mạnh hơn | Main Weapon |
+| Main Weapon | Vũ khí tự ngắm, tự bắn; luôn là Water Gun (trong code: Pistol), khi Powered phóng to và mạnh hơn | Main Weapon |
 | Sub Weapon | Vũ khí tự đánh trong 3 ô phụ | Weapon |
-| Tome | Nâng cấp thuộc tính dùng chung, một thuộc tính mỗi Tome | Tome |
+| Tome | Nâng cấp thuộc tính dùng chung, một thuộc tính mỗi Tome | Sticker |
 | Upgrade Pool | Tập thẻ hợp lệ để rút khi lên cấp | — |
 | Star Power / Powered | Trạng thái cường hóa tạm thời, mỗi vũ khí một cách riêng, khi đủ sao | Star Power |
 | Lượt chơi (run) | Từ lúc bắt đầu trên một map tới Game Over hoặc về menu | Run |
 | Kết quả lượt | Dữ liệu `RUN-1` của một lượt | Run Result |
 | Final Build | Ảnh chụp build lúc lượt kết thúc (`RUN-3`) | Final Build |
 | Vật cản | Vật thể không phá được, chặn player và quái thường | Obstacle |
-| Leaderboard | Bảng xếp hạng online theo map, chung mọi người chơi | Leaderboard |
+| Leaderboard | Bảng xếp hạng online theo map, chung mọi người chơi | Leaderboard (nút: Scores, xem `docs/UI-Design.md` U06) |
+| Ink River | Dải mực bao quanh map, là biên map; player không vào được; nguồn spawn quái (`MAP-1`, `SPW-5`) | Ink River |
+| Spawn Puddle | Vũng mực đặt sẵn trong map, nguồn spawn quái (`SPW-5`) | — |
+| Hero | Nhân vật người chơi điều khiển (player) | Water Kid |
+| Quái mực | Địch thường (trong code và v1.x: zombie) | Ink Monster |
+| Tên vũ khí (R3) | Tên trong code / trước v2.3 → tên hiển thị: Pistol → Water Gun; W01 Boomerang → Splash Boomerang; W02 Fireball → Water Orb; W03 Magic Aura → Bubble Aura; W04 Lightning → Splash Chain; W05 Orbiting Blade → Water Blade; W06 Bomb → Water Bomb | Như cột trái |
 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.3 Draft | 2026-12-04 | Đổi tên game JUST SURVIVE! → INK PANIC! (R3); thêm World concept, `SPW-5`, Ink River trong `MAP-1`; đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực; Art Direction theo Childlike Scribble Cartoon; đóng P07, thêm P45 | Quái spawn ngoài vùng camera → spawn từ Ink River và Spawn Puddle; biên map không mô tả → Ink River, Hero không vào được | R3 |
 | v2.2 Draft | 2026-12-04 | Tạm chốt P18, P18-B, P19, P20, P21, P26, P27, P37 (R2.10); thêm `WPN-9`, `STP-5`; thêm P38–P43, B44–B47 | Pistol đổi Rifle khi Powered → luôn Pistol, phóng to và cường hóa; nhiều viên tỏa quạt (Provisional) → bắn lần lượt cùng hướng; một modifier chung cho Sub Weapon (Provisional) → cường hóa riêng từng vũ khí; boss miễn knockback (Provisional) → chịu knockback giảm theo kháng; W04–W06 chưa có cơ chế → có luật | R2.10 |
 | v2.1 Draft | 2026-12-04 | Tạm chốt P01, P02, P04, P08, P09, P22, P24, P25 (R2.09); thêm `PLY-7`, `STAT-1`, `LVL-6` | Dash đứng yên vẫn kích hoạt → cần input hướng; hồi chiêu dash tính từ lúc bấm → từ lúc dash kết thúc; Max HP tăng giữ HP hiện tại → cộng phần chênh lệch; chạm = chồng collider → trong tầm đánh; nhiều cấp một lần chỉ lên 1 cấp → lên đủ, popup liên tiếp; đợt boss chờ boss chết (chưa định) → theo thời gian, boss sống ở lại | R2.09 |
 | v2.0 Draft | 2026-12-04 | Hợp nhất Requirement v2.01–v2.08: đổi tên JUST SURVIVE!, pillars mới; thêm Build, Sub Weapon (W01–W06), Tome (T01–T12), Upgrade Pool, Star Power cho mọi vũ khí, Map catalog, vật cản và điều hướng, quái xuyên vật cản, Boss system, Run Statistics, Final Build trên leaderboard, Art direction. Chốt P03, P06, P11–P14. Thêm P16–P37; B32–B43; H01, H02; F02–F04 | 2 súng (Pistol/Rifle) → Main Weapon hai dạng chung cấp + 3 Sub Weapon tự đánh; 4 nâng cấp (Damage, Dash cooldown, Max HP, Full HP) → Upgrade Pool Weapon/Tome, bỏ Full HP, stat player thành Tome; Star Power chỉ đổi Rifle → cường hóa mọi vũ khí; map trống → map có vật cản, quái đi vòng; một boss → Boss Pool theo map; kết quả lượt (tên, map, wave, thời gian) → thêm kill, cấp, Final Build, phiên bản; Main Menu Start/Settings → Play/Leaderboard/Settings; Dungeon F01 → M03 (P34) | R2 |
@@ -522,17 +534,18 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | BLD: ô build, reset (`BLD-1..5`) | Ready for TDD | — | |
 | WPN: Main Weapon (`WPN-1`, `WPN-3..5`, `WPN-9`) | Ready for TDD | — | P43 Provisional |
 | WPN: Sub Weapon chung, W01–W03 | Baseline | P16, P17 | Làm được với Provisional trong data |
-| WPN: Lightning, Orbiting Blade, Bomb (W04–W06) | Ready for TDD | — | P39–P41 Provisional |
+| WPN: Splash Chain, Water Blade, Water Bomb (W04–W06) | Ready for TDD | — | P39–P41 Provisional |
 | TOM | Ready for TDD | — | `STAT-1` đã chốt tạm; P23, P26, P27 dùng Provisional qua data |
 | LVL: Upgrade Pool, nhiều cấp (`LVL-1`, `LVL-2`, `LVL-4..6`) | Ready for TDD | — | P28, P36 dùng Provisional |
-| STP: kích hoạt, thời gian, phóng to Pistol (`STP-1..3`) | Ready for TDD | — | |
+| STP: kích hoạt, thời gian, phóng to Water Gun (`STP-1..3`) | Ready for TDD | — | |
 | STP: cường hóa từng vũ khí, vũ khí mới (`STP-4`, `STP-5`) | Ready for TDD | — | P38 Provisional; hệ số B39 |
 | CMB: sát thương chạm theo tầm đánh (`CMB-2`) | Ready for TDD | — | |
 | CMB: knockback, kháng (`CMB-3`) | Ready for TDD | — | P42 Provisional |
 | ENM: ba loại quái (`ENM-5`, `ENM-6`) | Baseline | P29 | |
 | BOS: nền tảng (`BOS-1..3`) | Baseline | P30, P31 | Data model Boss Definition / Skill Set / Pool không phụ thuộc catalog |
 | SPW: đợt boss (`SPW-3`, `SPW-4`) | Ready for TDD | — | |
-| SPW: scaling | Baseline | P33 | P05, P07 không chặn |
+| SPW: scaling | Baseline | P33 | P05 không chặn |
+| SPW: nguồn spawn Ink River / Spawn Puddle (`SPW-5`) | Baseline | P45 | Cần Spawn Puddle trong map prefab (P34) |
 | MAP, NAV | Baseline | P34 (layout), P31 | Hạ tầng map, vật cản, điều hướng làm được |
 | ITM | Baseline | — | |
 | RUN | Ready for TDD | — | |

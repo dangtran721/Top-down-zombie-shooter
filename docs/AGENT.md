@@ -14,7 +14,7 @@ Chỉ ghi điều agent phải biết ở mọi session của dự án này. Gi�
 - `docs/Project Status.md` (nếu có): mở khi build, test, đo hoặc cần biết hiện trạng; ghi trạng thái và kết quả tóm tắt vào đây (xem "Ghi tài liệu"), không ghi vào TDD. Mẫu: `~/.agents/rules/unity-tech-design/C-template-project-status.md`. Khi bắt đầu session tiếp tục phát triển dự án, đọc mục 3–4 của Project Status để biết hiện trạng bàn giao. Mục 1–2 chỉ đọc khi task cần. Task độc lập không cần biết hiện trạng thì không bắt buộc đọc Project Status.
 - `docs/GDD.md`: mở khi làm hoặc đổi gameplay; đọc bảng Readiness, mục hệ thống đang làm và các dòng Pending, Balancing của nó. Pending không phải luật.
 - `docs/UI-Contract.md`: mở khi gameplay cần cung cấp dữ liệu, event cho UI hoặc UI cần đọc gameplay state.
-- `docs/Art-Direction.md`, `docs/UI-Design.md` (nếu có): mở khi làm hình ảnh, VFX, layout UI; agent gameplay không cần đọc. Luật gameplay vẫn chỉ ở GDD.
+- `docs/Art-Direction.md`, `docs/UI-Design.md`, `docs/Asset-Manifest.md`: mở khi làm hình ảnh, VFX, layout UI, sinh asset; agent gameplay không cần đọc. Luật gameplay vẫn chỉ ở GDD. Tên game hiển thị là INK PANIC!; không đổi repo, productName, ID khi chưa được duyệt.
 
 ## Ghi tài liệu
 Nguồn quy tắc: `ARCH-WHERE-TO-WRITE` (`~/.agents/rules/unity-tech-design/00-cach-dung.md`). Ghi theo sự kiện, chỉ vào tài liệu bị ảnh hưởng và đã có (tài liệu nào chưa có thì tạo khi lần đầu cần), không chép cùng nội dung sang nơi khác:

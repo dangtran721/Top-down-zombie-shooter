@@ -1,0 +1,119 @@
+# Asset Manifest – INK PANIC!
+
+Phiên bản: v1.0 (2026-12-04) · Theo `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0.
+Nguồn dùng chung cho Asset Production Agent (sinh asset) và UI Assembly Agent (dựng màn). Asset ID cố định; đổi tên file không đổi ID.
+
+## 0. Quy ước
+- Kích thước dưới đây là **kích thước PNG nguồn**, không phải rect hiển thị. RGBA trong suốt, trừ nền.
+- Xuất từng asset riêng; không dùng contact sheet làm asset runtime. Giữ silhouette và palette nhất quán giữa các batch.
+- Giữ bản master gốc; trim viền trong suốt nhất quán; ghi pivot và border 9-slice vào bảng sau khi xem asset thật.
+- Pivot: icon UI ở giữa; nhân vật và object world theo `docs/Art-Direction.md`.
+- Không bake text động, số, bóng (nếu bóng animate riêng), hay object không liên quan.
+- Dùng ảnh scribble đã có làm reference hình, không chỉ mô tả bằng chữ.
+- Không sinh file rig bằng model ảnh; sinh từng phần rời rồi rig tay.
+- Đích trong Unity (đề xuất): `Assets/06Art/UI/`, `Assets/06Art/Characters/`, `Assets/06Art/World/`, `Assets/06Art/VFX/`. Thư mục chưa tạo.
+
+Trạng thái:
+| Mã | Nghĩa |
+| --- | --- |
+| Reuse | Dùng nguyên asset có sẵn |
+| Modify | Sửa từ asset có sẵn (đổi màu, thêm lớp, vẽ lại theo cùng bố cục) |
+| New | Sinh mới |
+| Obsolete | Asset cũ bị thay; giữ tới khi asset mới vào scene rồi mới gỡ (không tự xóa) |
+| Pending | Chưa chốt thiết kế |
+
+Nguồn có sẵn:
+- Repo: `Assets/Pixel UI pack 3/`, `Assets/2D Gore UI/`, `Assets/ZombieShooter/Sprites/`, `Assets/JMO Assets/Cartoon FX Remaster/`.
+- Gói art ngoài repo: `~/Personal/JustSurvive_Art/` (concept scribble, SVG prototype, sprite sheet quái sáp màu), `~/Personal/Just Survive Scribble Art Atlas.png` (concept, không phải sprite sheet production).
+
+## 1. UI asset (theo `docs/UI-Design.md`)
+| ID | Output | Kích thước nguồn | Cách làm | Trạng thái | Nguồn có sẵn / ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| A01 | `paper_tile`, `paper_bg` | tile 512²; bg 1920×1080 | static | New | |
+| A02 | `menu_jungle_stage` (không Hero, quái, UI), `ink_border` | stage 1024²; border 1920×1080 | static layers | New | Tham chiếu: `JustSurvive_Art/05_Environment/jungle_preview_prototype.svg` |
+| A03 | `logo_ink_panic` | 1024×384 | static, chỉ chữ INK PANIC! | New | Thay `JustSurvive_Art/01_Branding/logo_candidate.png` (Obsolete, chữ JUST SURVIVE!) |
+| A04 | `panel_paper`, `book_open`, `dim` (màu runtime), `tooltip_paper` | panel / book 1024²; tooltip 512² | 9-slice candidate | New | Thay panel `Assets/Pixel UI pack 3/*` (Obsolete) |
+| A05 | `map_jungle`, `map_desert`, `map_dungeon` | 1024×640 mỗi ảnh | static, có mực bao quanh | Modify | Từ `JustSurvive_Art/05_Environment/{jungle,desert,dungeon}_preview_prototype.svg` + thêm Ink River |
+| A06 | `button_primary`, `button_secondary`, `card_upgrade`, `card_map`, `tab`, `selected_circle`, `lock` | nút 512×128; thẻ 512×640; tab 512×128; vòng 512²; khóa 128² | static + tween | New | Thay nút Pixel UI, `2D Gore UI/Button_*` (Obsolete) |
+| A07 | `slot_weapon`, `slot_sticker`, `slot_empty`, `badge_level`, `powered_outline` | 256² mỗi cái; badge 128² | static + tween | New | |
+| A08 | `bar_frame`, `bar_fill_hp`, `bar_fill_exp`, `bar_fill_star`, `radial_frame`, `jetpack_empty`, `jetpack_fill`, `star_icon` | bar 512×64; radial / jetpack / star 256² | static + mask / fill | New | Thay `2D Gore UI/Gauge_*`, `ZombieShooter/Sprites/Objects&Tiles/UI.png` (Obsolete) |
+| A09 | `input_frame`, `slider_track`, `slider_fill`, `slider_thumb` | input 512×96; track / fill 512×32; thumb 128² | static + procedural | New | |
+| A10 | `crosshair`, `back`, `close`, `rank_gold`, `rank_silver`, `rank_bronze`, `row_bg`, `separator` | icon 128²; row / separator 512×64 | static | New | Crosshair thay `ZombieShooter/Sprites/Character/crosshair.png` (Obsolete) |
+| A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
+| A12 | `water_splash`, `ink_splash`, `starburst`, `ink_edge`, `banner_ink`, `banner_water`, `scribble_stamp` | hiệu ứng 512²; edge 1920×1080; banner 1024×256 | sprite / particle | New | Particle có thể mượn hệ thống của `JMO Assets/Cartoon FX Remaster` với texture mới (audit trước) |
+| A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | New | |
+| A14 | Hero modular: body, head, hair, eyes, mouth, arms, hands, legs, feet, goggles, twin tanks, straps, nozzles, gun, ink stains; dizzy stars | scale theo reference Hero; pilot trước khi sinh hàng loạt | Spine candidate + sprite attachment | New | `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` chỉ tham khảo tỉ lệ chibi |
+| A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
+| A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
+
+### 1.1 Icon vũ khí (A15)
+Phân biệt bằng silhouette, không chỉ bằng màu xanh. ID và cơ chế giữ nguyên.
+
+| Asset | Item ID | Tên hiển thị | Hình | Trạng thái | Nguồn |
+| --- | --- | --- | --- | --- | --- |
+| W00 | `main` | Water Gun | Súng nước đồ chơi có bình | Modify | `JustSurvive_Art/03_Weapons/Main/Cartoon Crayon Pistol Illustration.png`, `pistol_prototype.svg` |
+| W01 | `W01` | Splash Boomerang | Boomerang đồ chơi cong | Modify | `03_Weapons/boomerang_prototype.svg` |
+| W02 | `W02` | Water Orb | Quả cầu nước xoáy | New | `fireball_prototype.svg` Obsolete (lửa) |
+| W03 | `W03` | Bubble Aura | Vòng bong bóng | New | |
+| W04 | `W04` | Splash Chain | Các tia nước nối nhau | New | `lightning_prototype.svg` Obsolete (sét) |
+| W05 | `W05` | Water Blade | **Một** lưỡi nước cong, không vẽ thành vòng | New | |
+| W06 | `W06` | Water Bomb | Bóng bay nước | New | |
+
+### 1.2 Icon sticker (A16)
+Sticker là tên hiển thị của Tome; giữ ID Tome và modifier.
+
+| Asset | Tome | Hình | Trạng thái | Nguồn |
+| --- | --- | --- | --- | --- |
+| T01 | Damage | Tia nước mạnh | New | |
+| T02 | Attack Speed | Đồng hồ tốc độ | New | |
+| T03 | Projectile Count | Chùm giọt nước | New | |
+| T04 | Knockback | Mũi tên đẩy | Modify | `JustSurvive_Art/04_Tomes/knockback_prototype.svg` |
+| T05 | Area | Vòng lan rộng | Modify | `04_Tomes/area_prototype.svg` |
+| T06 | Projectile Speed | Giọt nước bay nhanh | New | |
+| T07 | Max HP | Trái tim | New | |
+| T08 | HP Regen | Trái tim có dấu cộng | New | |
+| T09 | Movement Speed | Giày | New | |
+| T10 | Dash Cooldown | Jetpack + đồng hồ | New | |
+| T11 | Magnet | Nam châm | New | |
+| T12 | EXP | Ngôi sao sáp màu | New | |
+
+## 2. World asset (theo `docs/Art-Direction.md`, ID đề xuất mới)
+Chưa có trong đặc tả UI v1.1; thêm để Asset Production Agent có một nguồn. Kích thước chốt sau pilot Hero.
+
+| ID | Output | Cách làm | Trạng thái | Nguồn / ghi chú |
+| --- | --- | --- | --- | --- |
+| G01 | Ink River: lớp nền, mép sóng, bọt | Layered sprite + shader | New | Biên map (GDD `MAP-1`) |
+| G02 | Spawn Puddle: vũng, gợn, quái trồi lên | Sprite animation | New | GDD `SPW-5` |
+| G03 | Quái mực thường, quái mực khó, quái xuyên vật cản | Sprite sheet | Modify | `JustSurvive_Art/02_Characters/*Monster*`, `*Slime*`, `*Bat*`... vẽ lại bằng mực sống (palette ink) |
+| G04 | Boss mực | Sprite sheet | Modify / Pending | `02_Characters/Boss/*`; catalog boss là GDD P30 |
+| G05 | Ink Melt (quái chết) | Sprite animation / shader / hybrid candidate | New | Không máu, không xác |
+| G06 | Đạn nước, hiệu ứng từng Sub Weapon | Sprite / particle | New | Thay đạn `Bullets_20x30_v1`, `Sprites - Lasers Bullets` (Obsolete khi thay) |
+| G07 | Vật cản theo theme (cây, đá, tàn tích, tường) | Static | Modify | Từ concept trong Art Atlas |
+| G08 | Item: sao, hồi máu | Static + tween | New | |
+| G09 | Water Jet (dash), giọt rỉ khi thua | Particle / procedural | New | |
+
+## 3. Obsolete khi asset mới vào scene
+Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
+- `Assets/Pixel UI pack 3/` (panel, nút, checkmark).
+- `Assets/2D Gore UI/` (nút, gauge).
+- `Assets/ZombieShooter/Sprites/Objects&Tiles/UI.png`, `Assets/ZombieShooter/Sprites/Character/crosshair.png`.
+- Sprite zombie, Rifle trong `Assets/ZombieShooter/` (sau khi G03 và W00 thay).
+- Font mặc định LiberationSans SDF (sau khi chọn font, U03).
+
+## 4. Prompt template (mỗi asset một prompt)
+```
+Create [asset ID], isolated [object], [source dimensions/aspect], transparent background.
+Match supplied Childlike Scribble reference: genuinely messy overlapping black crayon strokes,
+uneven wax coloring, asymmetric hand-drawn shape, paper grain within colored regions.
+Palette [tokens]. Silhouette readable at [display size]. [layers/state/pivot requirements].
+No text/numbers unless logo, no clean vector, no glossy/3D, no extra objects, no baked UI layout.
+Output one asset.
+```
+- Sprite sheet animation: ghi số frame / lưới, ô bằng nhau, pivot cố định, không nhãn, mô tả từng pose.
+- Hero modular: tư thế trung tính, tỉ lệ nhất quán, khớp chồng lên nhau, biểu cảm và vòi jetpack tách riêng; không bake tia nước.
+- Agent sinh prompt không tự quyết rig cuối, không ghi đã kiểm chứng runtime.
+
+## 5. Theo dõi
+| ID | Đường dẫn Unity | Pivot | 9-slice | Duyệt style | Ghi chú |
+| --- | --- | --- | --- | --- | --- |
+| (chưa có asset nào) | | | | | |
