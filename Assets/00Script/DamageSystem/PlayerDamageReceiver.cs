@@ -14,6 +14,13 @@ public class PlayerDamageReceiver : DamageReceiverControl
         EventBus.Instance.Sub("HealPickUp", HealPickUp);
 
     }
+    void OnDestroy()
+    {
+        // Player nằm trong map prefab, bị Destroy mỗi lần Retry/về menu
+        EventBus.Instance.Unsub("AddMaxHp", AddMaxHp);
+        EventBus.Instance.Unsub("FullHp", FullHp);
+        EventBus.Instance.Unsub("HealPickUp", HealPickUp);
+    }
     protected override void TakeDamage(float damage)
     {
         base.TakeDamage(damage);
@@ -39,7 +46,7 @@ public class PlayerDamageReceiver : DamageReceiverControl
     }
     void HealPickUp(object[] data)
     {
-        _currentHeal += 50;
+        _currentHeal = Mathf.Min(_currentHeal + 50, _maxHp);
         EventBus.Instance.Notify("HpUpdate",
         _currentHeal, _maxHp);
     }

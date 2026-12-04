@@ -24,7 +24,7 @@ public class GetSpawnPos : MonoBehaviour
     }
    public Vector3 GetRandomEnemySpawnPos()
     {
-        int SideRand = Random.Range(1, 4);
+        int SideRand = Random.Range(1, 5);
         switch (SideRand)
         {
             case 1:
@@ -39,12 +39,12 @@ public class GetSpawnPos : MonoBehaviour
                 break;
             case 3:
                 Vector3 right = RandY(1f);
-                _spawnPos = new Vector3(right.x, right.y + _offSetCameraDistance, 0f);
+                _spawnPos = new Vector3(right.x + _offSetCameraDistance, right.y, 0f);
 
                 break;
             case 4:
-                Vector3 left = RandX(0);
-                _spawnPos = new Vector3(left.x, left.y - _offSetCameraDistance, 0f);
+                Vector3 left = RandY(0);
+                _spawnPos = new Vector3(left.x - _offSetCameraDistance, left.y, 0f);
 
                 break;
         }

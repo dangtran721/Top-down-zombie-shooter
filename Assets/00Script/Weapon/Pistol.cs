@@ -12,7 +12,7 @@ public class Pistol : GunBase
         
         a.TryGetComponent<BulletDamageSender>(out BulletDamageSender b);
 
-        b.GetBulletDamage(Stats.dmg);
+        b.GetBulletDamage(Damage);
         b.GetBulletSpeed(Stats.bulletSpeed);
         b.GetFaction(this.SetFaction());
     }

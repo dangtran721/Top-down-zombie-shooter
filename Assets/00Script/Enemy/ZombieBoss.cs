@@ -17,10 +17,19 @@ public class ZombieBoss : EnemyController
 
     [SerializeField] int Rand, temp;
 
-    void Start()
+    protected override void Awake()
     {
-        StartCoroutine(RandomSkills());
+        base.Awake();
         _bossDmgReceiver = this.GetComponent<BossDamageReceiver>();
+    }
+    void OnEnable()
+    {
+        // Boss lấy lại từ pool: coroutine cũ đã dừng khi bị tắt, cờ có thể còn kẹt
+        MovementLocked = false;
+        _isDashing = false;
+        _isShooting = false;
+        _onCoolDown = false;
+        StartCoroutine(RandomSkills());
     }
     protected override void Update()
     {

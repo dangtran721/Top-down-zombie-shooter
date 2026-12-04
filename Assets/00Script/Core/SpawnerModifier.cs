@@ -70,10 +70,10 @@ public class SpawnerModifier : MonoBehaviour
                 {
                     _spawnerStats.SpawnTime -= 0.1f;
                 }
-                else if (_spawnerStats.SpawnTime <= 0.1)
+                // Mức sàn; không yield break để wave vẫn tiếp tục đếm
+                if (_spawnerStats.SpawnTime < 0.1f)
                 {
                     _spawnerStats.SpawnTime = 0.1f;
-                    yield break;
                 }
             }
         }
