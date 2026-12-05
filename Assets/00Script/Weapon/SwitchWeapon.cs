@@ -19,6 +19,7 @@ public class SwitchWeapon : MonoBehaviour
 
     public WeaponType _current = WeaponType.Rifle;
     [SerializeField] List<WeaponSwitching> _weaponList = new();
+    int _starCount;
 
     void Start()
     {
@@ -27,11 +28,24 @@ public class SwitchWeapon : MonoBehaviour
             weapon.weapon.gameObject.SetActive(false);
         }
         this.SwitchWeapons(WeaponType.Pistol);
+        // Map mới bắt đầu từ 0 sao, báo cho HUD
+        EventBus.Instance.Notify(EventKeys.k_StarCountUpdate, _starCount);
     }
-    
-    void EventSwitch(object[] data)
+
+    // Đủ số sao thì kích hoạt star power (GDD ITM-3, WPN-2)
+    void EventStarCollected(object[] data)
     {
-        StartCoroutine(SwitchingEnd());
+        _starCount++;
+        EventBus.Instance.Notify(EventKeys.k_StarCountUpdate, _starCount);
+        if (_starCount % PlayerLevel.Instance.Config.StarsPerPower == 0)
+        {
+            StartCoroutine(SwitchingEnd());
+        }
+    }
+    void EventResetStarCount(object[] data)
+    {
+        _starCount = 0;
+        EventBus.Instance.Notify(EventKeys.k_StarCountUpdate, _starCount);
     }
     void SwitchWeapons(WeaponType nextWeapon)
     {
@@ -54,11 +68,13 @@ public class SwitchWeapon : MonoBehaviour
     }
     void OnEnable()
     {
-        EventBus.Instance.Sub(EventKeys.k_POWERbyStarcount, EventSwitch);
+        EventBus.Instance.Sub(EventKeys.k_StarCollected, EventStarCollected);
+        EventBus.Instance.Sub(EventKeys.k_ResetStarCount, EventResetStarCount);
     }
     void OnDisable()
     {
-        EventBus.Instance.Unsub(EventKeys.k_POWERbyStarcount, EventSwitch);
+        EventBus.Instance.Unsub(EventKeys.k_StarCollected, EventStarCollected);
+        EventBus.Instance.Unsub(EventKeys.k_ResetStarCount, EventResetStarCount);
     }
     IEnumerator SwitchingEnd()
     {

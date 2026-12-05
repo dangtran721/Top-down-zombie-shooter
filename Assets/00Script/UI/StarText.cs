@@ -1,44 +1,28 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
+// Chỉ hiển thị số sao; bộ đếm nằm ở SwitchWeapon
 public class StarText : MonoBehaviour
 {
     TextMeshProUGUI _text;
-    int _starCount = 0;
+
     void Awake()
     {
         _text = GetComponent<TextMeshProUGUI>();
-        
     }
 
-    void EventTextUpdate(object[] data)
+    void EventStarCountUpdate(object[] data)
     {
-        _starCount++;
-        _text.text = _starCount.ToString();
-        if (_starCount % 20 == 0)
-        {
-            EventBus.Instance.Notify(EventKeys.k_POWERbyStarcount);
-        }
-    }
-
-    void ResetStarText(object[] data)
-    {
-        _starCount = 0;
-    _text.text = _starCount.ToString();
+        _text.SetText("{0}", (int)data[0]);
     }
 
     void OnEnable()
     {
-        _text.text = _starCount.ToString();
-        EventBus.Instance.Sub(EventKeys.k_StarText, EventTextUpdate);
-        EventBus.Instance.Sub(EventKeys.k_ResetStarText, ResetStarText);
+        EventBus.Instance.Sub(EventKeys.k_StarCountUpdate, EventStarCountUpdate);
     }
-    
+
     void OnDisable()
     {
-        EventBus.Instance.Unsub(EventKeys.k_StarText, EventTextUpdate);
-        EventBus.Instance.Unsub(EventKeys.k_ResetStarText, ResetStarText);
+        EventBus.Instance.Unsub(EventKeys.k_StarCountUpdate, EventStarCountUpdate);
     }
-    
 }

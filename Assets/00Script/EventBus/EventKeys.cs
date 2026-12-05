@@ -29,14 +29,14 @@ public static class EventKeys
     public const string k_ResetExp = "ResetExp";
 
     // Item
+    public const string k_StarCollected = "StarCollected";
+    public const string k_ResetStarCount = "ResetStarCount";
     public const string k_HealItemDespawn = "HealItemDespawn";
     public const string k_LittleStarItemDespawn = "LittleStarItemDespawn";
 
     // UI
     public const string k_ActiveUIHUB = "ActiveUIHUB";
     public const string k_DeactiveUIHUB = "DeactiveUIHUB";
-    public const string k_StarText = "StarText";
-    public const string k_ResetStarText = "ResetStarText";
-    public const string k_POWERbyStarcount = "POWERbyStarcount";
+    public const string k_StarCountUpdate = "StarCountUpdate";
     public const string k_Show = "Show";
 }

@@ -16,6 +16,11 @@ public class ProgressionConfig : ScriptableObject
     [Range(0, 999)]
     [SerializeField] int _healDropThreshold = 990;
 
+    [Header("Star power")]
+    [Tooltip("Cứ nhặt đủ số sao này thì đổi sang Rifle")]
+    [Min(1)]
+    [SerializeField] int _starsPerPower = 20;
+
     static ProgressionConfig _default;
 
     public float ExpPerEnemyKill => _expPerEnemyKill;
@@ -23,6 +28,7 @@ public class ProgressionConfig : ScriptableObject
     public float MaxExpMultiplier => _maxExpMultiplier;
     public float HealPickUpAmount => _healPickUpAmount;
     public int HealDropThreshold => _healDropThreshold;
+    public int StarsPerPower => _starsPerPower;
 
     // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
     public static ProgressionConfig Default

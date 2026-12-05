@@ -39,7 +39,7 @@ public class LittleStar : MonoBehaviour, ICollect
     {
         this.ClollectAnim();
         yield return new WaitForSeconds(1f);
-        EventBus.Instance.Notify(EventKeys.k_StarText);
+        EventBus.Instance.Notify(EventKeys.k_StarCollected);
         this.gameObject.SetActive(false);
     }
 

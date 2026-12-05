@@ -37,7 +37,7 @@ public class SpawnerStats : MonoBehaviour
         MiniBossCount = 0;
         MaxMiniBoss = 1;
         UIManager.Instance.WaveUpdate(BaseCurrentWave);
-        EventBus.Instance.Notify(EventKeys.k_ResetStarText);
+        EventBus.Instance.Notify(EventKeys.k_ResetStarCount);
         EventBus.Instance.Notify(EventKeys.k_ResetExp);
         EventBus.Instance.Notify(EventKeys.k_HealItemDespawn);
         EventBus.Instance.Notify(EventKeys.k_LittleStarItemDespawn);
