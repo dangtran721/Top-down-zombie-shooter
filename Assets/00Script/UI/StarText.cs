@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// Chỉ hiển thị số sao; bộ đếm nằm ở SwitchWeapon
+// Display only; StarPowerController owns the star count
 public class StarText : MonoBehaviour
 {
     TextMeshProUGUI _text;
@@ -13,7 +13,8 @@ public class StarText : MonoBehaviour
 
     void EventStarCountUpdate(object[] data)
     {
-        _text.SetText("{0}", (int)data[0]);
+        StarSnapshot stars = (StarSnapshot)data[0];
+        _text.SetText("{0}", stars.Collected);
     }
 
     void OnEnable()

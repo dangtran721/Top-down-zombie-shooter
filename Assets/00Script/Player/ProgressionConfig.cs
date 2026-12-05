@@ -17,9 +17,12 @@ public class ProgressionConfig : ScriptableObject
     [SerializeField] int _healDropThreshold = 990;
 
     [Header("Star power")]
-    [Tooltip("Cứ nhặt đủ số sao này thì đổi sang Rifle")]
+    [Tooltip("Every this many stars picked up triggers Star Power (GDD B29)")]
     [Min(1)]
     [SerializeField] int _starsPerPower = 20;
+    [Tooltip("Star Power duration in gameplay seconds (GDD B07)")]
+    [Min(0.1f)]
+    [SerializeField] float _starPowerSeconds = 5f;
 
     static ProgressionConfig _default;
 
@@ -29,6 +32,7 @@ public class ProgressionConfig : ScriptableObject
     public float HealPickUpAmount => _healPickUpAmount;
     public int HealDropThreshold => _healDropThreshold;
     public int StarsPerPower => _starsPerPower;
+    public float StarPowerSeconds => _starPowerSeconds;
 
     // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
     public static ProgressionConfig Default

@@ -20,6 +20,7 @@ public class PlayerBuild : MonoBehaviour
         Active = this;
         _stats = PlayerStats.GetOrAdd(this.gameObject);
         Build = new BuildState(WeaponCatalog.Main, _stats);
+        StarPowerController.GetOrAdd(this.gameObject);
     }
 
     void OnDestroy()
@@ -46,8 +47,8 @@ public class PlayerBuild : MonoBehaviour
         return true;
     }
 
-    // Star Power bật / tắt cường hóa của mọi vũ khí. Gọi lại khi đang Powered (refresh) không áp thêm lần nữa
-    // (GDD STP-2, STP-5). Người gọi: StarPowerController (Batch 06), tạm thời phím thử F6
+    // Star Power turns every weapon's boost on or off. Calling it again while powered (refresh) adds nothing
+    // (GDD STP-2, STP-5). Called by StarPowerController
     public void SetPowered(bool isPowered)
     {
         if (IsPowered == isPowered) return;
@@ -115,13 +116,10 @@ public class PlayerBuild : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // Test keys that skip the level-up popup; Star Power has no real trigger until StarPowerController (Batch 06):
+    // Test keys that skip the level-up popup and the star count:
     // F1–F3 add Boomerang / Fireball / Aura, Shift + F1–F3 add Lightning / Orbiting Blade / Bomb,
     // F4 upgrades a random attribute of a random weapon, F5 adds or upgrades a random Tome,
-    // F6 turns Star Power on for 5 s (pressing again while powered resets the time)
-    const float k_DebugPowerSeconds = 5f;
-    float _debugPowerLeft;
-
+    // F6 triggers Star Power as if enough stars were picked up (again while powered refills the time)
     void Update()
     {
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -130,16 +128,7 @@ public class PlayerBuild : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F3)) this.DebugAddSub(shift ? WeaponKind.Bomb : WeaponKind.MagicAura);
         if (Input.GetKeyDown(KeyCode.F4)) this.DebugUpgradeWeapon();
         if (Input.GetKeyDown(KeyCode.F5)) this.DebugTome();
-        if (Input.GetKeyDown(KeyCode.F6))
-        {
-            _debugPowerLeft = k_DebugPowerSeconds;
-            this.SetPowered(true);
-        }
-        if (_debugPowerLeft > 0f)
-        {
-            _debugPowerLeft -= Time.deltaTime;
-            if (_debugPowerLeft <= 0f) this.SetPowered(false);
-        }
+        if (Input.GetKeyDown(KeyCode.F6)) StarPowerController.GetOrAdd(this.gameObject).Activate();
     }
 
     void DebugAddSub(WeaponKind kind)

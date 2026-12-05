@@ -1,6 +1,6 @@
 # UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.4.1 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
+Phiên bản: v0.4.2 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. v0.4.2: Star Power, tiến độ sao (`StarSnapshot`) đã có code. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -23,9 +23,9 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Main Weapon, cấp | `PlayerBuild.Active.Build.MainWeapon` (`WeaponRuntime`: `Definition.Id`, `Definition.DisplayName`, `Level`, `IsPowered`) | Đọc thẳng `WeaponRuntime` (bỏ `WeaponSlotView`). Luôn là Water Gun (tên trong code: Pistol); không còn dạng Rifle (GDD R2.10) | C# `PlayerBuild.Changed` (tạm, thay cho `k_BuildChanged`) | Có |
 | 3 ô Sub Weapon | `Build.SubWeapons` (`IReadOnlyList<WeaponRuntime>`, 0–3 phần tử theo thứ tự nhận; ô trống = không có phần tử; số ô `BuildState.k_SubWeaponSlots`) | `WeaponRuntime` | C# `PlayerBuild.Changed` | Có |
 | 3 ô Tome | `Build.Tomes` (`IReadOnlyList<TomeRuntime>`: `Definition.Id`, `DisplayName`, `Stat`, `Level`) | `TomeRuntime` | C# `PlayerBuild.Changed` | Có |
-| Tiến độ sao | `StarPowerController` (hiện ở `SwitchWeapon`) | Hiện `k_StarCountUpdate` `int` tổng sao; sẽ thành `StarSnapshot { int Collected; int Threshold; }` | Khi nhặt / reset | Một phần (Batch 06) |
-| Star Power: trạng thái | `PlayerBuild.Active.IsPowered`; từng vũ khí `WeaponRuntime.IsPowered` | Đọc property; C# `PlayerBuild.Changed` khi bật / tắt | Bật / tắt | Có (chưa có nguồn kích hoạt thật, chỉ phím F6) |
-| Star Power: thời gian còn, sự kiện | `StarPowerController.RemainingSeconds`, `DurationSeconds`; `k_StarPowerStarted`, `k_StarPowerEnded`, `k_StarPowerRefreshed` | Đọc property | Bắt đầu / kết thúc / refresh | Kế hoạch (Batch 06) |
+| Tiến độ sao | `StarPowerController.Active` | `k_StarCountUpdate`: `data[0]` = `StarSnapshot { int Collected; int Threshold; int Progress; }` (Collected: tổng sao của lượt; Progress: số sao tới lần kích hoạt kế, đã tính sẵn) | Khi nhặt / reset / bắt đầu lượt | Có (Batch 06) |
+| Star Power: trạng thái | `PlayerBuild.Active.IsPowered`; từng vũ khí `WeaponRuntime.IsPowered` | Đọc property; C# `PlayerBuild.Changed` khi bật / tắt; hoặc `StarPowerController.Active.IsPowered` | Bật / tắt | Có |
+| Star Power: thời gian còn, sự kiện | `StarPowerController.Active.RemainingSeconds`, `DurationSeconds` (giây gameplay, dừng khi Pause / popup); `k_StarPowerStarted`, `k_StarPowerEnded`, `k_StarPowerRefreshed` (không payload) | Đọc property | Bắt đầu / kết thúc / refresh | Có (Batch 06) |
 | Boss | Xem mục 3 | | | |
 
 ## 2. Lên cấp

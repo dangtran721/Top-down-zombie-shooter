@@ -34,4 +34,7 @@ public static class EventKeys
 
     // UI
     public const string k_StarCountUpdate = "StarCountUpdate";
+    public const string k_StarPowerStarted = "StarPowerStarted";
+    public const string k_StarPowerEnded = "StarPowerEnded";
+    public const string k_StarPowerRefreshed = "StarPowerRefreshed";
 }
