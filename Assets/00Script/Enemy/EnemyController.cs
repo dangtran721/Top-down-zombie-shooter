@@ -6,6 +6,9 @@ public abstract class EnemyController : MonoBehaviour
    // ChasingPlayer _chasing;
     [SerializeField]
     float _enemySpeed, _enemyAtkRange, _minDmg, _maxDmg;
+    [Tooltip("Seconds between two contact hits while the player stays in attack range (GDD CMB-2, B09)")]
+    [Min(0.05f)]
+    [SerializeField] float _contactDamageInterval = 1f;
 
     [HideInInspector] public float _enemyRealDmg;
     protected Rigidbody2D rb;
@@ -16,6 +19,10 @@ public abstract class EnemyController : MonoBehaviour
     protected Animator _anim;
 
     [SerializeField] public bool MovementLocked = false;
+
+    float _nextContactDamageTime;
+    Transform _targetTransform;
+    DamageReceiverControl _target;
 
     // chia phe:
     protected Faction _from = Faction.Enemy;
@@ -40,7 +47,35 @@ public abstract class EnemyController : MonoBehaviour
         if (PlayerPos == null) return;
 
         this.ChasingPlayer();
+        this.TryContactDamage();
         this.UpdateAnimation();
+    }
+
+    // Hits the player once per interval while it stays in attack range; colliders do not need to touch
+    // (GDD CMB-2, P08). Scaled time, so pause and popups stop the rhythm
+    void TryContactDamage()
+    {
+        if (Time.time < _nextContactDamageTime) return;
+        Vector2 offset = PlayerPos.position - this.transform.position;
+        // _enemyAtkRange holds a squared distance (old prefab data): the same zone where the enemy stops
+        if (offset.sqrMagnitude >= _enemyAtkRange) return;
+        DamageReceiverControl target = this.GetTarget();
+        if (target == null || target.faction == _from) return;
+
+        _enemyRealDmg = Random.Range(_minDmg, _maxDmg);
+        target.takeDamage(_enemyRealDmg);
+        _nextContactDamageTime = Time.time + _contactDamageInterval;
+        AudioManager.Instance.GetSound("ZombieDealDamage");
+    }
+
+    DamageReceiverControl GetTarget()
+    {
+        if (_targetTransform != PlayerPos)
+        {
+            _targetTransform = PlayerPos;
+            _target = PlayerPos.GetComponent<DamageReceiverControl>();
+        }
+        return _target;
     }
 
     protected virtual void StandAnimation(float times)
@@ -89,20 +124,9 @@ public abstract class EnemyController : MonoBehaviour
         }
 
     }
+    // Contact damage lives in TryContactDamage; the trigger only plays the hit effect for bullets
     protected virtual void OnTriggerEnter2D(Collider2D collision)
     {
-        _enemyRealDmg = Random.Range(_minDmg, _maxDmg);
-
-        if (collision != null && collision.gameObject.
-        TryGetComponent<DamageReceiverControl>(out DamageReceiverControl b))
-        {
-            if (_from == b.faction) return;
-
-            b.takeDamage(_enemyRealDmg);
-
-            AudioManager.Instance.GetSound("ZombieDealDamage");
-        }
-
         //Nếu Bullet luôn có script BulletBase 
         // → dùng TryGetComponent chuẩn và an toàn hơn.
         if (collision.gameObject.TryGetComponent(out BulletDamageSender d))

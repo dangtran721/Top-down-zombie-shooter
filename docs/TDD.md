@@ -134,7 +134,9 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B05 | `PlayerDamageReceiver._maxHp` (map prefab) |
 | B06, B08 | `WeaponStats` (`Pistol.asset`, `Rifle.asset`); `BulletBase._lifeTime` |
 | B07, B29 | `ProgressionConfig` (`StarPowerSeconds` 5 s, `StarsPerPower` 20) |
-| B09–B14 | Như v1.0 (prefab quái, `ZombieBoss`) |
+| B09 | `EnemyController._contactDamageInterval` (mặc định 1 s, giá trị thử; prefab chưa ghi đè) |
+| B10 | `EnemyController._enemyAtkRange` (prefab, lưu bình phương khoảng cách: 0,5 ≈ 0,71 unit) |
+| B11–B14 | Như v1.0 (prefab quái, `ZombieBoss`) |
 | B15 | `BossDefinition` (`BossCatalog`): EXP, số sao của boss. `ProgressionConfig.ExpPerMiniBossKill` không còn dùng |
 | B23, B24, B26, B27 | `ProgressionConfig` |
 | B16–B22 | `SpawnConfig` |
@@ -189,7 +191,7 @@ Mọi công thức dưới đây nằm ở `StatFormula`. Đã chốt tạm (GDD
 - Bomb: bán kính nổ = Area; nổ sau Fuse Duration; còn lượt nổ thì nổ lại sau 0,25 s.
 - HP Regen (`PLY-5`): mỗi frame `hp = min(hp + regen × dt, max)`; thông báo HUD tối đa 10 lần/giây.
 - EXP (`LVL-1`, `LVL-6`): `exp += gain × ExpGain`; lặp `while (exp >= maxExp) { exp -= maxExp; maxExp *= hệ số; cấp chờ++ }`.
-- Sát thương chạm (`CMB-2`): trong tầm đánh B10 (so khoảng cách thật, không bình phương), mỗi nhịp B09. Sát thương đạn, HP sau sát thương, nhịp spawn: như v1.0.
+- Sát thương chạm (`CMB-2`, có code từ 2026-12-06): mỗi quái kiểm tra trong `Update` (sau di chuyển); khoảng cách tâm quái – tâm player trong tầm đánh B10 (cùng vùng quái dừng; field lưu bình phương nên so `sqrMagnitude` với field, tương đương khoảng cách thật ≈ 0,71 unit) và đã hết hồi nhịp riêng của quái thì gây sát thương ngẫu nhiên trong khoảng B11, đặt hồi nhịp B09. Đòn đầu khi vào tầm đánh đánh ngay nếu hết hồi; ra rồi vào lại tầm trong lúc còn hồi thì phải chờ. Theo `Time.time` (scaled), dừng khi Pause / popup. Trigger collider không còn gây sát thương. Bất tử khi dash vẫn chặn ở `PlayerDamageReceiver`. Sát thương đạn, HP sau sát thương, nhịp spawn: như v1.0.
 - Chết một lần: `DamageReceiverControl` bỏ qua sát thương khi HP đã về 0, nên nhiều đòn cùng frame không thưởng hai lần.
 - Thời gian sống: cộng `Time.deltaTime` (scaled) khi lượt chạy (`RUN-2`, đã chốt).
 
@@ -315,3 +317,4 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-06 | Upgrade Pool đọc thuộc tính từ `WeaponDefinition.Upgrades`, không phụ thuộc cách chiến đấu của từng vũ khí; cả 6 Sub Weapon vào pool, W05 / W06 tạm chạy cơ chế cũ (Orbiting Blade, Bomb) | `ARCH-DATA` | User duyệt Batch 05: pool tách khỏi implementation chiến đấu; W05 / W06 đổi theo GDD v2.5 ở batch Weapon riêng | Khi chốt P47, P48 |
 | 2026-12-06 | Chống chọn hai lần đặt ở `LevelUpController` (áp một lần mỗi lượt hiện, khóa click 0,4 s sau khi hiện), không ở view | `ARCH-UI` | UI chỉ hiển thị và gửi lựa chọn; mọi view sau này được bảo vệ như nhau | Khi popup mới có animation dài hơn 0,4 s |
 | 2026-12-06 | Thẻ Tome hiện tổng mức tăng của chính Tome (ví dụ +10% → +20%), không hiện stat cuối | — | Tome áp lên nhiều vũ khí hoặc lên player; một con số chung dễ đọc, không cần biết vũ khí nào tương thích | Khi UI Design cần hiện stat cuối |
+| 2026-12-06 | Sát thương chạm theo hồi nhịp riêng của từng quái, kiểm tra khoảng cách trong `Update`, không dùng `OnTriggerStay2D` | `PERF-HOTPATH` | Đúng P08 (a): không cần chồng collider; một phép so bình phương khoảng cách mỗi quái mỗi frame, không cấp phát; vào ra tầm liên tục không được đánh thêm | Khi số đo 300 quái cho thấy cần gom kiểm tra |

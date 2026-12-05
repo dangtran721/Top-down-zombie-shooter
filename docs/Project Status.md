@@ -42,7 +42,7 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 10: tích hợp, đo WebGL | Chưa làm | — | — |
 | Batch 11: Spine pilot (Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig; TDD 6-ANIM-BACKEND) | Chưa làm. Chặn: Spine license / version (Pending, user); asset pilot | — | — |
 | Batch 12: Quality Low / High (GDD D17, TDD 7-QUALITY), culling, Hybrid Animation LOD (6-ANIM-LOD, 6-CULL); benchmark 5 chế độ × 6 mức | Designed, thông số Provisional (enter 100 / exit 80, R0 40% / R1 80%, 30 Hz, 15 FPS, budget 3 ms p95). Chưa làm, chưa có số đo. Phụ thuộc Batch 11, build WebGL, màn Settings (UI) | — | 2026-12-06 |
-| `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chưa làm; `EnemyController.cs` đã thuộc Gameplay, không còn bị chặn | — | — |
+| `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm): mỗi quái đánh một lần mỗi B09 (thử 1 s) khi player trong tầm B10, không cần chạm collider; áp cho cả boss | Xong (code) | Compile Passed (Unity 2026-12-06 02:16); Play Mode Pending | 2026-12-06 |
 | `SPW-3`, `SPW-4` đợt boss: spawn đủ boss một lần đầu đợt, không hồi sinh, boss sống ở lại, hết đợt khôi phục giới hạn quái và nhịp spawn trước đợt | Xong (code). Hệ quả đọc theo câu chữ: bước tăng nhịp và tăng giới hạn quái trong wave boss bị bỏ khi khôi phục | Compile Passed; Play Mode Pending | 2026-12-04 |
 | v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
 | UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Code xong, đã commit (`fdc603b` bộ đếm sao, commit flow UI kế tiếp); Gameplay tiếp quản 17 file (user giao 2026-12-06), đã review, không thấy lỗi logic. Scene chưa sửa: nút Quit còn trong Main Menu (không còn listener), dòng `_entries` state 6 (Back cũ) trỏ Main Menu, chưa có nút Settings của Pause và text wave của Game Over. `Start01`, `GameOver` tự tìm `SpawnMap`, `SpawnerStats` khi ô trống; nút Settings của Pause, text wave của Game Over chưa có trong scene | Compile Passed (DLL 15:35 ngày 2026-12-04 mới hơn mọi file của đợt này, sửa lần cuối 14:24); Play Mode Pending | 2026-12-04 |
@@ -50,6 +50,8 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 
 ### Cách thử Batch 03–04 khi vào được màn chơi
 F1 / F2 / F3 nhận Boomerang / Fireball / Magic Aura; Shift + F1 / F2 / F3 nhận Lightning / Orbiting Blade / Bomb (tối đa 3 Sub Weapon); F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên (cả Main Weapon); F5 nhận hoặc nâng một Tome ngẫu nhiên; F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian). Leaderboard: F7 cho lần gửi / tải kế tiếp của Mock lỗi mạng, F8 Gửi lại, F9 tải top 10; trạng thái ghi ra Console.
+
+Ca test `CMB-2`: đứng yên giữa đàn quái → mất máu đều theo nhịp (mỗi quái 1 lần/giây), không chỉ một lần lúc chạm; quái dừng sát player vẫn đánh dù collider không chồng; né ra rồi vào lại ngay không bị đánh thêm trước khi hết nhịp; dash qua quái không mất máu; Pause / popup lên cấp không mất máu; boss đứng sát cũng gây sát thương chạm; đạn vẫn bắn ra FX trúng quái.
 
 Ca test Batch 06: nhặt đủ 20 sao → Star Power 5 s, Water Gun phóng to, vũ khí phụ cường hóa (Boomerang thêm 1, Aura vùng lớn hơn...), không còn đổi sang Rifle; nhặt thêm 20 sao khi đang Powered → thời gian về lại 5 s, sức mạnh không tăng thêm; hết giờ → mọi vũ khí về thường; nhận vũ khí mới lúc Powered → được cường hóa ngay, tắt cùng lúc; Pause / popup lên cấp → thời gian Star Power đứng yên; HUD sao vẫn đếm đúng; Retry → 0 sao, không Powered; F6 → giống nhặt đủ sao.
 
@@ -81,6 +83,7 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-06 | 17 file sửa dở (UI đợt 1, bộ đếm sao) khi Gameplay tiếp quản | Đã gồm trong lần compile 15:35 ngày 2026-12-04: mọi file sửa lần cuối 14:24, DLL mới hơn, không có `error CS`. Không compile lại vì code không đổi |
 | 2026-12-06 01:56 | Batch 05 Upgrade Pool, `LevelUpController`, popup, gỡ nâng cấp cũ | Compile Passed: `Assembly-CSharp.dll` mới (01:56:58) hơn mọi file nguồn, có `UpgradePool`, `LevelUpController`; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script`. Trước đó `dotnet build` trên csproj tạm với DLL Unity: 0 lỗi |
 | 2026-12-06 02:12 | Batch 06 StarPowerController | Compile Passed: `Assembly-CSharp.dll` mới (02:12:20) hơn mọi file nguồn, có `StarPowerController`, `StarSnapshot`; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script`. Trước đó `dotnet build`: 0 lỗi (CS0649 ở struct `SwitchWeapon.WeaponSwitching` chỉ có trong dotnet, có từ trước) |
+| 2026-12-06 02:16 | `CMB-2` sát thương chạm | Compile Passed: `Assembly-CSharp.dll` mới (02:16:57) hơn `EnemyController.cs` (02:15:33), có `TryContactDamage`; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script`. Trước đó `dotnet build`: 0 lỗi |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.4 (implementation gap):
@@ -93,7 +96,6 @@ Code khác luật GDD v2.4 (implementation gap):
 | Vật cản là placeholder dựng theo seed, chưa có layout thiết kế; Boss Pool chung mọi map | Trung bình | `MAP-1`, `BOS-1`, P34 | Chờ asset map |
 | Boss có Definition, `BossRegistry`, event telegraph (Batch 08 nền) nhưng Boss Pool chung mọi map, chỉ một loại boss | Trung bình | `BOS-1`, P30 | Mở, chờ Batch 07c và catalog |
 | Có Run Statistics và leaderboard (Mock) nhưng UI chưa hiển thị; chưa có ô nhập tên | Cao | `RUN`, `LDB`, `FLW-1` | Mở, UI Agent |
-| Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Mở; `EnemyController.cs` đã thuộc Gameplay |
 | Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | Gameplay | Đã sửa code (tự tìm, bỏ qua ô trống); Compile Passed; chưa Play Mode |
 | Quái chỉ spawn theo mép camera (`GetSpawnPos`, kẹp trong map, P07 (b)), có thể hiện trong camera khi Hero sát biên; chưa có River, Puddle, Emerging, Boss Gate; boss spawn ngay đầu đợt không cảnh báo | Trung bình | `SPW-3`, `SPW-5..7`, `MAP-1` | Mở, Batch 07b (bước 2–6 làm được; 5 cần vũng trên map thử) |
 | Settings chưa có Quality; animation là `Animator` frame-by-frame, gameplay gọi thẳng `_anim.SetBool` | Thấp | D17, TDD 6-ANIM-BACKEND | Mở, Batch 11–12 |
@@ -131,7 +133,8 @@ Thứ tự (đã thống nhất 2026-12-06):
 - [ ] Batch 07b bước 2–3.
 - [x] Batch 06 code, Compile Passed (2026-12-06); [ ] Play Mode Batch 06 (ca test ở mục 1).
 - [ ] User xóa object Rifle khỏi 4 map prefab, sau đó xóa `Rifle.cs`, `Rifle.asset`.
-- [ ] `CMB-2`, Batch 07b bước 4 và 6.
+- [x] `CMB-2` code, Compile Passed (2026-12-06); [ ] Play Mode (ca test ở mục 1).
+- [ ] Batch 07b bước 2–3, rồi bước 4 và 6.
 - [ ] Playtest, cân bằng (P33, P05, P25, B48–B53).
 - [ ] Spine license / version (user) → Batch 11 pilot Hero + một Common Monster.
 - [ ] Build WebGL đầu tiên, đo theo TDD mục 7; benchmark animation → Batch 12 (Quality, Hybrid LOD).
@@ -159,6 +162,7 @@ Nguồn chính thức là data (TDD mục 5); bảng này chỉ để đọc nha
 | B06 | Đạn 20 unit/s, sống 2 s |
 | B07 | Star Power 5 s |
 | B08 | Pistol 50 dmg, 0,4 s/phát; Rifle 50 dmg, 0,2 s/phát |
+| B09 | Sát thương chạm mỗi 1 s mỗi quái (thử) |
 | B10 | `_enemyAtkRange` 0,5 (bình phương, ≈ 0,71 unit) |
 | B11 | Zombie 100 HP, 3 unit/s, 10–15; zombie khó 150 HP, 2 unit/s, 18–25; boss 500 HP, 2 unit/s, 20–25 |
 | B12–B14 | 4 s; 3 cây cách 0,5 s, 20 dmg, 5 unit/s, báo hiệu 1,5 s; lao 10 unit/s trong 0,25 s, hồi 2 s |
