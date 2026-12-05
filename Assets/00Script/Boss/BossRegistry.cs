@@ -11,6 +11,14 @@ public struct BossSnapshot
     public float MaxHp;
 }
 
+// A boss is about to rise at a gate; there is no boss object yet (GDD SPW-7 Warning)
+public struct BossGateWarningInfo
+{
+    public string BossId;
+    public Vector2 Position;
+    public float Seconds;
+}
+
 public struct BossTelegraph
 {
     public int InstanceId;
@@ -33,6 +41,7 @@ public static class BossRegistry
     public static event Action<BossSnapshot> BossHpChanged;
     public static event Action<int> BossDied;
     public static event Action<BossTelegraph> SkillTelegraphed;
+    public static event Action<BossGateWarningInfo> BossGateWarning;
 
     public static void Register(BossDamageReceiver boss)
     {
@@ -60,5 +69,10 @@ public static class BossRegistry
     public static void NotifyTelegraph(BossTelegraph telegraph)
     {
         SkillTelegraphed?.Invoke(telegraph);
+    }
+
+    public static void NotifyGateWarning(BossGateWarningInfo warning)
+    {
+        BossGateWarning?.Invoke(warning);
     }
 }

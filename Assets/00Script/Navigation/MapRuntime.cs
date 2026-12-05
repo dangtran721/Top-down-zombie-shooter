@@ -13,6 +13,7 @@ public class MapRuntime : MonoBehaviour
 
     readonly List<Collider2D> _obstacleColliders = new();
     readonly List<Vector2Int> _riverCells = new();
+    readonly List<Vector2> _bossGates = new();
     NavGrid _grid;
     Transform _player;
     Vector2Int _lastPlayerCell = new(int.MinValue, int.MinValue);
@@ -25,6 +26,8 @@ public class MapRuntime : MonoBehaviour
     public IReadOnlyList<Collider2D> ObstacleColliders => _obstacleColliders;
     // Width of the Ink River band inside the map edge; equals the hero's clamp distance (GDD MAP-1, B53)
     public float RiverWidth { get; private set; }
+    // Valid Boss Gate positions, checked once at setup (GDD SPW-7)
+    public IReadOnlyList<Vector2> BossGates => _bossGates;
 
     public static MapRuntime Create(Transform mapRoot, Transform player, Bounds bounds, string mapId,
         float riverWidth)
@@ -136,6 +139,24 @@ public class MapRuntime : MonoBehaviour
             this.BuildPlaceholderObstacles(PlaceholderObstacleLayout.GetColor(mapId));
         }
         this.CollectRiverCells();
+        this.CollectBossGates();
+    }
+
+    // A gate must stand on a free cell the flow field reaches; unreachable cells are already blocked here.
+    // Enemies or the hero standing on a gate do not make it invalid (GDD SPW-7)
+    void CollectBossGates()
+    {
+        foreach (BossGate gate in this.GetComponentsInChildren<BossGate>())
+        {
+            Vector2 position = gate.transform.position;
+            Vector2Int cell = _grid.WorldToCell(position);
+            if (_grid.IsBlocked(cell.x, cell.y))
+            {
+                Debug.LogWarning($"[MapRuntime] Boss Gate '{gate.name}' on {MapId} is blocked or unreachable", gate);
+                continue;
+            }
+            _bossGates.Add(position);
+        }
     }
 
     // Ink River R1: free cells outside the hero's clamp rect. Enemies walk there and reach land through the

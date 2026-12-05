@@ -50,6 +50,11 @@ public class SpawnConfig : ScriptableObject
     [Tooltip("Seconds a River or Puddle enemy spends rising before it moves or hurts (GDD SPW-6, B51, trial)")]
     [Min(0f)]
     [SerializeField] float _emergingSeconds = 0.5f;
+    [Tooltip("Boss Gate warning before the boss appears, then the boss emerging time (GDD SPW-7, B52, trial)")]
+    [Min(0f)]
+    [SerializeField] float _bossWarningSeconds = 2f;
+    [Min(0f)]
+    [SerializeField] float _bossEmergingSeconds = 1f;
 
     static SpawnConfig _default;
 
@@ -71,6 +76,8 @@ public class SpawnConfig : ScriptableObject
     public float MaxSpawnDistance => _maxSpawnDistance;
     public int OffCameraAttempts => _offCameraAttempts;
     public float EmergingSeconds => _emergingSeconds;
+    public float BossWarningSeconds => _bossWarningSeconds;
+    public float BossEmergingSeconds => _bossEmergingSeconds;
 
     // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
     public static SpawnConfig Default

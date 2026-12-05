@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SpawnerControl : MonoBehaviour
@@ -21,8 +23,13 @@ public class SpawnerControl : MonoBehaviour
         River,
         Puddle
     }
+    readonly List<int> _freeGates = new();
     bool _isBossWave;
-    bool _hasPendingBossSpawn;
+    // Bosses of past boss waves still waiting for a gate or a valid place (GDD SPW-3, SPW-7)
+    int _queuedBosses;
+    // Time each Boss Gate of the current map is free again: busy from its warning until its boss has emerged
+    float[] _gateFreeTimes = new float[0];
+    MapRuntime _gateMap;
     int _savedMaxEnemy;
     float _savedSpawnTime;
     [SerializeField] int rand;
@@ -67,12 +74,9 @@ public class SpawnerControl : MonoBehaviour
             _spawnerStats.EnemyCount++;
         }
 
-        // Đầu đợt boss spawn đủ số boss một lần; boss chết không hồi sinh (GDD SPW-3)
-        if (_hasPendingBossSpawn)
-        {
-            _hasPendingBossSpawn = false;
-            this.SpawnBosses();
-        }
+        // The boss queue runs on the spawn rhythm and does not depend on the boss wave, so a wave change never
+        // drops a boss (GDD SPW-3, SPW-7)
+        this.TryStartQueuedBosses();
     }
 
     // Hybrid spawning (GDD SPW-5, TDD 6-SPAWN): roll Off-camera / River / Puddle by weight (B48)
@@ -146,7 +150,10 @@ public class SpawnerControl : MonoBehaviour
     void StartBossWave()
     {
         _isBossWave = true;
-        _hasPendingBossSpawn = true;
+        // The wave's bosses join the queue now and are counted at once, so counting and schedule stay as before;
+        // killed bosses do not come back (GDD SPW-3, D04, TDD 6-BOSSGATE)
+        _queuedBosses += _spawnerStats.MaxMiniBoss;
+        _spawnerStats.MiniBossCount += _spawnerStats.MaxMiniBoss;
         _savedMaxEnemy = _spawnerStats.MaxEnemy;
         _savedSpawnTime = _spawnerStats.SpawnTime;
         _spawnerStats.MaxEnemy /= _spawnerStats.Config.BossWaveMaxEnemyDivisor;
@@ -158,26 +165,89 @@ public class SpawnerControl : MonoBehaviour
     void EndBossWave()
     {
         _isBossWave = false;
-        _hasPendingBossSpawn = false;
         _spawnerStats.MaxEnemy = _savedMaxEnemy;
         _spawnerStats.SpawnTime = _savedSpawnTime;
         _spawnerStats.MaxMiniBoss *= _spawnerStats.Config.MiniBossGrowMultiplier;
     }
 
-    void SpawnBosses()
+    void TryStartQueuedBosses()
     {
-        for (int i = 0; i < _spawnerStats.MaxMiniBoss; i++)
+        while (_queuedBosses > 0 && this.TryReserveBossPosition(out Vector2 position))
         {
-            _getSpawnPos.GetRandomEnemySpawnPos();
-            _enemySpawner.MiniBossSpawner(_getSpawnPos.SpawnPos, _playerPos);
-            _spawnerStats.MiniBossCount++;
+            _queuedBosses--;
+            StartCoroutine(this.RunBossGate(position));
         }
     }
 
+    // Each boss takes a free gate at random, with no distance rule; extra bosses wait until a gate is free.
+    // A map without gates uses an off-camera place and still runs warning and emerging (GDD SPW-7, P46)
+    bool TryReserveBossPosition(out Vector2 position)
+    {
+        position = default;
+        MapRuntime map = MapRuntime.Active;
+        if (map == null)
+        {
+            position = _getSpawnPos.GetRandomEnemySpawnPos();
+            return true;
+        }
+
+        SpawnConfig config = _spawnerStats.Config;
+        IReadOnlyList<Vector2> gates = map.BossGates;
+        if (gates.Count == 0)
+        {
+            bool found = this.TryGetOffCameraSpawn(map, _getSpawnPos.GetCameraRect(), config.OffCameraAttempts,
+                out Vector3 offCamera);
+            position = offCamera;
+            return found;
+        }
+
+        if (_gateMap != map)
+        {
+            _gateMap = map;
+            _gateFreeTimes = new float[gates.Count];
+        }
+        _freeGates.Clear();
+        for (int i = 0; i < gates.Count; i++)
+        {
+            if (Time.time >= _gateFreeTimes[i]) _freeGates.Add(i);
+        }
+        if (_freeGates.Count == 0) return false;
+
+        int gate = _freeGates[Random.Range(0, _freeGates.Count)];
+        _gateFreeTimes[gate] = Time.time + config.BossWarningSeconds + config.BossEmergingSeconds;
+        position = gates[gate];
+        return true;
+    }
+
+    // Warning (no boss object yet) → the boss appears and emerges → Active (GDD SPW-7). Scaled time
+    IEnumerator RunBossGate(Vector2 position)
+    {
+        SpawnConfig config = _spawnerStats.Config;
+        GameObject prefab = _enemySpawner.PickBossPrefab();
+        string bossId = EnemySpawner.GetBossId(prefab);
+        BossRegistry.NotifyGateWarning(new BossGateWarningInfo
+        {
+            BossId = bossId,
+            Position = position,
+            Seconds = config.BossWarningSeconds,
+        });
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // No warning visuals yet; the log makes the warning visible while testing
+        Debug.Log($"[SpawnerControl] Boss {bossId} warning at {position} for {config.BossWarningSeconds} s");
+#endif
+        yield return new WaitForSeconds(config.BossWarningSeconds);
+        // The run may have ended during the warning (back to menu destroys the player)
+        if (_playerPos == null) yield break;
+        _enemySpawner.MiniBossSpawner(prefab, position, _playerPos, config.BossEmergingSeconds);
+    }
+
+    // A new run drops waiting bosses and pending warnings
     void EventResetMap(object[] data)
     {
+        StopAllCoroutines();
         _isBossWave = false;
-        _hasPendingBossSpawn = false;
+        _queuedBosses = 0;
+        _gateMap = null;
     }
 
     void GetPlayerPos(object[] data)

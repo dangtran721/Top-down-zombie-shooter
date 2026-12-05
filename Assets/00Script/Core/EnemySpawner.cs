@@ -42,11 +42,20 @@ public class EnemySpawner : MonoBehaviour
     {
         return MapRuntime.Active != null ? (Vector3)MapRuntime.Active.ToValidSpawn(position) : position;
     }
-    public void MiniBossSpawner(Vector3 SpawnPos, Transform PlayerPos)
+    // Chọn ngẫu nhiên trong Boss Pool (GDD BOS-1). Tạm thời pool chung mọi map là danh sách này;
+    // pool theo map đi cùng MapDefinition ở Batch 07. Picked at Warning so the warning can name the boss
+    public GameObject PickBossPrefab()
     {
-        // Chọn ngẫu nhiên trong Boss Pool (GDD BOS-1). Tạm thời pool chung mọi map là danh sách này;
-        // pool theo map đi cùng MapDefinition ở Batch 07
-        GameObject prefab = _miniBossPrefaps[Random.Range(0, _miniBossPrefaps.Length)];
+        return _miniBossPrefaps[Random.Range(0, _miniBossPrefaps.Length)];
+    }
+
+    public static string GetBossId(GameObject bossPrefab)
+    {
+        return bossPrefab.TryGetComponent(out ZombieBoss boss) && boss.Definition != null ? boss.Definition.Id : "";
+    }
+
+    public void MiniBossSpawner(GameObject prefab, Vector3 SpawnPos, Transform PlayerPos, float emergingSeconds)
+    {
         GameObject MiniBoss = ObjectPooling.Instant.GetObjects(prefab);
         SpawnPos = ToValidSpawn(SpawnPos);
         MiniBoss.transform.position = SpawnPos;
@@ -54,9 +63,8 @@ public class EnemySpawner : MonoBehaviour
         FlowFieldSteering.Ensure(MiniBoss);
         MiniBoss.transform.parent = this.transform;
         bool hasController = MiniBoss.TryGetComponent<EnemyController>(out var ctrl);
-        // Boss Warning / Emerging at Boss Gates comes with Hybrid Spawning step 6; set before activation
-        // because ZombieBoss starts its skill loop in OnEnable
-        if (hasController) ctrl.BeginEmerging(0f);
+        // Set before activation because ZombieBoss starts its skill loop in OnEnable (GDD SPW-7 Emerging)
+        if (hasController) ctrl.BeginEmerging(emergingSeconds);
         MiniBoss.gameObject.SetActive(true);
         EventBus.Instance.Notify(EventKeys.k_EventSpawnUpdate);
 

@@ -1,6 +1,6 @@
 # UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.4.2 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. v0.4.2: Star Power, tiến độ sao (`StarSnapshot`) đã có code. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
+Phiên bản: v0.4.3 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. v0.4.2: Star Power, tiến độ sao (`StarSnapshot`) đã có code. v0.4.3: `BossGateWarning` đã có code. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -65,9 +65,9 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Boss chết | `BossRegistry` | C# `BossDied(int InstanceId)`. Hết lượt (Retry, Main Menu) boss bị tắt mà không có `BossDied`: UI xóa danh sách khi `RunController.RunStarted` / `RunDiscarded` | Có |
 | Báo hiệu skill | `BossRegistry` | C# `SkillTelegraphed(BossTelegraph)`: `BossTelegraph { int InstanceId; string SkillId; float Seconds; Vector2 Position; Vector2 Direction; }`; `SkillId` là `throw_tree` hoặc `dash` (`BossCatalog`) | Có |
 | Nhiều boss | UI giữ danh sách theo `InstanceId` | | |
-| Cảnh báo cổng (Warning, GDD `SPW-7`) | `BossRegistry` | C# `BossGateWarning(BossGateWarningInfo)`: `BossGateWarningInfo { string BossId; Vector2 Position; float Seconds; }`. Phát khi bắt đầu Warning; chưa có object boss nên chưa có `InstanceId`. Hết Warning thì boss bắt đầu Emerging và `BossSpawned` phát như cũ | Kế hoạch (Batch 07b) |
+| Cảnh báo cổng (Warning, GDD `SPW-7`) | `BossRegistry` | C# `BossRegistry.BossGateWarning(BossGateWarningInfo)`: `BossGateWarningInfo { string BossId; Vector2 Position; float Seconds; }` (struct field công khai như `BossTelegraph`). Phát khi bắt đầu Warning; chưa có object boss nên chưa có `InstanceId`. Hết Warning thì boss bắt đầu Emerging và `BossSpawned` phát như cũ. Map chưa có Boss Gate thì `Position` là vị trí Off-camera | Có (Batch 07b) |
 
-Từ Batch 07b, `BossSpawned` phát lúc boss bắt đầu Emerging tại cổng (đứng yên, nhận sát thương, chưa gây sát thương), không phải lúc Active. Gameplay chỉ phát event; VFX / UI cảnh báo không quyết định thời điểm, không có VFX thì luồng vẫn đúng giờ.
+Từ Batch 07b (có code), `BossSpawned` phát lúc boss bắt đầu Emerging tại cổng (đứng yên, nhận sát thương, chưa gây sát thương), không phải lúc Active. Gameplay chỉ phát event; VFX / UI cảnh báo không quyết định thời điểm, không có VFX thì luồng vẫn đúng giờ.
 
 Thanh máu world-space qua `k_EnemyHpBar` vẫn chạy song song (gửi tới mọi thanh, xem TDD rủi ro).
 
