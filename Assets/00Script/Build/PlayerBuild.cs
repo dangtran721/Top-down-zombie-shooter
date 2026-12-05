@@ -20,12 +20,10 @@ public class PlayerBuild : MonoBehaviour
         Active = this;
         _stats = PlayerStats.GetOrAdd(this.gameObject);
         Build = new BuildState(WeaponCatalog.Main, _stats);
-        EventBus.Instance.Sub(EventKeys.k_AddDmg, AddMainDamage);
     }
 
     void OnDestroy()
     {
-        EventBus.Instance.Unsub(EventKeys.k_AddDmg, AddMainDamage);
         if (Active == this) Active = null;
     }
 
@@ -116,18 +114,11 @@ public class PlayerBuild : MonoBehaviour
         }
     }
 
-    // Nâng cấp Damage cũ (B25) tới khi Upgrade Pool thay: cộng cho Main Weapon, hai dạng dùng chung (GDD WPN-4)
-    void AddMainDamage(object[] data)
-    {
-        Build.MainWeapon.AddBonus(StatType.Damage, (float)data[0], false);
-        Changed?.Invoke();
-    }
-
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    // Phím thử khi chưa có Upgrade Pool và StarPowerController (Batch 05, 06):
-    // F1–F3 nhận Boomerang / Fireball / Aura, Shift + F1–F3 nhận Lightning / Orbiting Blade / Bomb,
-    // F4 nâng một thuộc tính ngẫu nhiên của một vũ khí ngẫu nhiên, F5 nhận hoặc nâng một Tome ngẫu nhiên,
-    // F6 bật Star Power 5 s (bấm lại khi đang Powered thì đặt lại thời gian)
+    // Test keys that skip the level-up popup; Star Power has no real trigger until StarPowerController (Batch 06):
+    // F1–F3 add Boomerang / Fireball / Aura, Shift + F1–F3 add Lightning / Orbiting Blade / Bomb,
+    // F4 upgrades a random attribute of a random weapon, F5 adds or upgrades a random Tome,
+    // F6 turns Star Power on for 5 s (pressing again while powered resets the time)
     const float k_DebugPowerSeconds = 5f;
     float _debugPowerLeft;
 

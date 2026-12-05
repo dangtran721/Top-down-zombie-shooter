@@ -20,13 +20,11 @@ public static class EventKeys
 
     // Player
     public const string k_HpUpdate = "HpUpdate";
-    public const string k_AddMaxHp = "AddMaxHp";
-    public const string k_FullHp = "FullHp";
     public const string k_HealPickUp = "HealPickUp";
     public const string k_GameOver = "GameOver";
-    public const string k_ReduceDashCoolDown = "ReduceDashCoolDown";
-    public const string k_AddDmg = "AddDmg";
     public const string k_ResetExp = "ResetExp";
+    public const string k_LevelUpShown = "LevelUpShown";
+    public const string k_LevelUpClosed = "LevelUpClosed";
 
     // Item
     public const string k_StarCollected = "StarCollected";
@@ -36,5 +34,4 @@ public static class EventKeys
 
     // UI
     public const string k_StarCountUpdate = "StarCountUpdate";
-    public const string k_Show = "Show";
 }

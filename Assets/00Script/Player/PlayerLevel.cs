@@ -16,6 +16,7 @@ public class PlayerLevel : MonoBehaviour
         _tempCurrentExp = _currentExp;
         _tempPlayerMaxExp = _playerMaxExp;
         EventBus.Instance.Sub(EventKeys.k_ResetExp, ResetExp);
+        LevelUpController.GetOrAdd(this.gameObject);
     }
     [SerializeField] int _currentLevel = 1;
     [SerializeField] ProgressionConfig _progressionConfig;
@@ -39,21 +40,21 @@ public class PlayerLevel : MonoBehaviour
         // EXP Modifier của player (GDD LVL-1, T12)
         if (PlayerStats.Active != null) amount *= PlayerStats.Active.Get(StatType.ExpGain);
         _currentExp += amount;
-        if (_currentExp >= _playerMaxExp)
+        // EXP enough for several levels gives all of them; leftover EXP carries over (GDD LVL-1)
+        int gainedLevels = 0;
+        while (_currentExp >= _playerMaxExp && _playerMaxExp > 0f)
         {
             this.LevelUp();
+            gainedLevels++;
         }
         UIManager.Instance.ExpUpdate(_currentExp, _playerMaxExp);
+        if (gainedLevels > 0) LevelUpController.GetOrAdd(this.gameObject).Enqueue(gainedLevels);
     }
     void LevelUp()
     {
         _currentLevel++;
         _currentExp -= _playerMaxExp;
         _playerMaxExp *= this.Config.MaxExpMultiplier;
-        Debug.Log("level Up!");
-        UIStateMain.Instance.SwitchState(UIState.LevelPopUp);
-        EventBus.Instance.Notify(EventKeys.k_Show);
-        Time.timeScale = 0f;
     }
     void OnDisable()
     {

@@ -3,7 +3,10 @@ public class WeaponRuntime
 {
     readonly StatModifiers _upgrades = new();
     readonly int[] _upgradeCounts = new int[StatModifiers.k_Size];
+    readonly float[] _baseOverrides = new float[StatModifiers.k_Size];
+    readonly bool[] _hasBaseOverride = new bool[StatModifiers.k_Size];
     readonly PlayerStats _playerStats;
+    float _baseIntervalOverride = -1f;
 
     public WeaponDefinition Definition { get; }
     public int Level { get; private set; } = 1;
@@ -17,44 +20,49 @@ public class WeaponRuntime
 
     public int GetUpgradeCount(StatType stat) => _upgradeCounts[(int)stat];
 
-    public float Get(StatType stat) => this.Get(stat, Definition.GetBase(stat));
+    public float Get(StatType stat) => this.Get(stat, this.GetBase(stat));
 
     // Main Weapon truyền giá trị gốc từ WeaponStats của Pistol (GDD WPN-4)
-    public float Get(StatType stat, float baseValue)
-    {
-        this.GetModifiers(stat, out float flat, out float percent);
-        float value = StatFormula.Evaluate(stat, baseValue, flat, percent);
-        if (!IsPowered) return value;
+    public float Get(StatType stat, float baseValue) => this.Evaluate(stat, baseValue, 0f, 0f);
 
-        // Star Power nhân sau cùng (GDD STAT-1)
-        this.GetPoweredModifiers(stat, out float poweredFlat, out float poweredPercent);
-        return (value + poweredFlat) * (1f + poweredPercent);
-    }
+    public float GetInterval() => this.GetInterval(this.GetBaseInterval());
 
-    public float GetInterval() => this.GetInterval(Definition.BaseInterval);
-
-    public float GetInterval(float baseInterval)
-    {
-        this.GetModifiers(Definition.RateStat, out _, out float percent);
-        float interval = StatFormula.AttackInterval(baseInterval, percent);
-        if (!IsPowered) return interval;
-
-        this.GetPoweredModifiers(Definition.RateStat, out _, out float poweredPercent);
-        return StatFormula.AttackInterval(interval, poweredPercent);
-    }
+    public float GetInterval(float baseInterval) => this.EvaluateInterval(baseInterval, 0f);
 
     public int GetProjectileCount() => this.GetCount(StatType.ProjectileCount);
 
     // Stat đếm (số viên, Chain Count, số lần nổ): gốc + Flat, Powered cộng sau cùng, số nguyên
-    public int GetCount(StatType stat)
+    public int GetCount(StatType stat) => this.EvaluateCount(stat, 0f);
+
+    // Base value from outside the definition (main weapon: WeaponStats of the held form), shown on level-up cards
+    public void SetBase(StatType stat, float value)
     {
-        this.GetModifiers(stat, out float flat, out _);
-        if (IsPowered)
-        {
-            this.GetPoweredModifiers(stat, out float poweredFlat, out _);
-            flat += poweredFlat;
-        }
-        return StatFormula.ProjectileCount(Definition.GetBase(stat), flat);
+        _baseOverrides[(int)stat] = value;
+        _hasBaseOverride[(int)stat] = true;
+    }
+
+    public void SetBaseInterval(float seconds)
+    {
+        _baseIntervalOverride = seconds;
+    }
+
+    // Value shown on upgrade cards: rate stat = attack interval (s), count stats = whole number, else the stat
+    public float GetDisplayValue(StatType stat)
+    {
+        if (stat == Definition.RateStat) return this.GetInterval();
+        if (StatFormula.IsCount(stat)) return this.GetCount(stat);
+        return this.Get(stat);
+    }
+
+    // Like GetDisplayValue after one more upgrade, without changing state (the UI does not compute, UI-Contract)
+    public float PreviewDisplayValue(UpgradeAttribute attribute)
+    {
+        StatType stat = attribute.Stat;
+        float flat = attribute.IsPercent ? 0f : attribute.Amount;
+        float percent = attribute.IsPercent ? attribute.Amount : 0f;
+        if (stat == Definition.RateStat) return this.EvaluateInterval(this.GetBaseInterval(), percent);
+        if (StatFormula.IsCount(stat)) return this.EvaluateCount(stat, flat);
+        return this.Evaluate(stat, this.GetBase(stat), flat, percent);
     }
 
     // Bật / tắt cường hóa; gọi lại cùng trạng thái không có tác dụng nên refresh không cộng dồn (GDD STP-5)
@@ -71,8 +79,7 @@ public class WeaponRuntime
         this.AddBonus(attribute.Stat, attribute.Amount, attribute.IsPercent);
     }
 
-    // Cộng thêm mà không lên cấp; chỉ dùng cho nâng cấp cũ còn lại tới khi Upgrade Pool thay (B25)
-    public void AddBonus(StatType stat, float amount, bool isPercent)
+    void AddBonus(StatType stat, float amount, bool isPercent)
     {
         if (isPercent)
         {
@@ -82,6 +89,49 @@ public class WeaponRuntime
         {
             _upgrades.AddFlat(stat, amount);
         }
+    }
+
+    float GetBase(StatType stat)
+    {
+        return _hasBaseOverride[(int)stat] ? _baseOverrides[(int)stat] : Definition.GetBase(stat);
+    }
+
+    float GetBaseInterval()
+    {
+        return _baseIntervalOverride > 0f ? _baseIntervalOverride : Definition.BaseInterval;
+    }
+
+    float Evaluate(StatType stat, float baseValue, float extraFlat, float extraPercent)
+    {
+        this.GetModifiers(stat, out float flat, out float percent);
+        float value = StatFormula.Evaluate(stat, baseValue, flat + extraFlat, percent + extraPercent);
+        if (!IsPowered) return value;
+
+        // Star Power nhân sau cùng (GDD STAT-1)
+        this.GetPoweredModifiers(stat, out float poweredFlat, out float poweredPercent);
+        return (value + poweredFlat) * (1f + poweredPercent);
+    }
+
+    float EvaluateInterval(float baseInterval, float extraPercent)
+    {
+        this.GetModifiers(Definition.RateStat, out _, out float percent);
+        float interval = StatFormula.AttackInterval(baseInterval, percent + extraPercent);
+        if (!IsPowered) return interval;
+
+        this.GetPoweredModifiers(Definition.RateStat, out _, out float poweredPercent);
+        return StatFormula.AttackInterval(interval, poweredPercent);
+    }
+
+    int EvaluateCount(StatType stat, float extraFlat)
+    {
+        this.GetModifiers(stat, out float flat, out _);
+        flat += extraFlat;
+        if (IsPowered)
+        {
+            this.GetPoweredModifiers(stat, out float poweredFlat, out _);
+            flat += poweredFlat;
+        }
+        return StatFormula.ProjectileCount(this.GetBase(stat), flat);
     }
 
     void GetPoweredModifiers(StatType stat, out float flat, out float percent)

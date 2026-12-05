@@ -55,14 +55,6 @@ public class PlayerController : MonoBehaviour
         string mapId = RunController.Instance != null ? RunController.Instance.MapId : "unknown";
         MapRuntime.Create(this.transform.root, this.transform, bounds, mapId);
     }
-    void OnEnable()
-    {
-        EventBus.Instance.Sub(EventKeys.k_ReduceDashCoolDown, ReduceDashCoolDown);
-    }
-    void OnDisable()
-    {
-        EventBus.Instance.Unsub(EventKeys.k_ReduceDashCoolDown, ReduceDashCoolDown);
-    }
     void Update()
     {
         this.PlayerMove();
@@ -140,13 +132,6 @@ public class PlayerController : MonoBehaviour
         //VD: nếu cái pos.x < _ left => nó sẽ bị giật về = left
         this.transform.position = PlayerPos;
 
-    }
-     void ReduceDashCoolDown(object[] data)
-    {
-        // Nâng cấp cũ (B25) tới khi Upgrade Pool thay: đổi giá trị gốc, giữ đúng công thức cũ
-        float coolDown = _stats.GetBase(StatType.DashCooldown);
-        if (coolDown > 1.5f)
-            _stats.SetBase(StatType.DashCooldown, coolDown - coolDown * (float)data[0]);
     }
 
 

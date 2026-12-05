@@ -32,6 +32,12 @@ public static class StatFormula
         return Mathf.Max(0, Mathf.FloorToInt(baseCount + flat));
     }
 
+    // Count stats are floored to whole numbers (projectiles, chain count, explosion count)
+    public static bool IsCount(StatType stat)
+    {
+        return stat == StatType.ProjectileCount || stat == StatType.ChainCount || stat == StatType.ExplosionCount;
+    }
+
     static float InverseScale(float value, float percent)
     {
         return value / (1f + Mathf.Max(0f, percent));

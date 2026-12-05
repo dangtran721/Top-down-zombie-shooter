@@ -1,6 +1,6 @@
 # UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.4 (2026-12-06) · Theo GDD v2.4 Draft, TDD v2.0 (+ R2.09, R2.10, R3, R4, R5). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7); field, event, action cũ không đổi. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
+Phiên bản: v0.4.1 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -31,25 +31,29 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 ## 2. Lên cấp
 | Mục | Nội dung |
 | --- | --- |
-| State owner | `LevelUpController` (Batch 05) |
+| State owner | `LevelUpController.Instance` (Có, Batch 05); đọc lại được `IsShowing`, `Choices`, `RemainingAfterCurrent` khi view bật sau lúc thẻ đã hiện |
 | Mở | `k_LevelUpShown`: `data[0]` = `UpgradeChoice[]` (1–3 phần tử, P36), `data[1]` = int số cấp còn chờ sau lần này (GDD `LVL-6`: popup liên tiếp, thẻ rút lại sau mỗi lựa chọn). Gameplay đã đặt `Time.timeScale = 0` và chuyển `UIState.LevelPopUp` |
-| Hành động UI | `LevelUpController.Instance.Choose(int index)`; chỉ một lần mỗi lần hiện. UI nên khóa nút ~0,4 s sau khi hiện để tránh bấm nhầm khi đang giữ chuột bắn |
-| Đóng | `k_LevelUpClosed`; còn cấp chờ thì `k_LevelUpShown` tiếp ngay |
+| Hành động UI | `LevelUpController.Instance.Choose(int index)`. Gameplay tự chống chọn hai lần: chỉ lần gọi đầu được áp, click trong 0,4 s đầu sau khi hiện bị bỏ qua; UI không cần khóa riêng |
+| Đóng | Còn cấp chờ: `k_LevelUpShown` phát lại ngay với thẻ mới, không có `k_LevelUpClosed` ở giữa. Hết hàng đợi: `k_LevelUpClosed` (không payload), gameplay chạy lại |
 | Lỗi | `Choose` với index sai hoặc gọi hai lần: bỏ qua, log warning |
-| Reset | Bắt đầu lượt mới xóa hàng đợi |
+| Không có thẻ | Pool rỗng thì không hiện popup, gameplay chạy tiếp (GDD P36) |
+| Pause, Game Over | Popup chỉ mở khi đang chơi (`InGameHub`); lên cấp lúc Pause thì mở khi chơi lại; Game Over xóa hàng đợi. `Esc` không có tác dụng trong popup |
+| Reset | Bắt đầu lượt mới (Retry, map khác) xóa hàng đợi |
 
-`UpgradeChoice` (struct, chỉ đọc):
+`UpgradeChoice` (readonly struct, Có):
 
 | Field | Kiểu | Ghi chú |
 | --- | --- | --- |
 | `ItemId` | string | `main`, `W01`..`W06`, `T01`..`T12` |
-| `ItemName` | string | Tên hiển thị (tiếng Anh, text cứng) theo GDD R3: Water Gun, Splash Boomerang, Water Orb, Bubble Aura, Splash Chain, Water Blade, Water Bomb; Tome hiển thị là Sticker (tên từng Sticker giữ tên Tome) |
+| `ItemName` | string | `DisplayName` trong catalog. Hiện code còn tên cũ (Pistol, Boomerang, Fireball...); tên theo GDD R3 / R6 (Water Gun, Splash Boomerang, Eraser, Water Zone, Splash Chain, Erasing Hand, Water Balloon) đổi ở commit đổi tên. Tome hiển thị là Sticker |
 | `Category` | enum `UpgradeCategory` | `NewWeapon`, `WeaponUpgrade`, `NewTome`, `TomeUpgrade` |
 | `CurrentLevel` | int | 0 nếu chưa có |
-| `NextLevel` | int | |
+| `NextLevel` | int | `CurrentLevel + 1` |
+| `HasAttribute` | bool | `false` với thẻ nhận vũ khí mới (không có thuộc tính) |
 | `Attribute` | `StatType` | Thuộc tính tăng (Weapon: rút sẵn khi tạo thẻ; Tome: stat của Tome) |
-| `CurrentValue` | float | Giá trị đã tính trước khi chọn |
-| `NewValue` | float | Giá trị đã tính sau khi chọn |
+| `CurrentValue` | float | Giá trị đã tính trước khi chọn. Vũ khí: stat cuối (stat nhịp là nhịp đánh, giây; stat đếm là số nguyên). Tome: tổng mức tăng của chính Tome |
+| `NewValue` | float | Như trên, sau khi chọn |
+| `IsPercentValue` | bool | Giá trị là phần trăm dạng 0.1 = 10% (Tome %) |
 | `Description` | string | |
 | `IsNew` | bool | `Category` là New |
 

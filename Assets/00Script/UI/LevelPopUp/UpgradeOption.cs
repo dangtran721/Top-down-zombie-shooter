@@ -3,48 +3,58 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// One card button of the level-up popup. Shows the data of an UpgradeChoice as text; placeholder until the new
+// popup design (docs/UI-Design.md)
 public class UpgradeOption : MonoBehaviour
 {
     [SerializeField] Button _button;
     [SerializeField] TextMeshProUGUI _text;
-    UpgradeStats _stats;
-    Type _upgradeType;
-    Action<UpgradeStats> _onClick;
 
+    int _index;
+    Action<int> _onClick;
 
-    public void Bind(UpgradeStats stats, Action<UpgradeStats> onClick)
+    void Awake()
     {
-        _stats = stats;
-        _text.text = _stats.DisplayName;
-        _upgradeType = _stats.UpgradeType;
+        _button.onClick.AddListener(Clicked);
+    }
+
+    void OnDestroy()
+    {
+        _button.onClick.RemoveListener(Clicked);
+    }
+
+    public void Bind(UpgradeChoice choice, int index, Action<int> onClick)
+    {
+        _index = index;
         _onClick = onClick;
-        _button.onClick.RemoveAllListeners();
-        _button.onClick.AddListener(this.OnClick);
+        _text.text = Describe(choice);
+    }
 
-    }
-    void OnClick()
+    void Clicked()
     {
-        _onClick?.Invoke(_stats);
-        this.Picked();
+        _onClick?.Invoke(_index);
     }
-    void Picked()
+
+    static string Describe(UpgradeChoice choice)
     {
-        switch (_upgradeType)
+        switch (choice.Category)
         {
-            case Type.DashCoolDown:
-                EventBus.Instance.NotifyFloat(EventKeys.k_ReduceDashCoolDown, 0.05f);
-                break;
-            case Type.Damage:
-                EventBus.Instance.NotifyFloat(EventKeys.k_AddDmg, 1f);
-                break;
-            case Type.MaxHp:
-                EventBus.Instance.NotifyFloat(EventKeys.k_AddMaxHp, 0.1f);
-                break;
-            case Type.FullHp:
-                EventBus.Instance.Notify(EventKeys.k_FullHp);
-                break;
-                
+            case UpgradeCategory.NewWeapon:
+                return $"NEW  {choice.ItemName}\n{choice.Description}";
+            case UpgradeCategory.NewTome:
+                return $"NEW  {choice.ItemName}\n{choice.Attribute} {FormatValue(choice, choice.NewValue)}";
+            default:
+                return $"{choice.ItemName}  Lv {choice.CurrentLevel} > {choice.NextLevel}\n" +
+                    $"{choice.Attribute} {FormatValue(choice, choice.CurrentValue)} > " +
+                    FormatValue(choice, choice.NewValue);
         }
     }
-   
+
+    // Tome cards carry the Tome's total bonus, weapon cards the stat itself
+    static string FormatValue(UpgradeChoice choice, float value)
+    {
+        if (choice.IsPercentValue) return $"+{value * 100f:0.#}%";
+        bool isTome = choice.Category == UpgradeCategory.NewTome || choice.Category == UpgradeCategory.TomeUpgrade;
+        return isTome ? $"+{value:0.##}" : value.ToString("0.##");
+    }
 }

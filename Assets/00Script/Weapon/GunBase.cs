@@ -40,6 +40,10 @@ public abstract class GunBase : MonoBehaviour
         // Main Weapon giữ một WeaponRuntime suốt lượt (GDD WPN-4)
         PlayerController player = this.GetComponentInParent<PlayerController>();
         _mainWeapon = PlayerBuild.GetOrAdd(player.gameObject).Build.MainWeapon;
+        // Only so level-up cards show real values; shooting still passes the base values of the held form
+        _mainWeapon.SetBase(StatType.Damage, Stats.dmg);
+        _mainWeapon.SetBase(StatType.ProjectileSpeed, Stats.bulletSpeed);
+        _mainWeapon.SetBaseInterval(Stats.atkSpeed);
         _timer.SetReady(this.GetInterval());
         Damage = Stats.dmg;
     }
