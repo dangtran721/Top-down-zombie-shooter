@@ -21,8 +21,13 @@ public abstract class EnemyController : MonoBehaviour
     [SerializeField] public bool MovementLocked = false;
 
     float _nextContactDamageTime;
+    float _emergingEndTime;
     Transform _targetTransform;
     DamageReceiverControl _target;
+
+    // Rising out of the ink: stands still, takes damage, deals none (GDD SPW-6). Scaled time, so pause and popups
+    // stop it; animation never decides when it ends (TDD 6-EMERGE)
+    public bool IsEmerging => Time.time < _emergingEndTime;
 
     // chia phe:
     protected Faction _from = Faction.Enemy;
@@ -51,11 +56,19 @@ public abstract class EnemyController : MonoBehaviour
         this.UpdateAnimation();
     }
 
+    // EnemySpawner calls this on every spawn: 0 for off-camera spawns, which also clears a pooled leftover
+    public void BeginEmerging(float seconds)
+    {
+        _emergingEndTime = Time.time + Mathf.Max(0f, seconds);
+    }
+
     // Hits the player once per interval while it stays in attack range; colliders do not need to touch
     // (GDD CMB-2, P08). Scaled time, so pause and popups stop the rhythm
+    // The first frame after emerging checks range like any other frame, so a player standing on the enemy is hit
+    // once right away (GDD SPW-6)
     void TryContactDamage()
     {
-        if (Time.time < _nextContactDamageTime) return;
+        if (this.IsEmerging || Time.time < _nextContactDamageTime) return;
         Vector2 offset = PlayerPos.position - this.transform.position;
         // _enemyAtkRange holds a squared distance (old prefab data): the same zone where the enemy stops
         if (offset.sqrMagnitude >= _enemyAtkRange) return;
@@ -85,7 +98,13 @@ public abstract class EnemyController : MonoBehaviour
 
     protected virtual void ChasingPlayer()
     {
+        // Knockback still pushes an emerging enemy; it stands still again once the push ends
         if (MovementLocked) return;
+        if (this.IsEmerging)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
         Vector2 dir = PlayerPos.position - this.transform.position;
         rb.linearVelocity = dir.normalized * _enemySpeed;
 

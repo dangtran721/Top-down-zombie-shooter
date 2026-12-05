@@ -145,6 +145,11 @@ public class ZombieBoss : EnemyController
 
     IEnumerator RandomSkills()
     {
+        // Skills start only after the boss has finished emerging (TDD 6-EMERGE)
+        while (this.IsEmerging)
+        {
+            yield return null;
+        }
         while (true)
         {
             yield return new WaitForSeconds(4f);

@@ -15,7 +15,8 @@ public class EnemySpawner : MonoBehaviour
     {
         _enemyHP = this.GetComponent<EnemyHPBarSpawner>();
     }
-    public void SpawnEnemy(int rand, Vector3 SpawnPos, Transform PlayerPos, bool isPhasing = false)
+    public void SpawnEnemy(int rand, Vector3 SpawnPos, Transform PlayerPos, bool isPhasing = false,
+        float emergingSeconds = 0f)
     {
         GameObject enemy = ObjectPooling.Instant.GetObjects(_enemyList[rand]);
         SpawnPos = ToValidSpawn(SpawnPos);
@@ -24,10 +25,13 @@ public class EnemySpawner : MonoBehaviour
         ObstaclePhasing.Apply(enemy, isPhasing);
         FlowFieldSteering.Ensure(enemy);
         enemy.transform.parent = this.transform;
+        // Emerging is set before activation so OnEnable logic (boss skills) already sees it
+        bool hasController = enemy.TryGetComponent<EnemyController>(out var ctrl);
+        if (hasController) ctrl.BeginEmerging(emergingSeconds);
         enemy.gameObject.SetActive(true);
         EventBus.Instance.Notify(EventKeys.k_EventSpawnUpdate);
 
-        if (enemy.TryGetComponent<EnemyController>(out var ctrl))
+        if (hasController)
         {
             ctrl.PlayerPos = PlayerPos;
         }
@@ -49,10 +53,14 @@ public class EnemySpawner : MonoBehaviour
         // Boss đi vòng vật cản như quái thường (GDD P31 Provisional)
         FlowFieldSteering.Ensure(MiniBoss);
         MiniBoss.transform.parent = this.transform;
+        bool hasController = MiniBoss.TryGetComponent<EnemyController>(out var ctrl);
+        // Boss Warning / Emerging at Boss Gates comes with Hybrid Spawning step 6; set before activation
+        // because ZombieBoss starts its skill loop in OnEnable
+        if (hasController) ctrl.BeginEmerging(0f);
         MiniBoss.gameObject.SetActive(true);
         EventBus.Instance.Notify(EventKeys.k_EventSpawnUpdate);
 
-        if (MiniBoss.TryGetComponent<EnemyController>(out var ctrl))
+        if (hasController)
         {
             ctrl.PlayerPos = PlayerPos;
         }

@@ -47,6 +47,9 @@ public class SpawnConfig : ScriptableObject
     [Tooltip("Off-camera tries, one camera side each, before the spawn turn is skipped")]
     [Range(1, 4)]
     [SerializeField] int _offCameraAttempts = 4;
+    [Tooltip("Seconds a River or Puddle enemy spends rising before it moves or hurts (GDD SPW-6, B51, trial)")]
+    [Min(0f)]
+    [SerializeField] float _emergingSeconds = 0.5f;
 
     static SpawnConfig _default;
 
@@ -67,6 +70,7 @@ public class SpawnConfig : ScriptableObject
     public int PuddleWeight => _puddleWeight;
     public float MaxSpawnDistance => _maxSpawnDistance;
     public int OffCameraAttempts => _offCameraAttempts;
+    public float EmergingSeconds => _emergingSeconds;
 
     // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
     public static SpawnConfig Default

@@ -55,12 +55,15 @@ public class SpawnerControl : MonoBehaviour
         }
         // Cap first: a full map skips the turn before picking a place or a type (TDD 6-SPAWN).
         // No valid place also skips the turn without counting an enemy
-        if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy && this.TryPickSpawnPosition(out Vector3 spawnPos))
+        if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy
+            && this.TryPickSpawnPosition(out Vector3 spawnPos, out SpawnSource source))
         {
             _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
             rand = _spawnRate.RandEnemyNumber;
             bool isPhasing = _spawnerStats.CurrentWave >= k_PhasingStartWave && Random.value < k_PhasingChance;
-            _enemySpawner.SpawnEnemy(rand, spawnPos, _playerPos, isPhasing);
+            // River and Puddle enemies rise out of the ink; off-camera ones do not (GDD SPW-5, SPW-6)
+            float emergingSeconds = source == SpawnSource.OffCamera ? 0f : _spawnerStats.Config.EmergingSeconds;
+            _enemySpawner.SpawnEnemy(rand, spawnPos, _playerPos, isPhasing, emergingSeconds);
             _spawnerStats.EnemyCount++;
         }
 
@@ -73,8 +76,9 @@ public class SpawnerControl : MonoBehaviour
     }
 
     // Hybrid spawning (GDD SPW-5, TDD 6-SPAWN): roll Off-camera / River / Puddle by weight (B48)
-    bool TryPickSpawnPosition(out Vector3 position)
+    bool TryPickSpawnPosition(out Vector3 position, out SpawnSource source)
     {
+        source = SpawnSource.OffCamera;
         MapRuntime map = MapRuntime.Active;
         if (map == null)
         {
@@ -87,12 +91,13 @@ public class SpawnerControl : MonoBehaviour
         bool hasRiver = map.TryGetRiverSpawn(view, _playerPos.position, config.MaxSpawnDistance, out Vector2 riverPos);
         // Spawn Puddles come with Hybrid Spawning step 5; until then the River takes the whole in-camera share
         const bool hasPuddle = false;
-        SpawnSource source = RollSource(config, hasRiver, hasPuddle);
+        source = RollSource(config, hasRiver, hasPuddle);
         if (source == SpawnSource.River)
         {
             position = riverPos;
             return true;
         }
+        source = SpawnSource.OffCamera;
         return this.TryGetOffCameraSpawn(map, view, config.OffCameraAttempts, out position);
     }
 
