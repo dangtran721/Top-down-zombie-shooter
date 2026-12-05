@@ -5,6 +5,7 @@ File này dành cho agent (Claude, Codex...), không phải tài liệu thiết 
 ## Quy tắc riêng (nạp sẵn)
 Chỉ ghi điều agent phải biết ở mọi session của dự án này. Giữ ngắn; thứ chỉ cần khi làm một việc cụ thể thì để ở mục dưới.
 
+- Nguồn gốc: Kế thừa · Source: code cũ của chính repo này (các commit trước 2026-12) · Baseline: `3406586` (2025-10-10, commit cuối trước 2026-12)
 - Unity 6000.3.30f1, URP 2D, một scene `Assets/Scenes/NewScene.unity`; map là prefab Instantiate / Destroy. Code ở `Assets/00Script` (bỏ qua `CallBackTest`).
 - Code dùng Input Manager cũ; tên event của `EventBus` lấy từ `EventKeys`, không gõ chuỗi.
 - Luật gameplay không tự chốt: chỗ thiếu hoặc code khác GDD thì thêm dòng P vào `docs/GDD.md` và hỏi user.
