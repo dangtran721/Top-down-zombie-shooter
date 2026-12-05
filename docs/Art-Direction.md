@@ -9,6 +9,7 @@ Trạng thái: **Designed**; chưa có asset production nào trong Unity.
 - `~/Personal/Just Survive Scribble Art Atlas.png`: concept; không phải sprite sheet production, không suy ra mechanic. Rifle trong atlas đã bị thay (GDD R2.10).
 - Sprite sheet quái sáp màu trong `JustSurvive_Art/02_Characters/`: tham chiếu nét và cách tô.
 - Gói art mang tên cũ JUST SURVIVE!; nét vẽ và cách tô vẫn là chuẩn, chỉ branding và chủ đề (mực / nước) đổi.
+- Đặc tả production chi tiết (Queued): quái và boss ở `docs/Enemy-Art-Spec/`; môi trường map ở `docs/Map-Art-Spec/`. Mục 3, 6 dưới đây là định hướng; chi tiết từng con, từng vật ở hai thư mục đó.
 
 ## 1. Branding
 - Tên game: **INK PANIC!** (GDD R3). Tên cũ JUST SURVIVE! chỉ còn trong lịch sử.

@@ -79,6 +79,7 @@ Sticker là tên hiển thị của Tome; giữ ID Tome và modifier.
 
 ## 2. World asset (theo `docs/Art-Direction.md`, ID đề xuất mới)
 Chưa có trong đặc tả UI v1.1; thêm để Asset Production Agent có một nguồn. Kích thước chốt sau pilot Hero.
+Đặc tả chi tiết và ID con: quái, boss, VFX quái ở `docs/Enemy-Art-Spec/` (G03, G04, G05, G11–G13); môi trường ở `docs/Map-Art-Spec/` (A01 nền giấy, A05 thumbnail, G01, G02, G07, G10, G14, G15; tiến độ ở `09-Production-Manifest.md`). Cả hai đang Queued.
 
 | ID | Output | Cách làm | Trạng thái | Nguồn / ghi chú |
 | --- | --- | --- | --- | --- |
@@ -91,6 +92,12 @@ Chưa có trong đặc tả UI v1.1; thêm để Asset Production Agent có mộ
 | G07 | Vật cản theo theme (cây, đá, tàn tích, tường) | Static | Modify | Từ concept trong Art Atlas |
 | G08 | Item: sao, hồi máu | Static + tween | New | |
 | G09 | Water Jet (dash), giọt rỉ khi thua | Particle / procedural | New | |
+| G10 | Boss Gate: base, swirl, warning, emergence | Sprite / animation | New (đề xuất) | GDD `SPW-7`; `docs/Map-Art-Spec/03` |
+| G11 | VFX quái trồi lên (Emerging) | Sprite / particle | New (đề xuất) | GDD `SPW-6`; `docs/Enemy-Art-Spec/06` |
+| G12 | Telegraph skill boss (tròn, đường, quạt, tròn nhắm) | Shape / mask, gen hoặc procedural | Pending | Chờ skill boss (P30) |
+| G13 | Bóng quái, boss | Static | New (đề xuất) | |
+| G14 | Ink Stain (nhỏ, vừa, lớn) | Static | New (đề xuất) | `docs/Map-Art-Spec/02` |
+| G15 | Ground tile, patch theo map | Static, tileable | New (đề xuất) | `docs/Map-Art-Spec/04`, `05` |
 
 ## 3. Obsolete khi asset mới vào scene
 Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
