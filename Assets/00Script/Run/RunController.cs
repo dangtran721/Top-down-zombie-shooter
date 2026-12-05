@@ -17,6 +17,7 @@ public class RunController : MonoBehaviour
     public float SurvivalSeconds { get; private set; }
     public int Kills { get; private set; }
     public bool IsRunning => _isRunning;
+    public string MapId => GetMapId(_mapIndex);
     // Kết quả lượt vừa chết; null khi đang chơi hoặc đã rời Game Over
     public RunResult LastResult { get; private set; }
 

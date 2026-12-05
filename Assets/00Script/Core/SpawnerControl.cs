@@ -9,6 +9,9 @@ public class SpawnerControl : MonoBehaviour
     SpawnerModifier _spawnerModifier;
     EnemySpawner _enemySpawner;
     // Đợt boss (GDD SPW-3, SPW-4): wave theo thời gian; giữ giá trị trước đợt để khôi phục khi hết đợt
+    // Quái xuyên vật cản: từ wave này, tỉ lệ mỗi lần spawn (GDD B41, giá trị thử; P29)
+    const int k_PhasingStartWave = 5;
+    const float k_PhasingChance = 0.1f;
     bool _isBossWave;
     bool _hasPendingBossSpawn;
     int _savedMaxEnemy;
@@ -48,7 +51,8 @@ public class SpawnerControl : MonoBehaviour
         if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy)
         {
             // Spawn enemy:
-            _enemySpawner.SpawnEnemy(rand, _getSpawnPos.SpawnPos, _playerPos);
+            bool isPhasing = _spawnerStats.CurrentWave >= k_PhasingStartWave && Random.value < k_PhasingChance;
+            _enemySpawner.SpawnEnemy(rand, _getSpawnPos.SpawnPos, _playerPos, isPhasing);
 
             // Counting:
             _spawnerStats.EnemyCount++;

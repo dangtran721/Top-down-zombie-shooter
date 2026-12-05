@@ -31,6 +31,12 @@ public class BulletDamageSender : DamageSenderControl
 
     protected void OnTriggerEnter2D(Collider2D collision)
     {
+        // Đạn Main Weapon và cây của boss bị vật cản chặn (GDD WPN-8, P17, P31 Provisional)
+        if (collision.TryGetComponent<Obstacle>(out _))
+        {
+            this.gameObject.SetActive(false);
+            return;
+        }
         if (collision.gameObject.TryGetComponent<DamageReceiverControl>
         (out DamageReceiverControl a))
         {

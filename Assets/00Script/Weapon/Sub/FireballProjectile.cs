@@ -42,8 +42,11 @@ public class FireballProjectile : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (!WeaponHit.IsEnemy(other, out _)) return;
-        this.Explode();
+        // Chạm vật cản thì nổ tại chỗ (GDD P17 Provisional)
+        if (other.TryGetComponent<Obstacle>(out _) || WeaponHit.IsEnemy(other, out _))
+        {
+            this.Explode();
+        }
     }
 
     void Explode()

@@ -99,6 +99,8 @@ public static class Placeholder
         body.bodyType = RigidbodyType2D.Kinematic;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         body.interpolation = RigidbodyInterpolation2D.Interpolate;
+        // Kinematic mặc định không nhận trigger với collider tĩnh (vật cản); Fireball cần để nổ khi chạm vật cản
+        body.useFullKinematicContacts = true;
 
         return template.AddComponent<T>();
     }

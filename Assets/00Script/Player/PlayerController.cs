@@ -35,6 +35,8 @@ public class PlayerController : MonoBehaviour
     void Awake()
     {
         _rigi = this.GetComponent<Rigidbody2D>();
+        // Dash nhanh không được xuyên vật cản giữa hai bước physics (GDD NAV-1)
+        _rigi.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         _trailRenderer = this.GetComponent<TrailRenderer>();
         this.GetPositionOnSprite();
 
@@ -45,6 +47,13 @@ public class PlayerController : MonoBehaviour
         _stats = PlayerStats.GetOrAdd(this.gameObject);
         _stats.SetBase(StatType.MoveSpeed, _playerSpeed);
         _stats.SetBase(StatType.DashCooldown, _dashCoolDown);
+    }
+    void Start()
+    {
+        // Vật cản, flow field của map này; bị hủy cùng map (GDD MAP-1, NAV)
+        Bounds bounds = _spriteBG.GetComponent<SpriteRenderer>().bounds;
+        string mapId = RunController.Instance != null ? RunController.Instance.MapId : "unknown";
+        MapRuntime.Create(this.transform.root, this.transform, bounds, mapId);
     }
     void OnEnable()
     {
