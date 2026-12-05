@@ -101,7 +101,6 @@ public abstract class EnemyController : MonoBehaviour
             b.takeDamage(_enemyRealDmg);
 
             AudioManager.Instance.GetSound("ZombieDealDamage");
-            UIManager.Instance.HpUpdate(b.Hp, b.MaxHp);
         }
 
         //Nếu Bullet luôn có script BulletBase 

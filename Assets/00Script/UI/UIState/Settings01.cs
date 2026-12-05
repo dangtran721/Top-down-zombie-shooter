@@ -18,7 +18,7 @@ public class Settings01 : MonoBehaviour
    
     void BackClicked()
     {
-        UIStateMain.Instance.SwitchState(UIState.Back);
+        UIStateMain.Instance.Back();
     }
 
     void LoadValue()

@@ -8,22 +8,25 @@ public class SpawnMap : MonoBehaviour
    [SerializeField] public GameObject TempMap;
     [SerializeField] GameObject[] MapPrefaps;
 
+    // Map chưa có prefab là map khóa (GDD FLW-1)
+    public bool IsMapReady(int index)
+    {
+        return index >= 0 && index < MapPrefaps.Length && MapPrefaps[index] != null;
+    }
+
     void MapSpawner(object[] data)
     {
-        if (MapPrefaps[(int)data[0]] == null)
+        if (!this.IsMapReady((int)data[0]))
         {
-            Debug.Log("This map is not ready");
+            Debug.LogWarning("This map is not ready");
             return;
         }
 
-        if (MapPrefaps[(int)data[0]] != null)
-        {
-            TempMap = Instantiate(MapPrefaps[(int)data[0]]);
-            TempMap.SetActive(true);
-            EventBus.Instance.Notify(EventKeys.k_ResetMap);
-            // mở nhạc theo số map:
-            EventBus.Instance.Notify(EventKeys.k_MapMusic,(int)data[0]);
-        }
+        TempMap = Instantiate(MapPrefaps[(int)data[0]]);
+        TempMap.SetActive(true);
+        EventBus.Instance.Notify(EventKeys.k_ResetMap);
+        // mở nhạc theo số map:
+        EventBus.Instance.Notify(EventKeys.k_MapMusic,(int)data[0]);
     }
      void OnEnable()
     {

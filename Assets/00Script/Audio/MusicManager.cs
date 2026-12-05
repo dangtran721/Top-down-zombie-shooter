@@ -16,11 +16,8 @@ public class MusicManager : MonoBehaviour
     }
     void MainMenu()
     {
-        if (UIStateMain.Instance.CurrentState != UIState.InGameHub &&
-        UIStateMain.Instance.CurrentState != UIState.Paused &&
-        UIStateMain.Instance.CurrentState != UIState.GameOver &&
-        UIStateMain.Instance.CurrentState != UIState.LevelPopUp &&
-        !_isMenuMusicOn)
+        // Settings mở từ Pause vẫn giữ nhạc map
+        if (!UIStateMain.Instance.IsInRun && !_isMenuMusicOn)
 
         {
             AudioManager.Instance.PlayMusic("MenuMusic", 2f);

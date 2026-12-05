@@ -4,12 +4,18 @@ using UnityEngine.UI;
 public class Paused : MonoBehaviour
 {
     [SerializeField] Button _resumed,_mainmenu;
+    [SerializeField] Button _settings;
     
 
     void Start()
     {
         _resumed.onClick.AddListener(ResumedClicked);
         _mainmenu.onClick.AddListener(MainMenuClicked);
+        // Nút Settings chưa có trong scene thì Pause chỉ còn Resume, Main Menu
+        if (_settings != null)
+        {
+            _settings.onClick.AddListener(SettingsClicked);
+        }
         
     }
     void Update()
@@ -21,7 +27,6 @@ public class Paused : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Debug.Log("ESC");
             this.PausedHub();
         }
 
@@ -31,7 +36,6 @@ public class Paused : MonoBehaviour
         if (UIStateMain.Instance.CurrentState == UIState.InGameHub)
         {
             UIStateMain.Instance.SwitchState(UIState.Paused);
-            Debug.Log("Paused");
             Time.timeScale = 0;
         }
         else if (UIStateMain.Instance.CurrentState == UIState.Paused)
@@ -56,6 +60,11 @@ public class Paused : MonoBehaviour
         UIStateMain.Instance.SwitchState(UIState.MainMenu);
         Time.timeScale = 1;
     }
+    // Back trong Settings sẽ quay lại Pause
+    void SettingsClicked()
+    {
+        UIStateMain.Instance.SwitchState(UIState.Settings);
+    }
     void ResumedClicked()
     {
         UIStateMain.Instance.SwitchState(UIState.InGameHub);
@@ -73,7 +82,6 @@ public class Paused : MonoBehaviour
     {
         // check 1 trước lần xem có bật update k 
         // mục tiêu là k để update liên tục => tối ưu
-        Debug.Log("enable");
         UIStateMain.Instance.OnStateChanged += EnableCheck;
         EnableCheck(UIStateMain.Instance.CurrentState);
     }

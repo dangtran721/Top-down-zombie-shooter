@@ -25,7 +25,6 @@ public class CrossHairController : MonoBehaviour
     void CursorInvisible(UIState state)
     {
         bool ingame = state == UIState.InGameHub;
-        Debug.Log("ingame: " + ingame);
         Cursor.visible = !ingame;
         _sr.enabled = ingame;
     }

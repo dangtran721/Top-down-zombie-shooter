@@ -1,6 +1,6 @@
 # Project Status – INK PANIC! (Top-down Zombie Shooter)
 
-Cập nhật: 2026-12-06 · Build: chưa có build; `main` @ `383aeac` + 17 file UI chưa commit (chờ thống nhất ownership) · Theo GDD v2.4 Draft (R2.09, R2.10, R3, R4, R5), TDD v2.0, `docs/UI-Contract.md` v0.4, `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0
+Cập nhật: 2026-12-06 · Build: chưa có build; `main` sau commit tiếp quản 17 file sửa dở (2026-12-06) · Theo GDD v2.4 Draft (R2.09, R2.10, R3, R4, R5), TDD v2.0, `docs/UI-Contract.md` v0.4, `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0
 
 ## 0. Tóm tắt
 - **As-built (Implemented, đã commit):** game v1.x + stat/modifier (Batch 02) + vũ khí W01–W06, Main Weapon bắn lần lượt, knockback (Batch 03) + Tome, BuildState (Batch 04) + nền Powered theo vũ khí (Batch 06, kích hoạt bằng F6) + map, vật cản, flow field, quái xuyên vật cản (Batch 07a) + Boss Definition / Registry (Batch 08 nền) + Run Statistics, leaderboard Mock (Batch 09). Chưa có Upgrade Pool nên Sub Weapon và Tome chỉ nhận được bằng phím thử F1–F5 (Editor / Development Build).
@@ -30,9 +30,9 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 04: `TomeDefinition`, `TomeCatalog` (12 Tome, B34 Provisional), `TomeRuntime`, `BuildState` (1+3+3, không thay thế, `CreateSnapshot`), `PlayerBuild` | Xong (code) | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 04: reset build khi bắt đầu lượt | Xong nhờ `PlayerBuild` nằm trên Player (bị Destroy mỗi lượt) | Play Mode Pending (Retry) | 2026-12-04 |
 | Batch 05: Upgrade Pool, Level Up nhiều cấp (`LVL-6`) | Chưa làm. Không file nào trong `UI/LevelPopUp/*` đang sửa dở; phần logic (`UpgradePool`, `LevelUpController`) làm được, báo UI qua C# event (ngoại lệ ở UI-Contract) thay vì thêm key vào `EventKeys.cs`. Popup thật thuộc UI | — | — |
-| Batch 06: `StarPowerController` (đếm sao, kích hoạt, refresh) thay `SwitchWeapon`, bỏ đổi Rifle | Chặn: `SwitchWeapon.cs`, `LittleStar.cs`, `EventKeys.cs` sửa dở chưa commit, chờ thống nhất ownership. Hiện game vẫn đổi sang Rifle khi đủ 20 sao (code cũ) | — | — |
+| Batch 06: `StarPowerController` (đếm sao, kích hoạt, refresh) thay `SwitchWeapon`, bỏ đổi Rifle | Chưa làm; không còn bị chặn (bộ đếm sao đã chuyển vào `SwitchWeapon`, commit `fdc603b`). Hiện game vẫn đổi sang Rifle khi đủ 20 sao (code cũ) | — | — |
 | Batch 07a: `MapRuntime`, `NavGrid` flow field, vật cản placeholder theo Map ID (B40), quái đi vòng vật cản, quái xuyên vật cản (từ wave 5, 10%; B41 thử), spawn kẹp trong map và ngoài vật cản (P07 (b)), đạn Pistol / cây boss bị chặn, Fireball nổ khi chạm vật cản, player Continuous collision | Xong (code), commit `383aeac`; layout là placeholder, chưa phải map thiết kế | Compile Passed (15:35, 2026-12-04); Play Mode Pending | 2026-12-05 |
-| Batch 07b: Hybrid Spawning v3 (GDD `SPW-5..7`, TDD 6-SPAWN, 6-EMERGE, 6-BOSSGATE): Off-camera / River / Puddle, Emerging, Boss Gate | Designed (đã duyệt), chưa làm. Bước 2–3 (giới hạn quái trước, Off-camera, ô sông R1) làm được ngay; bước 4, 6 chặn bởi ownership `EnemyController.cs`; bước 5 cần vũng trên map thử | — | 2026-12-06 |
+| Batch 07b: Hybrid Spawning v3 (GDD `SPW-5..7`, TDD 6-SPAWN, 6-EMERGE, 6-BOSSGATE): Off-camera / River / Puddle, Emerging, Boss Gate | Designed (đã duyệt), chưa làm. Bước 2–3 (giới hạn quái trước, Off-camera, ô sông R1) làm được ngay; bước 4, 6 sửa `EnemyController.cs` (đã thuộc Gameplay); bước 5 cần vũng trên map thử | — | 2026-12-06 |
 | Batch 07c: map production (biên sông, Spawn Puddle, Boss Gate, vật cản thật trên Jungle, Desert), `MapDefinition` (Map ID, Boss Pool riêng) | Chưa làm: cần asset map (user / UI & Art Agent), P34 | — | — |
 | Batch 08: `BossDefinition`, `BossCatalog` (boss hiện có = B01), `BossRegistry` (xuất hiện, HP, chết, báo hiệu skill, nhiều boss), chọn boss ngẫu nhiên trong pool, thưởng boss theo definition (100 EXP, 5 sao; B15 thử) | Xong (code); pool chung mọi map tới Batch 07 | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 08: Enemy Definition, boss / skill mới, Boss Pool theo map | Chưa làm (catalog chờ P29, P30; pool theo map chờ Batch 07c). Quái xuyên vật cản đã có ở Batch 07a | — | — |
@@ -42,10 +42,10 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 10: tích hợp, đo WebGL | Chưa làm | — | — |
 | Batch 11: Spine pilot (Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig; TDD 6-ANIM-BACKEND) | Chưa làm. Chặn: Spine license / version (Pending, user); asset pilot | — | — |
 | Batch 12: Quality Low / High (GDD D17, TDD 7-QUALITY), culling, Hybrid Animation LOD (6-ANIM-LOD, 6-CULL); benchmark 5 chế độ × 6 mức | Designed, thông số Provisional (enter 100 / exit 80, R0 40% / R1 80%, 30 Hz, 15 FPS, budget 3 ms p95). Chưa làm, chưa có số đo. Phụ thuộc Batch 11, build WebGL, màn Settings (UI) | — | 2026-12-06 |
-| `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chặn: `EnemyController.cs` sửa dở chưa commit, chờ thống nhất ownership | — | — |
+| `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm) | Chưa làm; `EnemyController.cs` đã thuộc Gameplay, không còn bị chặn | — | — |
 | `SPW-3`, `SPW-4` đợt boss: spawn đủ boss một lần đầu đợt, không hồi sinh, boss sống ở lại, hết đợt khôi phục giới hạn quái và nhịp spawn trước đợt | Xong (code). Hệ quả đọc theo câu chữ: bước tăng nhịp và tăng giới hạn quái trong wave boss bị bỏ khi khôi phục | Compile Passed; Play Mode Pending | 2026-12-04 |
 | v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
-| UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Đang làm (UI Agent, chưa commit; UI đã chuyển sang session khác, chờ thống nhất ownership 17 file). `Start01`, `GameOver` tự tìm `SpawnMap`, `SpawnerStats` khi ô trống; nút Settings của Pause, text wave của Game Over chưa có trong scene | Compile 10:26 (UI Agent); bản tự tìm tham chiếu: Compile Pending | 2026-12-04 |
+| UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Code xong, đã commit (`fdc603b` bộ đếm sao, commit flow UI kế tiếp); Gameplay tiếp quản 17 file (user giao 2026-12-06), đã review, không thấy lỗi logic. Scene chưa sửa: nút Quit còn trong Main Menu (không còn listener), dòng `_entries` state 6 (Back cũ) trỏ Main Menu, chưa có nút Settings của Pause và text wave của Game Over. `Start01`, `GameOver` tự tìm `SpawnMap`, `SpawnerStats` khi ô trống; nút Settings của Pause, text wave của Game Over chưa có trong scene | Compile Passed (DLL 15:35 ngày 2026-12-04 mới hơn mọi file của đợt này, sửa lần cuối 14:24); Play Mode Pending | 2026-12-04 |
 | Branding INK PANIC! và UI Scribble Splash (R3): `docs/UI-Design.md` v1.1, `docs/Art-Direction.md` v1.0, `docs/Asset-Manifest.md` v1.0 | Designed (tài liệu). Chưa Implemented: chưa có asset, chưa dựng màn nào | Review tài liệu | 2026-12-04 |
 
 ### Cách thử Batch 03–04 khi vào được màn chơi
@@ -74,6 +74,7 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-04 13:57 | Đợt boss, Batch 09 (Run Statistics, leaderboard) | Compile Passed: `Assembly-CSharp.dll` mới (13:57:00), không có `error CS` / `warning CS` |
 | 2026-12-04 14:06 | Batch 08 nền tảng boss | Compile Passed: `Assembly-CSharp.dll` mới (14:06:17), không có `error CS` / `warning CS` |
 | 2026-12-04 15:35 | Batch 07a điều hướng, vật cản (commit `383aeac` ngày 2026-12-05) | Compile Passed: `Assembly-CSharp.dll` (15:35:01) mới hơn mọi file nguồn, có các class mới; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script` |
+| 2026-12-06 | 17 file sửa dở (UI đợt 1, bộ đếm sao) khi Gameplay tiếp quản | Đã gồm trong lần compile 15:35 ngày 2026-12-04: mọi file sửa lần cuối 14:24, DLL mới hơn, không có `error CS`. Không compile lại vì code không đổi |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.4 (implementation gap):
@@ -81,15 +82,15 @@ Code khác luật GDD v2.4 (implementation gap):
 | Vấn đề | Mức | ID liên quan | Trạng thái |
 | --- | --- | --- | --- |
 | Chưa có Upgrade Pool: Sub Weapon và Tome chỉ nhận qua phím thử; popup vẫn là 4 nâng cấp cũ gồm Full HP | Cao | `LVL-4`, `LVL-5`, `LVL-6` | Mở, Batch 05 |
-| Đủ 20 sao vẫn đổi sang Rifle (code cũ trong `SwitchWeapon`), trái `WPN-2` mới | Cao | `WPN-2`, `STP-2` | Chặn bởi file UI chưa commit (chờ ownership); Batch 06 |
+| Đủ 20 sao vẫn đổi sang Rifle (code cũ trong `SwitchWeapon`), trái `WPN-2` mới | Cao | `WPN-2`, `STP-2` | Mở, Batch 06 |
 | Star Power chỉ đổi Rifle, không cường hóa Sub Weapon; kích hoạt chồng thì coroutine cũ đổi về Pistol sớm | Trung bình | `STP-2..4`, `WPN-3` | Mở, Batch 06 |
 | Vật cản là placeholder dựng theo seed, chưa có layout thiết kế; Boss Pool chung mọi map | Trung bình | `MAP-1`, `BOS-1`, P34 | Chờ asset map |
 | Boss có Definition, `BossRegistry`, event telegraph (Batch 08 nền) nhưng Boss Pool chung mọi map, chỉ một loại boss | Trung bình | `BOS-1`, P30 | Mở, chờ Batch 07c và catalog |
 | Có Run Statistics và leaderboard (Mock) nhưng UI chưa hiển thị; chưa có ô nhập tên | Cao | `RUN`, `LDB`, `FLW-1` | Mở, UI Agent |
 | Lên nhiều cấp một lần chỉ lên 1 cấp | Trung bình | `LVL-6` | Mở, Batch 05 |
-| Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Chặn bởi `EnemyController.cs` chưa commit (chờ ownership) |
-| Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | UI Agent | Đã sửa code (tự tìm, bỏ qua ô trống); chưa compile, chưa Play Mode |
-| Quái chỉ spawn theo mép camera (`GetSpawnPos`, kẹp trong map, P07 (b)), có thể hiện trong camera khi Hero sát biên; chưa có River, Puddle, Emerging, Boss Gate; boss spawn ngay đầu đợt không cảnh báo | Trung bình | `SPW-3`, `SPW-5..7`, `MAP-1` | Mở, Batch 07b (bước 2–3 không chặn; 4, 6 chờ ownership `EnemyController`; 5 cần vũng trên map thử) |
+| Zombie chỉ gây sát thương một lần mỗi lần chạm collider | Cao | `CMB-2` | Mở; `EnemyController.cs` đã thuộc Gameplay |
+| Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | Gameplay | Đã sửa code (tự tìm, bỏ qua ô trống); Compile Passed; chưa Play Mode |
+| Quái chỉ spawn theo mép camera (`GetSpawnPos`, kẹp trong map, P07 (b)), có thể hiện trong camera khi Hero sát biên; chưa có River, Puddle, Emerging, Boss Gate; boss spawn ngay đầu đợt không cảnh báo | Trung bình | `SPW-3`, `SPW-5..7`, `MAP-1` | Mở, Batch 07b (bước 2–6 làm được; 5 cần vũng trên map thử) |
 | Settings chưa có Quality; animation là `Animator` frame-by-frame, gameplay gọi thẳng `_anim.SetBool` | Thấp | D17, TDD 6-ANIM-BACKEND | Mở, Batch 11–12 |
 | Tên hiển thị trong `WeaponCatalog`, `TomeCatalog` còn tên cũ (Pistol, Boomerang, Fireball...); hình vẫn là zombie, súng, máu (`FX Blood`) | Thấp | GDD R3, Art-Direction | Mở; đổi chuỗi khi làm UI mới, đổi hình theo `docs/Asset-Manifest.md` |
 | UI hiện tại dùng Pixel UI pack 3, 2D Gore UI, font LiberationSans: khác `docs/UI-Design.md` | Trung bình | UI-Design | Mở, chờ pilot style |
@@ -110,14 +111,17 @@ Known issues kỹ thuật (chi tiết TDD mục 8):
 | Rủi ro bất tử gần liên tục khi Dash Tome cấp cao (P25, user chấp nhận tạm) | Thấp | Theo dõi khi playtest |
 
 ## 4. Bàn giao và việc tiếp theo
-Không còn Pending thiết kế chặn phần lõi (P46 Provisional không chặn code). Blocker chính: 17 file sửa dở chưa commit (`EnemyController.cs`, `SwitchWeapon.cs`, `LittleStar.cs`, `EventKeys.cs`, `SpawnerStats.cs`, `UI/**`...) từ UI Agent cũ; UI đã chuyển sang session khác, **chờ user thống nhất ownership**. Gameplay không sửa các file này tới khi đó. Chặn: `CMB-2`, Batch 06, Batch 07b bước 4 và 6, Play Mode (scene chưa nối dây).
+Không còn Pending thiết kế chặn phần lõi (P46 Provisional không chặn code). Ownership đã giải quyết (2026-12-06): user giao 17 file sửa dở cho Gameplay vì là logic; đã review, Compile Passed, đã commit. `CMB-2`, Batch 06, Batch 07b bước 4 và 6 không còn bị chặn. Blocker còn lại: Play Mode cần user chạy Unity; scene cần user sửa trong Inspector (xóa nút Quit ở Main Menu; xóa dòng `_entries` state 6 của `UIStateMain`; thêm nút Settings cho Pause và text wave cho Game Over nếu muốn dùng ngay, code đã bỏ qua khi ô trống).
 
 Thứ tự (đã thống nhất 2026-12-06):
-- [x] Đồng bộ GDD v2.4, TDD, UI-Contract v0.4, Project Status theo Hybrid Spawning v3 và quyết định Graphics / LOD (2026-12-06, chưa commit).
-- [ ] Thống nhất ownership 17 file → compile → nối dây scene → commit.
+- [x] Đồng bộ GDD v2.4, TDD, UI-Contract v0.4, Project Status theo Hybrid Spawning v3 và quyết định Graphics / LOD (commit `8348663`).
+- [x] GDD v2.5: catalog vũ khí, Tome (commit `0d59dc3`); TDD, UI-Contract, tài liệu Art chưa đồng bộ.
+- [x] Ownership 17 file: Gameplay tiếp quản, review, Compile Passed (2026-12-06).
+- [x] Commit 17 file (2026-12-06).
+- [ ] User sửa scene (mục trên).
 - [ ] Play Mode smoke test Batch 02–09: dash đứng yên không kích hoạt; hồi chiêu tính sau dash; không mất máu khi dash; F1–F6 nhận vũ khí, Tome, Powered; ca test 07a, R2.10; Retry xóa build.
-- [ ] Batch 07b bước 2–3 và logic Batch 05 (làm được trước ownership).
-- [ ] Sau ownership: `CMB-2`, Batch 07b bước 4 và 6, Batch 06.
+- [ ] Batch 05 (Upgrade Pool, nhiều cấp), Batch 07b bước 2–3.
+- [ ] `CMB-2`, Batch 07b bước 4 và 6, Batch 06.
 - [ ] Playtest, cân bằng (P33, P05, P25, B48–B53).
 - [ ] Spine license / version (user) → Batch 11 pilot Hero + một Common Monster.
 - [ ] Build WebGL đầu tiên, đo theo TDD mục 7; benchmark animation → Batch 12 (Quality, Hybrid LOD).

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,6 +23,8 @@ public class UIManager : MonoBehaviour
     [SerializeField] TextMeshProUGUI _hpBarText, _waveCoutingText;
     [SerializeField] Image _hpBarImage, _expBarImage;
     [SerializeField] GameObject _canVasHUB;
+    [Tooltip("Các state UI hiện HUD")]
+    [SerializeField] List<UIState> _hudStates = new() { UIState.InGameHub, UIState.GameOver };
 
     protected void EventHpUpdate(object[] data)
     {
@@ -31,9 +34,10 @@ public class UIManager : MonoBehaviour
     }
     public void HpUpdate(float _currentHeal, float _playerMaxHeal)
     {
-        _hpBarText.text = (int)_currentHeal + "/" + (int)_playerMaxHeal;
+        _hpBarText.SetText("{0}/{1}", (int)_currentHeal, (int)_playerMaxHeal);
         _hpBarImage.fillAmount = _currentHeal / _playerMaxHeal;
-        _hpBarImage.color = Color.Lerp(Color.green, Color.red, _hpBarImage.fillAmount);
+        // Đầy máu là xanh, cạn máu là đỏ
+        _hpBarImage.color = Color.Lerp(Color.red, Color.green, _hpBarImage.fillAmount);
     }
     public void ExpUpdate(float _currentExp, float _playerMaxExp)
     {
@@ -42,31 +46,23 @@ public class UIManager : MonoBehaviour
     }
     public void WaveUpdate(int count)
     {
-        _waveCoutingText.text = count.ToString();
+        _waveCoutingText.SetText("{0}", count);
     }
 
-    void Deactive(object[] data)
+    void HudVisibility(UIState state)
     {
-        Debug.Log("UI Manager Deactive");
-
-        _canVasHUB.SetActive(false);
-    }
-    void Active(object[] data)
-    {
-        Debug.Log("UI Manager Active");
-        _canVasHUB.SetActive(true);
+        _canVasHUB.SetActive(_hudStates.Contains(state));
     }
     void OnEnable()
     {
         EventBus.Instance.Sub(EventKeys.k_HpUpdate, EventHpUpdate);
-        EventBus.Instance.Sub(EventKeys.k_DeactiveUIHUB, Deactive);
-        EventBus.Instance.Sub(EventKeys.k_ActiveUIHUB, Active);
+        UIStateMain.Instance.OnStateChanged += HudVisibility;
+        this.HudVisibility(UIStateMain.Instance.CurrentState);
     }
     void OnDisable()
     {
         EventBus.Instance.Unsub(EventKeys.k_HpUpdate, EventHpUpdate);
-        EventBus.Instance.Unsub(EventKeys.k_DeactiveUIHUB, Deactive);
-        EventBus.Instance.Unsub(EventKeys.k_ActiveUIHUB, Active);
+        UIStateMain.Instance.OnStateChanged -= HudVisibility;
     }
 }
 

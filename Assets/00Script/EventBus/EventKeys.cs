@@ -35,8 +35,6 @@ public static class EventKeys
     public const string k_LittleStarItemDespawn = "LittleStarItemDespawn";
 
     // UI
-    public const string k_ActiveUIHUB = "ActiveUIHUB";
-    public const string k_DeactiveUIHUB = "DeactiveUIHUB";
     public const string k_StarCountUpdate = "StarCountUpdate";
     public const string k_Show = "Show";
 }

@@ -2,18 +2,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// Giá trị số được lưu trong scene (_entries), không đánh số lại; 5 và 6 từng là Quit và Back
 public enum UIState
 {
-    MainMenu,
-    Start01,
-    Paused,
-    InGameHub,
-    Settings,
-    Quit,
-    Back,
-    GameOver,
-    LevelPopUp
-
+    MainMenu = 0,
+    Start01 = 1,
+    Paused = 2,
+    InGameHub = 3,
+    Settings = 4,
+    GameOver = 7,
+    LevelPopUp = 8
 }
 [DefaultExecutionOrder(-998)]
 public class UIStateMain : MonoBehaviour
@@ -28,6 +26,9 @@ public class UIStateMain : MonoBehaviour
     [SerializeField] UIState _defaultState = UIState.MainMenu;
    [SerializeField] UIState _currentState = UIState.Paused;
     public UIState CurrentState => _currentState;
+    UIState _previousState;
+    // Đang trong một lượt chơi (kể cả Pause và Settings mở từ Pause)
+    public bool IsInRun { get; private set; }
     [SerializeField] List<EntryUI> _entries = new();
     public Action<UIState> OnStateChanged;
     Dictionary<UIState, GameObject> dicEntries = new();
@@ -66,7 +67,6 @@ public class UIStateMain : MonoBehaviour
     public void SwitchState(UIState Next)
     {
         if (Next == _currentState) return;
-        this.UIHUBControl(Next);
         if (dicEntries.TryGetValue(_currentState, out GameObject CurrentHub))
         {
             CurrentHub.SetActive(false);
@@ -76,20 +76,18 @@ public class UIStateMain : MonoBehaviour
         {
             NextHub.SetActive(true);
         }
+        _previousState = _currentState;
         _currentState = Next;
+        if (Next == UIState.InGameHub) IsInRun = true;
+        if (Next == UIState.MainMenu) IsInRun = false;
         OnStateChanged?.Invoke(_currentState);
         EventBus.Instance.Notify(EventKeys.k_MenuMusic);
 
     }
-    //tắt UI khi k ingame
-    void UIHUBControl(UIState Next)
+    // Nút Back: quay về màn đã mở màn hiện tại (Settings mở từ Pause thì về Pause)
+    public void Back()
     {
-        if (Next == UIState.InGameHub || Next == UIState.GameOver)
-        {
-            EventBus.Instance.Notify(EventKeys.k_ActiveUIHUB);
-            return;
-        }
-        EventBus.Instance.Notify(EventKeys.k_DeactiveUIHUB);
+        this.SwitchState(_previousState);
     }
 }
 
