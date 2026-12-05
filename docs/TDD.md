@@ -1,7 +1,7 @@
 # TDD – INK PANIC! (Top-down Zombie Shooter)
 
 Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
-Đọc theo: `docs/GDD.md` **v2.3 Draft** (R3: đổi tên INK PANIC!, Ink River, `SPW-5`). Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`. Layout UI: `docs/UI-Design.md`; hình ảnh: `docs/Art-Direction.md`.
+Đọc theo: `docs/GDD.md` **v2.4 Draft** (R4: Hybrid Spawning `SPW-5..7`; R5: Quality D17). Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`. Layout UI: `docs/UI-Design.md`; hình ảnh: `docs/Art-Direction.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
 
@@ -19,7 +19,9 @@ Dự án brownfield. TDD v1.0 ghi kiến trúc as-built; v2.0 thêm kiến trúc
 | Quy mô team | 1 người + agent song song (gameplay, UI/Art) | Không asmdef, không DI |
 | Quy mô content dự kiến | 3 map, 3–4 loại quái, 1–2 boss, Main Weapon + 6 Sub Weapon, 12 Tome | Dưới ~50 mỗi loại: SO + Inspector |
 | Online / offline | Online nhẹ: chỉ leaderboard; gameplay chạy khi mất mạng | GDD `LDB-6` |
-| SDK bên thứ ba | Không; Supabase REST qua `UnityWebRequest` | |
+| SDK bên thứ ba | Không; Supabase REST qua `UnityWebRequest` | Spine runtime dự kiến (6-ANIM-BACKEND), license / version Pending |
+| Animation | As-built: frame-by-frame `Animator`. Đích: Hero, Boss Spine; Common Monster Spine authoring, chạy Spine runtime hoặc baked Sprite | 6-ANIM-BACKEND, chưa pilot |
+| Graphics Quality | Low / High, mặc định High | 7-QUALITY, GDD D17 |
 
 ## 2. Đã chốt
 Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent chọn khi viết v2.0, chờ user duyệt; đổi được mà không đụng GDD.
@@ -50,6 +52,13 @@ Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent ch�
 | 5-POWER | Star Power theo từng vũ khí | `WeaponDefinition.PoweredModifiers` (cấu hình riêng mỗi vũ khí) + `PoweredVisualScale`; `WeaponRuntime.SetPowered(bool)` chỉ bật/tắt cờ, modifier Powered tính khi đọc stat (nhân sau cùng theo `STAT-1`), nên refresh không cộng dồn và gỡ đúng một lần. `PlayerBuild.SetPowered` áp cho mọi vũ khí; vũ khí nhận giữa lúc Powered được bật ngay (GDD `STP-5`). Projectile/bom giữ giá trị lúc tạo; Aura, Orbiting Blade đọc stat mỗi frame (P38 Provisional) | Người kích hoạt là `StarPowerController` (Batch 06, chờ `SwitchWeapon.cs` được commit); tạm thời phím thử F6 | 2026-12-04 (đề xuất v2.2) |
 | 5-BURST | Main Weapon bắn lần lượt | Mỗi lượt tấn công chụp hướng ngắm, sát thương, tốc độ, knockback lúc bắt đầu; viên đầu bắn ngay, các viên sau cách nhau Shot Interval thực = `min(B47, Attack Interval / số viên)` nên lượt luôn xong trước lượt kế. Lượt mới bắt đầu khi lượt cũ còn viên (chỉ khi nhịp ngắn hơn frame) thì bắn nốt viên cũ ngay. Không hàng đợi, không bỏ viên, không trần số viên (GDD `WPN-9`, P43 Provisional) | Số viên rất lớn ở nhịp ngắn: nhiều đạn trong một frame (rủi ro mục 8) | 2026-12-04 (đề xuất v2.2) |
 | 6-REPO | Lớp leaderboard | Interface `ILeaderboardRepository`; `SupabaseLeaderboardRepository` và `MockLeaderboardRepository` (dùng khi chưa có cấu hình hoặc để test flow) | | 2026-12-04 (đề xuất v2.0) |
+| 6-SPAWN | Hybrid Spawning (GDD `SPW-5`) | Partial Refactor theo thứ tự Reuse → Modify/Extend → Replace: giữ wave, timer, nhịp spawn, giới hạn quái, pool, điều hướng. Mỗi lượt spawn: (1) kiểm tra giới hạn quái trước, đầy thì thoát, không chọn vị trí, không chọn loại; (2) dựng ứng viên vào list dựng sẵn: River = ô sông trong khung camera, không chặn, có khoảng cách flow field, ≤ khoảng cách tối đa; Puddle = `SpawnPuddle` trong khung camera nới lề, không chặn, tới được, trong khoảng tối thiểu – tối đa (B49); (3) chọn nguồn theo B48; (4) Off-camera: `GetSpawnPos` → `ToValidSpawn` → kiểm tra lại ngoài khung camera và không chặn, thử cạnh khác tối đa 4 lần (Provisional), hết thì hoãn lượt (không tăng `EnemyCount`). **Ink River (R1):** dải ô B53 giữa giới hạn kẹp Hero (`PlayerController._offScreenDistance`) và mép nền, nằm trong `NavGrid`; `MapRuntime` tính một lần lúc `Setup` từ cùng giá trị (truyền qua `MapRuntime.Create`); flow field đã phủ nên không cần code "bò"; lề của `PlaceholderObstacleLayout` = bề rộng sông. Spawn chỉ đọc hình học camera, `NavGrid`, vị trí Hero, danh sách vũng / cổng; không đọc renderer, LOD, culling | `SpawnConfig` thêm tỉ lệ nguồn, khoảng cách, số lần thử, thời lượng Emerging / Warning; `ToValidSpawn` trả được "không hợp lệ"; không thêm `SpawnDirector`, interface nguồn spawn, state machine boss, `MapDefinition` riêng; không mở rộng `NavGrid` | 2026-12-05 (R4, user duyệt Hybrid Spawning v3) |
+| 6-EMERGE | Emerging (GDD `SPW-6`) | `EnemyController` giữ mốc kết thúc Emerging theo `Time.time`; `EnemySpawner` đặt khi lấy từ pool với thời lượng của loại quái, `OnEnable` xóa. Đang trồi: `ChasingPlayer` đặt vận tốc 0; không dùng `MovementLocked` (knockback dùng cờ này); `OnTriggerEnter2D` bỏ phần gây sát thương, nhận đạn giữ nguyên. Hết lúc trồi: kiểm tra chạm Hero một lần, chạm thì gọi hàm gây sát thương hiện có (tách khối sát thương của `OnTriggerEnter2D` thành hàm, không đổi công thức). `ZombieBoss.RandomSkills` bắt đầu khi hết Emerging thay vì trong `OnEnable` | Sửa `EnemyController` chờ thống nhất ownership (mục 9). Animation `spawn` chỉ phát kèm, không quyết định thời lượng | 2026-12-05 (R4) |
+| 6-BOSSGATE | Boss Gate (GDD `SPW-7`) | `StartBossWave` giữ nguyên; xếp `MaxMiniBoss` boss vào hàng đợi, `MiniBossCount` tăng lúc xếp (đếm và lịch không đổi). Hàng đợi và coroutine Warning ở `SpawnerControl`, không phụ thuộc `_isBossWave`: `EndBossWave` không hủy; `EventResetMap` dừng coroutine, xóa hàng đợi. Warning: chọn boss trong Boss Pool và chọn cổng, phát `BossRegistry.BossGateWarning` (vị trí, Boss Id, thời lượng); chưa có object boss. Emerging: lấy boss từ pool tại cổng, theo 6-EMERGE; `BossRegistry.BossSpawned` phát lúc này, API cũ không đổi. Cổng hợp lệ (không chặn, tới được) kiểm tra một lần lúc `MapRuntime.Setup`; cổng hỏng log warning một lần; quái hay Hero đứng trên cổng không làm cổng mất hợp lệ. Chọn cổng, boss dư, map chưa có cổng: GDD P46 (Provisional) | VFX / UI cảnh báo không quyết định thời điểm; không có VFX thì luồng vẫn đúng giờ | 2026-12-05 (R4; chọn cổng Provisional) |
+| 7-QUALITY | Quality Low / High (GDD D17) | Mặc định High; lưu PlayerPrefs (key đề xuất `GraphicsQuality`). Không tự đổi theo FPS. Chỉ đổi ở Settings mở từ Main Menu hoặc Pause; đổi khi đang Pause thì chuẩn bị xong backend của mọi Common Monster đang active trước khi cho Resume, gameplay vẫn dừng trong lúc đó. **Low:** baked Sprite cho toàn bộ Common Monster, không chạy LOD evaluation. **High:** Full Spine khi visible Common Monster dưới ngưỡng, Hybrid LOD khi đạt ngưỡng (6-ANIM-LOD). Hero, Boss luôn Spine ở cả hai mức. Culling áp cả hai mức (6-CULL) | UI cần trạng thái "đang chuẩn bị" (UI-Contract mục 6) | 2026-12-05 (R5) |
+| 6-ANIM-BACKEND | Animation backend | Hero, Boss: Spine runtime. Common Monster: authoring bằng Spine; hai backend từ cùng rig: Spine runtime và baked Sprite. Gameplay không gọi thẳng API Spine hay `Animator`; chỉ báo trạng thái qua một lớp view (đề xuất theo `docs/Spine-Standard.md` mục 5, tên chốt ở Design Brief Batch 11). Đổi backend (LOD, Quality) đồng bộ state và thời gian animation, không phát lại gameplay event; animation event không mang logic gameplay. View reset ở `OnEnable` khi lấy từ pool. **Pending:** Spine license và version (tương thích Unity 6000.3, WebGL) phải giải quyết trước pilot; pilot Hero + một Common Monster trước khi sản xuất hàng loạt | Thay `_anim.SetBool(...)` trực tiếp trong `PlayerController`, `EnemyController`, `GunShake`, `LittleStar` bằng lời gọi lớp view khi làm pilot | 2026-12-05 (R5) |
+| 6-ANIM-LOD | Hybrid Animation LOD (chỉ High) | **Provisional, chưa có số đo:** bật Hybrid khi visible Common Monster ≥ 100, tắt khi ≤ 80. Region theo Orthographic Size của camera: R0 = 40%, R1 = 80%; hysteresis region ±10%. LOD0 cập nhật Spine mỗi frame; LOD1 pose 30 Hz; LOD2 baked Sprite 15 FPS (ánh xạ region → LOD chốt ở Design Brief Batch 12). Đánh giá LOD mỗi 0,2 s; tối đa 10 transition / frame. Camera padding 10% mỗi phía để prewarm, không tính vào visible count | Chỉnh ngưỡng theo benchmark (mục 7) | 2026-12-05 (R5; thông số Provisional) |
+| 6-CULL | Culling và độc lập gameplay | Culling áp cả Low và High: chỉ dừng cập nhật / render animation của đối tượng ngoài khung camera (kèm padding). LOD, culling, backend không tắt `EnemyController`, `ZombieBoss`, `Rigidbody2D`, `FlowFieldSteering`, collider, sát thương, skill boss; boss ở cổng xa vẫn tự đi tới Hero. Warning, Emerging chạy theo `Time.time`, animation `spawn` hay VFX bị hạ cấp hoặc cull không làm lệch thời điểm Active | Không despawn, teleport, recycle quái ngoài camera (GDD `SPW-5`) | 2026-12-05 (R4, R5) |
 
 ## 3. Hệ thống
 Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
@@ -59,13 +68,14 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `EventBus`, `EventKeys` | Giữ | Pub/sub | Bảng handler | — | — |
 | `ObjectPooling`, `AudioPooling` | Giữ | Pool | — | — | — |
 | `SpawnMap` | Mở rộng | Instantiate map; đọc `MapDefinition` trên prefab (Map ID, điểm xuất phát, Boss Pool) | Map hiện tại | `MapDefinition` | `MAP-1`, `FLW-1` |
-| `MapDefinition` (dự kiến, trên map prefab) | Mới | Map ID, Boss Pool theo map khi có asset; hiện Map ID lấy theo thứ tự map, Boss Pool chung. Thêm (R3, đề xuất): danh sách điểm Spawn Puddle và đường Ink River (biên) do map prefab khai báo | Định nghĩa map | — | `MAP`, `SPW-5` |
-| `MapRuntime`, `NavGrid`, `PlaceholderObstacleLayout`, `FlowFieldSteering`, `ObstaclePhasing`, `Obstacle` (mới, có code) | Mới | Biên map, vật cản, flow field, spawn hợp lệ, quái xuyên vật cản | Lưới của lượt | `PlayerController` tạo `MapRuntime` ở `Start` trên gốc map | `MAP`, `NAV` |
+| `MapDefinition` (dự kiến, trên map prefab) | Mới | Map ID, Boss Pool theo map khi có asset; hiện Map ID lấy theo thứ tự map, Boss Pool chung. Spawn Puddle, Boss Gate không khai báo ở đây (6-SPAWN) | Định nghĩa map | — | `MAP` |
+| `MapRuntime`, `NavGrid`, `PlaceholderObstacleLayout`, `FlowFieldSteering`, `ObstaclePhasing`, `Obstacle` (mới, có code) | Mới | Biên map, vật cản, flow field, spawn hợp lệ, quái xuyên vật cản. Batch 07b: ô sông R1, danh sách `SpawnPuddle` / `BossGate` hợp lệ, ứng viên theo khung camera | Lưới của lượt | `PlayerController` tạo `MapRuntime` ở `Start` trên gốc map | `MAP`, `NAV`, `SPW-5` |
+| `SpawnPuddle`, `BossGate` (dự kiến) | Mới | Component marker rỗng đặt tay trên map prefab, giống `Obstacle` | — | — | `SPW-5`, `SPW-7` |
 | `PlayerStats` (mới) | Mới | Stat player trong lượt: giá trị gốc (lấy từ prefab) + modifier; HP Regen | `StatModifiers` của player | `StatFormula` | `PLY-5`, `PLY-6`, `TOM` |
 | `PlayerController` | Mở rộng | Di chuyển, dash theo stat; va chạm vật cản bằng Rigidbody2D | Trạng thái dash | `PlayerStats` | `PLY-1`, `NAV-1` |
 | `PlayerDamageReceiver` | Mở rộng | HP, chết, hồi máu, regen | HP hiện tại | `PlayerStats` | `PLY-3..5` |
 | `GunBase` → `Pistol`, `Rifle` | Refactor | Hai dạng của Main Weapon; sát thương, nhịp, số viên từ stat vũ khí đã tính | — (đọc `WeaponRuntime` của Main Weapon) | `BuildState` | `WPN-1..5` |
-| `SwitchWeapon` | Thay (dần) | Đổi dạng Pistol/Rifle theo `StarPowerController` | Dạng hiện tại | `StarPowerController` | `WPN-2` |
+| `SwitchWeapon` | Thay (dần) | Hiện còn đổi Pistol → Rifle khi đủ sao (code cũ); bị `StarPowerController` thay ở Batch 06 (R2.10 bỏ Rifle) | Dạng hiện tại | — | `WPN-2` |
 | `StarPowerController` (mới) | Mới | Đếm sao, kích hoạt, thời gian, refresh, trạng thái Powered | Sao, thời gian còn | `ProgressionConfig` | `STP` |
 | `WeaponDefinition` (SO, mới) | Mới | ID, tên, loại (Main/Sub), stat gốc, thuộc tính nâng cấp hợp lệ + mức tăng (B33), tương tác vật cản, prefab hành vi | — | — | `WPN-6..8` |
 | `WeaponRuntime` (mới) | Mới | Cấp, số lần tăng mỗi thuộc tính, stat đã tính (gồm Tome, Star Power) | Cấp vũ khí | `WeaponDefinition`, `PlayerStats` | `WPN-7`, `TOM-3` |
@@ -77,21 +87,25 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `PlayerLevel` | Mở rộng | EXP × EXP Modifier, lên nhiều cấp | Cấp, EXP | `PlayerStats`, `LevelUpController` | `LVL-1` |
 | `PopUpManager`, `LevelPopUp`, `UpgradeOption`, `UpgradeStats` | Thay | Thành view hiển thị `UpgradeChoice` (việc của UI Agent theo contract) | — | `LevelUpController` | `LVL-2` |
 | `DamageReceiverControl` → Common / Boss / Player | Mở rộng | Nhận sát thương, knockback, chết một lần; báo kill | HP | `EnemyRegistry`, `RunStats` | `CMB` |
-| `EnemyController` → `Zombie`, `ZombieHard`, `ZombieBoss` | Refactor | Di chuyển qua `IEnemyMovement` (flow field / thẳng), knockback, sát thương chạm | — | `FlowField` | `ENM`, `NAV-2` |
+| `EnemyController` → `Zombie`, `ZombieHard`, `ZombieBoss` | Refactor | Di chuyển (hướng do `FlowFieldSteering` đè ở `LateUpdate`, 6-NAV), knockback, sát thương chạm, Emerging (6-EMERGE) | — | `NavGrid` | `ENM`, `NAV-2`, `SPW-6` |
 | `EnemyRegistry` (mới) | Mới | Danh sách quái active; tìm gần nhất | — | — | `WPN-6` |
-| `FlowField` (mới) | Mới | Lưới, BFS từ player, hướng mỗi ô | Lưới hướng | `MapDefinition` | `NAV-2`, `NAV-3` |
-| `BossDefinition` (SO, mới), `BossController` | Mới / Refactor `ZombieBoss` | Stat, skill set, chọn skill, cooldown, telegraph, event spawn / chết | HP boss | `BossDefinition` | `BOS` |
-| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, ... | Mở rộng | Wave baseline; spawn hợp lệ (ngoài vật cản); boss từ Boss Pool; chọn nguồn spawn Ink River / Spawn Puddle (`SPW-5`, P45) thay cho `GetSpawnPos` theo mép camera | Wave, giới hạn | `MapDefinition`, `SpawnConfig` | `SPW` |
+| `NavGrid` (flow field, có code) | Mới | Lưới, BFS từ player, hướng mỗi ô | Lưới hướng | `MapRuntime` | `NAV-2`, `NAV-3` |
+| `BossDefinition` (SO, mới), `BossController` | Mới / Refactor `ZombieBoss` | Stat, skill set, chọn skill, cooldown, telegraph, event spawn / chết; Warning / Emerging tại Boss Gate (6-BOSSGATE) | HP boss | `BossDefinition` | `BOS`, `SPW-7` |
+| `SpawnerControl`, `SpawnerModifier`, `SpawnerStats`, ... | Mở rộng | Wave baseline; spawn hợp lệ (ngoài vật cản); boss từ Boss Pool. Batch 07b: Hybrid Spawning (6-SPAWN), hàng đợi boss theo cổng (6-BOSSGATE) | Wave, giới hạn, hàng đợi boss | `MapRuntime`, `SpawnConfig` | `SPW` |
 | `ZombieDrop`, `LittleStar`, `Heal`, `Magnet`, `Collector` | Mở rộng | Rơi, hút (tầm theo stat Magnet), nhặt | — | `PlayerStats`, `StarPowerController` | `ITM` |
 | `RunController` (mới) | Mới | Vòng đời lượt: tạo `BuildState`, `RunStats`; reset theo `FLW-4`; chụp `RunResult` khi chết | Lượt hiện tại | Mọi hệ thống lượt | `FLW-3`, `FLW-4` |
 | `RunStats` (mới) | Mới | Thời gian sống (chỉ khi gameplay chạy), kill, cấp | Thống kê lượt | — | `RUN` |
 | `LeaderboardService` + `ILeaderboardRepository` (mới) | Mới | Gửi, Gửi lại (cùng `run_id`), tải top 10, trạng thái | Trạng thái gửi | `UnityWebRequest` | `LDB` |
 | `UIStateMain`, menu, `UIManager` | Giữ (UI Agent sở hữu) | Flow UI, HUD | State UI | Contract | `FLW`, UI chức năng |
 | `AudioManager`, `MusicManager`, `FXManager` | Giữ | Âm thanh, FX | — | — | — |
+| Quality (dự kiến, Batch 12) | Mới | Giữ, lưu, áp Quality; chuẩn bị backend trước khi Resume (7-QUALITY) | Quality hiện tại | PlayerPrefs, `UIStateMain` | D17 |
+| Lớp view animation (dự kiến, Batch 11) | Mới | Trung gian gameplay → animation; bản Spine runtime, bản baked Sprite; as-built `Animator` tới khi pilot (6-ANIM-BACKEND) | Trạng thái animation | — | — |
+| Animation LOD, culling (dự kiến, Batch 12) | Mới | Đếm visible Common Monster, region, transition có budget; culling (6-ANIM-LOD, 6-CULL) | Mức LOD mỗi quái | Lớp view, camera | — |
 
 ## 4. Game flow và vòng đời
 - Một scene. Singleton dịch vụ (`EventBus`, `ObjectPooling`, `AudioPooling`, `AudioManager`, `UIStateMain`) sống suốt game (`DefaultExecutionOrder` -10000 → -990).
-- Bắt đầu lượt (Start, Retry): `SpawnMap` Instantiate map → `k_ResetMap` → `RunController` tạo `BuildState` mới (Main Weapon cấp 1), `RunStats` mới, `run_id` mới; `PlayerStats` xóa modifier; `StarPowerController` về 0; `FlowField` dựng lưới từ `MapDefinition`.
+- Bắt đầu lượt (Start, Retry): `SpawnMap` Instantiate map → `k_ResetMap` → `RunController` tạo `BuildState` mới (Main Weapon cấp 1), `RunStats` mới, `run_id` mới; `PlayerStats` xóa modifier; `StarPowerController` về 0; `MapRuntime` dựng `NavGrid` (Batch 07b: thêm ô sông, kiểm tra vũng và cổng).
+- Đổi Quality (7-QUALITY): ở Main Menu áp ngay; ở Pause → Settings thì chuẩn bị backend, `Time.timeScale` vẫn 0, xong mới cho Resume.
 - Trong lượt: `RunStats` cộng `Time.deltaTime` (scaled) mỗi frame khi `Time.timeScale > 0` và lượt chưa kết thúc (`RUN-2`).
 - Lên cấp: `PlayerLevel` → `LevelUpController.Enqueue(n)` → `Time.timeScale = 0` → `UpgradePool.Roll(3)` → UI hiện thẻ → `Choose(i)` → `BuildState.Apply` → còn cấp trong hàng đợi thì rút tiếp, hết thì chạy lại.
 - Chết: `k_GameOver` → `RunController` dừng `RunStats`, chụp `RunResult` (bất biến) → UI Game Over → `LeaderboardService.Submit(result)`.
@@ -103,12 +117,12 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | --- | --- | --- |
 | `WeaponDefinition` (Main, W01–W06) | `WeaponRuntime` trong `BuildState` | — |
 | `TomeDefinition` (T01–T12) | `TomeRuntime` (ID, cấp) trong `BuildState` | — |
-| `MapDefinition` (component trên map prefab) | — | — |
+| `MapDefinition` (component trên map prefab); `SpawnPuddle`, `BossGate` (marker, dự kiến) | `MapRuntime` (ô sông, cổng / vũng hợp lệ) | — |
 | `BossDefinition` | `BossController` | — |
 | `SpawnConfig`, `ProgressionConfig` (chưa gán asset, chạy `Default`) | `SpawnerStats`, `PlayerLevel`, `StarPowerController` | — |
 | Prefab player (stat gốc B01–B05), quái, đạn | `PlayerStats` lấy stat gốc từ prefab | — |
 | — | `RunStats`, `RunResult` | Supabase `scores` (mục 5a) |
-| — | — | PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName` |
+| — | — | PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName`; dự kiến `GraphicsQuality` (7-QUALITY) |
 
 `StatType` (số được lưu trong asset, không đánh số lại): Damage, AttackSpeed, ProjectileCount, Knockback, Area, ProjectileSpeed, MaxHp, HpRegen, MoveSpeed, DashCooldown, MagnetRange, ExpGain, TravelDistance, TickRate, Duration.
 
@@ -133,6 +147,8 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B40 | `PlaceholderObstacleLayout` (Jungle 12%, Desert 7%, Dungeon 25%) tới khi map prefab có vật cản thật |
 | B41 | `SpawnerControl`: từ wave 5, 10% lượt spawn quái thường thành quái xuyên vật cản (thử) |
 | B42 | `KnockbackReceiver` (boss 0,7) |
+| B48–B52 | Dự kiến `SpawnConfig` (Batch 07b): 30 / 35 / 35; 9 / 2 / 3 unit; tốc độ bò = tốc độ quái; Emerging 0,5 s; boss Warning 2 s, Emerging 1 s (Provisional). Số lần thử Off-camera (4) là tham số kỹ thuật, không phải B |
+| B53 | `PlayerController._offScreenDistance` (map prefab, 2,5 unit), truyền vào `MapRuntime` |
 
 ## 5a. Leaderboard (Supabase)
 Bảng `scores` (chưa tạo; GDD P12–P14 đã chốt ở v2.0):
@@ -196,6 +212,9 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | Batches | ≤ ~100 | Provisional | Frame Debugger |
 | Dung lượng build | ≤ ~50 MB nén | Provisional | Build Report |
 | Gửi kết quả / tải top 10 | ≤ 2 s p95 | Provisional | Network tab |
+| Animation Common Monster (gồm LOD evaluation, transition) | ≤ 3 ms p95 | Provisional | High, 300 Common Monster, build WebGL Release |
+
+Benchmark animation (Batch 12, kết quả ghi ở `docs/performance/animation-lod.md`, tạo khi có số đo đầu tiên): 5 chế độ Sprite Only, Full Spine, Culling, Reduced Update, Hybrid × 6 mức 25 / 50 / 100 / 150 / 200 / 300 Common Monster. Ngưỡng ở 6-ANIM-LOD chỉnh theo kết quả này.
 
 ## 8. Rủi ro kỹ thuật
 | Rủi ro | Ảnh hưởng | Cách kiểm chứng sớm / đề xuất |
@@ -220,17 +239,21 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | Khóa anon public, RLS sai | Sửa / xóa bảng | Thử `PATCH`/`DELETE` bằng anon |
 | Supabase free tier tạm dừng | Lỗi tải | UI báo lỗi (`LDB-6`) |
 | Hai agent cùng sửa file | Ghi đè | Phân quyền file mục 9 |
-| Spawn Puddle trong tầm camera (`SPW-5`, P45) | Quái xuất hiện sát player, chết không tránh được | Khoảng trồi lên không gây / nhận sát thương (Provisional P45); không chọn vũng trong bán kính an toàn quanh player (B mới, đề xuất); test trên map thử |
-| Ink River là biên map | Player hoặc quái kẹt ở mép sông; flow field coi sông là ô không đi được | Collider biên giữ như `MapRuntime` hiện có; hình sông là lớp hiển thị riêng, không quyết định va chạm |
+| Spawn trong tầm camera (River, Puddle; `SPW-5`, `SPW-6`) | Quái xuất hiện sát player, chết không tránh được | Emerging không gây sát thương (B51); Puddle có khoảng tối thiểu (B49); River không có khoảng an toàn: theo dõi khi playtest sát biên |
+| Ink River là dải ô trong `NavGrid` (R1) | Quái kẹt ở mép sông; vật cản chặn sông | Flow field phủ ô sông; lề placeholder = bề rộng sông; map thiết kế tay không đặt vật cản trong sông. Hình sông là lớp hiển thị riêng, không quyết định va chạm |
+| Hàng đợi boss khi ít cổng (P46) | `MaxMiniBoss` nhân đôi mỗi đợt (1, 2, 4, 8...), boss dư chờ lâu, wave muộn tồn đọng | Theo dõi độ dài hàng đợi khi playtest wave 30+; báo user nếu cần đổi B21 |
+| Spine license / version (6-ANIM-BACKEND) | Không dùng được runtime trong build phát hành; không tương thích Unity 6000.3 hay WebGL | Giải quyết trước pilot; pilot WebGL Hero + 1 Common Monster |
+| Đổi backend animation (LOD, Quality) | Giật pose, phát lại event, gai frame khi nhiều quái đổi cùng lúc | Đồng bộ state và thời gian; tối đa 10 transition / frame; hysteresis; animation event không mang logic |
+| Chuẩn bị backend khi Resume sau đổi Quality | Chờ lâu hoặc gai frame lúc Resume | Đo thời gian chuẩn bị ở 300 quái; UI hiện trạng thái đang chuẩn bị |
 | UI tween khi `Time.timeScale = 0` (UI-Design mục 7) | Modal đứng hình | Tween UI dùng unscaled time; chưa có thư viện tween (UI-Design U08) |
-| Spine cho Hero (Art-Direction mục 7) | Thêm runtime, kích thước build WebGL, batching | Theo cổng ở `docs/Spine-Standard.md`; pilot WebGL trước khi cài |
+| Spine cho Hero, Boss, Common Monster (6-ANIM-BACKEND) | Thêm runtime, kích thước build WebGL, batching | Pilot WebGL trước khi sản xuất hàng loạt; benchmark mục 7 |
 
 ## 9. Phân quyền file giữa các agent
 | Vùng | Chủ | Ghi chú |
 | --- | --- | --- |
 | `Assets/00Script/UI/**`, `UIStateMain`, scene `NewScene.unity` (phần Canvas), asset UI/Art, font | UI Agent | Gameplay Agent không sửa; cần hook thì ghi vào `docs/UI-Contract.md` |
-| `SwitchWeapon.cs`, `StarText.cs`, `MusicManager.cs`, `SpawnMap.cs`, `EnemyController.cs`, `LittleStar.cs`, `SpawnerStats.cs`, `ProgressionConfig.cs`, `EventKeys.cs`, `CrossHairController.cs` | UI Agent đang sửa dở (chưa commit lúc viết) | Gameplay Agent chỉ sửa sau khi các thay đổi này được commit |
-| `Assets/00Script/Stats/**`, `Build/**`, `Weapon/Sub/**`, `Navigation/**`, `Run/**`, `Leaderboard/**`, `Boss/**` (mới) | Gameplay Agent | |
+| `SwitchWeapon.cs`, `StarText.cs`, `MusicManager.cs`, `SpawnMap.cs`, `EnemyController.cs`, `LittleStar.cs`, `SpawnerStats.cs`, `ProgressionConfig.cs`, `EventKeys.cs`, `CrossHairController.cs` | UI Agent đang sửa dở (chưa commit); UI đã chuyển sang session khác, **chờ thống nhất ownership** | Gameplay Agent không sửa tới khi user thống nhất ownership và các thay đổi được commit. Chặn: `CMB-2`, 6-EMERGE, 6-BOSSGATE, Batch 06 |
+| `Assets/00Script/Stats/**`, `Build/**`, `Weapon/Sub/**`, `Navigation/**`, `Run/**`, `Leaderboard/**`, `Boss/**` (mới); lớp view animation, LOD, Quality (dự kiến, Batch 11–12) | Gameplay Agent | Màn Settings hiển thị Quality là của UI Agent theo contract |
 | `PlayerController`, `DamageSystem/**`, `Weapon/GunBase`, `Player/PlayerLevel`, `Core/Spawner*` | Gameplay Agent | |
 | Prefab, scene, `.asset` | User (Inspector) | Agent liệt kê việc cần làm, không sửa YAML tay |
 | `docs/GDD.md`, `docs/TDD.md`, `docs/Project Status.md`, `docs/UI-Contract.md` | Gameplay Agent (UI Agent ghi phần UI) | Mỗi bên chỉ sửa mục của mình |
@@ -243,11 +266,15 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | 03 | `WeaponDefinition`, `WeaponRuntime`, Main Weapon đọc stat, `EnemyRegistry`, Boomerang, Fireball, Magic Aura, knockback | 02 | Play Mode từng vũ khí; Profiler GC |
 | 04 | `TomeDefinition` × 12, `BuildState`, reset lượt | 02, 03 | Play Mode: nhận đủ 3 + 3, Retry reset |
 | 05 | `UpgradePool`, `LevelUpController`, popup placeholder | 04; UI Agent commit phần LevelPopUp | Nhiều cấp một lần; không thẻ trùng |
-| 06 | `StarPowerController`, Rifle, buff Sub Weapon | 03; UI Agent commit `SwitchWeapon` | Refresh khi Powered |
-| 07 | `MapDefinition`, layer `Obstacle`, `FlowField`, quái xuyên vật cản, spawn hợp lệ; nguồn spawn Ink River / Spawn Puddle (`SPW-5`, chờ P45 và map prefab có vũng) | 02 | Không kẹt trên map thử; marker flow field; quái chỉ sinh ở nguồn hợp lệ |
-| 08 | `BossDefinition`, skill set, Boss Pool, telegraph event | 07 | Đợt boss wave 10 |
+| 06 | `StarPowerController` thay `SwitchWeapon` (bỏ Rifle, R2.10); nền Powered theo vũ khí đã có | 03; ownership + commit `SwitchWeapon`, `LittleStar`, `EventKeys` | Refresh khi Powered |
+| 07a | `MapRuntime`, `NavGrid` flow field, vật cản (component `Obstacle`, không layer riêng), placeholder layout, quái xuyên vật cản, spawn kẹp trong map (đã commit `383aeac`) | 02 | Không kẹt trên map thử; marker flow field |
+| 07b | Hybrid Spawning theo v3: (2) giới hạn quái trước, Off-camera kiểm tra lại, thử lại, hoãn lượt; (3) ô sông R1, nguồn River, lề placeholder; (4) Emerging quái thường + boss; (5) `SpawnPuddle`, nguồn Puddle trên map thử; (6) `BossGate`, hàng đợi, Warning, event. Mỗi bước một commit | 07a; bước 4 và 6 chờ ownership `EnemyController`; bước 5 cần vũng trên map thử | (2) đứng góc map: không quái nào hiện trong camera, số quái đúng giới hạn; (3) quái hiện trong sông, tự lên bờ, bắn chết được trong sông; (4) quái đứng yên 0,5 s, không gây sát thương, chạm lúc hết thì bị đánh một lần, knockback vẫn đẩy; (5) tỉ lệ nguồn xấp xỉ 30/35/35; (6) wave 10, 20: Warning 2 s → Emerging 1 s → Active, boss dư chờ cổng, đổi wave giữa Warning không mất boss, Retry giữa Warning không lỗi, map không có cổng chạy fallback |
+| 07c | Map production: biên sông, Spawn Puddle, Boss Gate trên Jungle, Desert (Art / Map) | Asset | Lặp ca 07b trên hai map; Profiler không GC mỗi lượt spawn |
+| 08 | `BossDefinition`, `BossRegistry` (đã commit `04ad756`); skill set mới, Boss Pool theo map | 07a; catalog chờ P30 | Đợt boss wave 10 |
 | 09 | `RunController`, `RunStats`, `RunResult`, `LeaderboardService`, Supabase / Mock repo | 04 | Mock: gửi, lỗi, Gửi lại không trùng, Rejected |
 | 10 | Tích hợp UI, smoke test, Retry, đo WebGL | Tất cả | Mục 7 |
+| 11 | Spine pilot: Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig | Spine license / version; asset pilot (UI & Art) | Chạy trên WebGL; gameplay không đổi khi đổi backend |
+| 12 | Quality Low / High, culling, Hybrid LOD; benchmark 5 chế độ × 6 mức (mục 7) | 11; build WebGL; màn Settings (UI) | Animation ≤ 3 ms p95 ở 300 quái, High (Provisional); Warning / Emerging đúng giờ ở mọi chế độ |
 
 Không có test tự động: project không có asmdef nên EditMode test không tham chiếu được `Assembly-CSharp` (Decision Log). Logic thuần (`StatFormula`, `UpgradePool`, `BuildState`) viết tách khỏi MonoBehaviour để thêm test khi có asmdef.
 
@@ -276,4 +303,12 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-04 | Lưỡi Orbiting Blade có Rigidbody2D kinematic riêng, là object gốc | — | Collider con không gộp vào Rigidbody2D của Player | Khi có prefab lưỡi thật |
 | 2026-12-04 | Đổi tên game JUST SURVIVE! → INK PANIC! (GDD R3) chỉ ở tên hiển thị và tài liệu; không đổi repo, productName, class, namespace, Map ID, Item ID, save key (`PlayerName`), leaderboard namespace (`map_id`) | — | Đổi định danh cần migration (PlayerPrefs, bảng Supabase); tên hiển thị không cần | Khi publish trên itch.io (đổi productName, tiêu đề trang cần user duyệt) |
 | 2026-12-04 | Tên hiển thị vũ khí, Sticker lấy từ `DisplayName` trong catalog; ID giữ nguyên | `ARCH-DATA` | Một chỗ đổi chuỗi, không đụng logic | Khi có localization |
-| 2026-12-04 | Ink River, Spawn Puddle khai báo trên map prefab (`MapDefinition`), spawner đọc danh sách nguồn; hình mực tách khỏi collider | `ARCH-DATA` | Map thiết kế sẵn (`MAP-1`); giữ `MapRuntime` biên hiện có | Khi P45 chốt khác Provisional |
+| 2026-12-04 | (Đã thay 2026-12-05) Ink River, Spawn Puddle khai báo trên map prefab (`MapDefinition`) | `ARCH-DATA` | — | Thay bằng các dòng R4 bên dưới |
+| 2026-12-05 | Hybrid Spawning theo Partial Refactor (6-SPAWN): giữ wave, nhịp, giới hạn, pool, điều hướng; không thêm `SpawnDirector`, interface nguồn, state machine boss | `ARCH-RULES` | Code spawn hiện có đạt phần lớn yêu cầu; chỉ thiếu nguồn và Emerging (user duyệt v3) | Khi có loại nguồn spawn thứ tư |
+| 2026-12-05 | Ink River R1 là dải ô trong `NavGrid`, tính từ giới hạn kẹp Hero | — | Flow field có sẵn đưa quái lên bờ; một nguồn cho bề rộng sông | Khi map thiết kế tay cần sông không theo biên chữ nhật |
+| 2026-12-05 | Spawn Puddle, Boss Gate là component marker đặt tay, không có `MapDefinition` riêng | `ARCH-DATA` | Giống `Obstacle`, người làm map đặt trực tiếp | Khi cần dữ liệu riêng cho từng vũng / cổng |
+| 2026-12-05 | Emerging dùng mốc `Time.time` riêng, không dùng `MovementLocked` | `ARCH-STATE` | Knockback đã dùng `MovementLocked`; tách để hai cơ chế không ghi đè nhau; độc lập animation | Khi thêm trạng thái khóa di chuyển thứ ba |
+| 2026-12-05 | Hàng đợi boss theo cổng ở `SpawnerControl`, không phụ thuộc đợt boss | — | Không mất boss khi đổi wave (GDD `SPW-3`) | Khi P46 chốt khác Provisional |
+| 2026-12-05 | Spawn, Emerging, combat độc lập animation backend, LOD, culling | `ARCH-COMMS` | LOD không được làm đổi gameplay; quái ngoài camera vẫn phải tới được Hero | — |
+| 2026-12-05 | Common Monster authoring bằng Spine, chạy Spine runtime hoặc baked Sprite từ cùng rig; Hero, Boss luôn Spine | `PERF-*`, `ANIM-LOD` (Base Animation Draft) | Một nguồn asset, hai mức chi phí cho 300 quái trên WebGL | Sau benchmark Batch 12 |
+| 2026-12-05 | Quality Low / High do người chơi chọn, không tự đổi theo FPS | — | Hành vi dễ đoán; tránh đổi backend giữa trận | Khi benchmark cho thấy máy thấp không chơi được ở mặc định |

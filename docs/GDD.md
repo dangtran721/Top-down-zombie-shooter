@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.3 Draft | **Ngày:** 2026-12-04 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.4 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -32,10 +32,13 @@ Nguồn:
 | D14 | Kết quả bất hợp lý bị server từ chối (chặn cơ bản, không chống gian lận triệt để) | 2026-12-04 |
 | D15 | Không có nút Quit (trên web trang không tự đóng được) | 2026-12-04 |
 | D16 | Pause có nút Settings; Back ở Settings về màn đã mở nó (Main Menu hoặc Pause) | 2026-12-04 |
+| D17 | Settings có Quality Low / High (mặc định High), đổi được ở Main Menu và Pause, lưu trên máy người chơi; game không tự đổi Quality theo FPS (R5) | 2026-12-05 |
 | R2 | Requirement v2.01–v2.08 ("JUST SURVIVE! — Game Design Update & Gameplay Implementation"), user gửi ngày 2026-12-04. Các luật dưới đây ghi R2 là từ tài liệu này | 2026-12-04 |
 | R2.10 | Requirement Delta v2.10 – Weapon Mechanics & Star Power: user **tạm chốt** P18, P18-B, P19, P20, P21, P26, P27, P37; bỏ Pistol → Rifle | 2026-12-04 |
 | R3 | Branding & World Direction "INK PANIC!" (user duyệt 2026-12-04): đổi tên game; world Scribble Ink World (Ink River làm biên map, quái sinh từ Ink River và Spawn Puddle, quái là mực sống, chết bằng Ink Melt, không máu, không xác); Hero là Water Kid dùng đồ chơi nước, jetpack nước cho dash (không nhiên liệu); đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực. ID và cơ chế khác giữ nguyên | 2026-12-04 |
 | R2.09 | Requirement Delta v2.09 – Core Logic: user **tạm chốt** P01, P02, P04, P08, P09, P22, P24, P25 để tiếp tục làm; xem lại sau playtest | 2026-12-04 |
+| R4 | Hybrid Spawning v3 (user duyệt 2026-12-05): ba nguồn spawn Off-camera / Ink River / Spawn Puddle, Emerging, Boss Gate với Warning → Emerging → Active; đóng P45. Số là Provisional (B48–B53) | 2026-12-05 |
+| R5 | Graphics Settings & Hybrid Animation LOD (user chốt 2026-12-05): Quality Low / High (D17); animation backend, LOD, culling không ảnh hưởng gameplay. Phần kỹ thuật ở TDD | 2026-12-05 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -177,13 +180,25 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 11. Spawner và wave `SPW`
 - Mục đích: pillar 1. Giữ wave của v1.x làm baseline; R2 chưa thiết kế lại, giá trị hiện tại chỉ là thử (P33).
 - Wave tăng 1 sau mỗi khoảng thời gian cố định (B16), bắt đầu từ wave 1. HUD hiển thị wave hiện tại.
-- `SPW-5` Nguồn spawn (R3): quái sinh ra từ **Ink River** (dải mực bao quanh map, ngoài vùng đi được của player) và các **Spawn Puddle** (vũng mực đặt sẵn trong layout map, `MAP-1`). Mỗi lần spawn chọn loại theo tỉ lệ (B17). Vị trí spawn phải hợp lệ: quái đi vào được vùng chơi, không nằm trong vật cản (`NAV-2`). Cách chọn nguồn, spawn trong tầm nhìn camera, báo hiệu trước khi quái trồi lên, nguồn spawn của boss: P45.
-- (đã thay ở v2.3: "Quái spawn ngoài vùng camera", xem Changelog.)
+- `SPW-5` Nguồn spawn quái thường (R3, R4): mỗi lượt spawn chọn một trong ba nguồn, rồi chọn loại quái theo tỉ lệ (B17). Vị trí spawn phải hợp lệ: quái đi vào được vùng chơi, không nằm trong vật cản (`NAV-2`).
+  - **Off-camera:** vị trí thực sự nằm ngoài khung camera. Về hình ảnh vẫn là quái mực tràn ra từ Ink River, chỉ là sinh ngoài tầm nhìn. Không có Emerging.
+  - **Ink River:** đoạn sông (`MAP-1`) đang nằm trong khung camera, không quá xa Hero (B49); không có khoảng an toàn tối thiểu. Quái trồi lên tại chỗ (`SPW-6`), rồi tự bò lên bờ và đuổi Hero. Hero không vào sông nhưng bắn chết được quái trong sông.
+  - **Spawn Puddle:** vũng mực đặt sẵn trong map (`MAP-1`) nằm trong khung camera nới thêm một lề, không quá gần và không quá xa Hero (B49). Quái trồi lên tại vũng (`SPW-6`).
+  - Tỉ lệ: Off-camera một phần cố định, phần còn lại chia đều cho Ink River và Spawn Puddle đang có vị trí hợp lệ; chỉ một nguồn hợp lệ thì nguồn đó nhận cả phần; cả hai không hợp lệ thì toàn bộ là Off-camera (B48).
+  - Không tìm được vị trí Off-camera hợp lệ thì hoãn lượt spawn đó; quái không bị đặt vào chỗ sai.
+- `SPW-6` Emerging (R4): quái sinh từ Ink River hoặc Spawn Puddle trồi lên trong một khoảng ngắn (B51). Trong lúc trồi: đứng yên, nhận sát thương, không gây sát thương. Hết lúc trồi mà quái đang chạm Hero thì gây sát thương chạm một lần theo `CMB-2`, rồi tiếp tục như bình thường. Knockback trong lúc trồi vẫn đẩy quái, quái vẫn đứng yên tới hết lúc trồi (Provisional).
+- Quái, boss ngoài camera vẫn di chuyển, va chạm, gây và nhận sát thương như trong camera; không bị despawn, dịch chuyển hay thu hồi để thay bằng con mới (R4, R5).
+- (đã thay ở v2.3: "Quái spawn ngoài vùng camera"; v2.4 thêm lại Off-camera làm một trong ba nguồn, xem Changelog.)
 - `SPW-1` Nhịp spawn nhanh dần theo wave, không nhanh hơn mức sàn (B18).
 - `SPW-2` Số quái còn sống không vượt giới hạn hiện tại; giới hạn tăng dần khi đã đầy (B19). Xem P05.
-- `SPW-3` Đợt boss: cứ mỗi B20 wave là một đợt boss. Đợt boss là một wave như mọi wave, wave vẫn tăng theo thời gian (R2.09, P09). Đầu đợt spawn đủ số boss của đợt một lần (B21), chọn từ Boss Pool của map (`BOS-1`); boss bị giết không hồi sinh trong đợt (D04). Boss chưa chết vẫn ở lại khi sang wave sau, kể cả khi đợt boss kế bắt đầu (đợt kế vẫn spawn đủ số boss của nó).
+- `SPW-3` Đợt boss: cứ mỗi B20 wave là một đợt boss. Đợt boss là một wave như mọi wave, wave vẫn tăng theo thời gian (R2.09, P09). Đầu đợt, đủ số boss của đợt (B21) được chọn từ Boss Pool của map (`BOS-1`) và bắt đầu xuất hiện theo `SPW-7` (không đủ cổng cho cùng lúc: P46); boss bị giết không hồi sinh trong đợt (D04). Boss chưa chết vẫn ở lại khi sang wave sau, kể cả khi đợt boss kế bắt đầu (đợt kế vẫn spawn đủ số boss của nó). Boss đang chờ, đang cảnh báo hay đang trồi lên khi đổi wave vẫn xuất hiện bình thường, không bị mất (R4).
 - `SPW-4` Trong đợt boss, giới hạn quái và nhịp spawn giảm (B22); hết wave của đợt boss, hai giá trị trở về mức trước đợt (D04), không phụ thuộc boss còn sống.
-- Chưa chốt: P05, P32, P33, P45, B16–B22.
+- `SPW-7` Boss Gate (R4): boss xuất hiện ở Boss Gate đặt tay trong map (`MAP-1`); mỗi boss trong cùng đợt ra ở một cổng riêng. Không có giới hạn khoảng cách tới Hero: Hero đứng sát cổng thì boss vẫn ra ở đó. Mỗi boss qua ba bước:
+  1. **Warning** (B52): báo hiệu tại cổng; boss chưa có mặt, chưa va chạm, chưa bị bắn.
+  2. **Emerging** (B52): boss có mặt tại cổng, đứng yên, nhận sát thương, không gây sát thương, chưa dùng skill (Provisional, cùng quy tắc `SPW-6`).
+  3. **Active**: dùng skill, gây sát thương, tự đi tới Hero.
+  - Chọn cổng, số boss nhiều hơn số cổng, map chưa có cổng: P46.
+- Chưa chốt: P05, P32, P33, P46, B16–B22, B48–B53.
 
 ## 12. EXP, cấp, Upgrade Pool `LVL`
 - Mục đích: pillar 2, 3.
@@ -222,7 +237,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
-- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map; player (Hero) không vào được Ink River, kể cả khi dash; camera bám theo Hero (R3). Mỗi map có các Spawn Puddle đặt sẵn (`SPW-5`, số lượng và vị trí theo layout, P34). Mỗi map mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
+- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map: một dải sông (bề rộng B53) nằm giữa vùng Hero đi được và mép map; quái đi được trong sông, Hero không vào được, kể cả khi dash; camera bám theo Hero và khi Hero sát biên thì thấy trọn dải sông (R3, R4). Map thiết kế tay không đặt vật cản trong sông. Mỗi map có các Spawn Puddle (`SPW-5`) và Boss Gate (`SPW-7`) đặt tay, số lượng và vị trí theo layout (P34). Vũng mực khi quái chết (Death Puddle) chỉ là VFX, không phải nguồn spawn. Mỗi map mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
 - `MAP-2` Ràng buộc layout: không có chỗ an toàn tuyệt đối mà quái không tới được; khu chơi có đường đi hợp lý; hạn chế ngõ cụt gây chết không tránh được; đủ chỗ cho boss dùng skill và cho quái spawn, di chuyển; vật cản dễ nhận diện.
 
 | ID | Map | Theme | Layout | Vật cản | Mật độ thử | Lối chơi | Trạng thái |
@@ -271,7 +286,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 ## 19. Flow một lượt `FLW`
 - `FLW-1` Main Menu → màn Chọn map (nhập tên, chọn map, xem trước map, trạng thái khóa) → bắt đầu lượt. Map khóa không bắt đầu được (D05). Ô tên điền sẵn tên gần nhất (D12), tên theo `LDB-8`.
-- `FLW-2` Tạm dừng: `Esc` khi đang chơi thì dừng gameplay, `Esc` lần nữa hoặc Resume thì chạy tiếp; từ Pause có thể mở Settings hoặc về Main Menu (bỏ lượt, `RUN-4`). `Esc` không có tác dụng ở popup lên cấp và Game Over. Trên trình duyệt: P15.
+- `FLW-2` Tạm dừng: `Esc` khi đang chơi thì dừng gameplay, `Esc` lần nữa hoặc Resume thì chạy tiếp; từ Pause có thể mở Settings hoặc về Main Menu (bỏ lượt, `RUN-4`). `Esc` không có tác dụng ở popup lên cấp và Game Over. Đổi Quality trong Settings mở từ Pause thì gameplay chỉ chạy tiếp sau khi hình ảnh theo Quality mới đã sẵn sàng (D17). Trên trình duyệt: P15.
 - `FLW-3` Player chết: gameplay dừng, tạo ảnh chụp kết quả (`RUN-1`), hiện Game Over, gửi kết quả (`LDB-1`), hiện trạng thái gửi và hạng nếu có. Retry chơi lại đúng map đó, cùng tên; Main Menu về menu; xem Leaderboard.
 - `FLW-4` Bắt đầu lượt mới (kể cả Retry): reset toàn bộ gameplay state: wave, spawn, cấp, EXP, sao, Star Power, HP, build, run statistics; xóa quái, item, projectile còn lại.
 
@@ -285,7 +300,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | Leaderboard | Back | Màn đã mở Leaderboard | Cùng quy tắc với Settings |
 | Chọn map | Start (map mở, tên hợp lệ) | Đang chơi | `FLW-4` |
 | Đang chơi | `Esc` | Pause | Gameplay dừng |
-| Pause | `Esc` / Resume | Đang chơi | Gameplay chạy |
+| Pause | `Esc` / Resume | Đang chơi | Gameplay chạy; nếu vừa đổi Quality thì chỉ chạy sau khi hình ảnh đã sẵn sàng theo Quality mới (D17) |
 | Pause | Settings | Settings | Gameplay vẫn dừng (D16) |
 | Pause | Main Menu | Main Menu | Bỏ lượt, không gửi (`RUN-4`) |
 | Đang chơi | Lên cấp | Popup lên cấp | Gameplay dừng |
@@ -310,6 +325,7 @@ Không có tiền tệ, shop, mở khóa vĩnh viễn, kho trang bị.
 | Dữ liệu hoặc timer | Vĩnh viễn hay theo phiên | Chạy khi offline? | Ghi chú |
 | --- | --- | --- | --- |
 | Âm lượng Master, Music, SFX | Vĩnh viễn, trên máy người chơi | Không | D09 |
+| Quality (Low / High) | Vĩnh viễn, trên máy người chơi | Không | D17; bổ sung cho D09 |
 | Tên nhập gần nhất | Vĩnh viễn, trên máy người chơi | Không | D12 |
 | Kết quả các lượt kèm Final Build | Vĩnh viễn, trên server, chung mọi người chơi | — | D10, `RUN-1` |
 | Build, cấp, modifier, mọi thứ trong lượt | Theo lượt | Không | D09, `BLD-5` |
@@ -318,11 +334,11 @@ Không có tiền tệ, shop, mở khóa vĩnh viễn, kho trang bị.
 Layout, component, asset: `docs/UI-Design.md`. UI chỉ hiển thị dữ liệu gameplay và gửi hành động; không tự tính sát thương, nâng cấp, cấp, xếp hạng, Star Power. Hợp đồng dữ liệu: `docs/UI-Contract.md`.
 - Main Menu: Play, Leaderboard, Settings (không Quit, D15).
 - Chọn map: ô nhập tên (điền sẵn), danh sách map kèm xem trước và trạng thái khóa, Start, Back.
-- Settings: âm lượng Master, Music, SFX; Back.
+- Settings: âm lượng Master, Music, SFX; Quality Low / High (mặc định High, D17); Back. Quality chỉ đổi hình ảnh, không đổi luật gameplay.
 - HUD: HP hiện tại / tối đa, EXP, cấp player, wave, thời gian sống, hồi chiêu dash, Main Weapon và cấp, 3 ô Sub Weapon, 3 ô Sticker (Tome), thanh sao (tiến độ tới Star Power), trạng thái và thời gian còn lại của Star Power, trạng thái boss (tên, HP, có thể nhiều boss). Con trỏ thay bằng tâm ngắm.
 - Thanh máu trên đầu mỗi địch; boss có thanh máu riêng.
 - Popup lên cấp: 3 thẻ; mỗi thẻ có tên vật phẩm, loại, cấp hiện tại → cấp mới, thuộc tính tăng, giá trị hiện tại → mới, mô tả, đánh dấu vật phẩm mới.
-- Báo hiệu skill boss, báo boss xuất hiện / chết.
+- Báo hiệu skill boss, báo boss xuất hiện / chết, cảnh báo cổng sắp có boss (Warning, `SPW-7`).
 - Pause: Resume, Settings, Main Menu.
 - Game Over (Run Summary): wave, thời gian sống, tổng kill, cấp, Final Build, hạng nếu có, trạng thái gửi (đang gửi / đã gửi / lỗi + Gửi lại / Rejected), Retry, Main Menu, xem Leaderboard.
 - Leaderboard: chọn map, top 10 (hạng, tên, wave, thời gian sống), chi tiết Final Build của một dòng, hạng của lượt vừa rồi; trạng thái đang tải / rỗng / lỗi mạng.
@@ -352,6 +368,7 @@ Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị 
 ### Constraints
 - Hình ảnh độc lập với gameplay state và collider; logic không phụ thuộc kích thước texture, animation, VFX.
 - VFX và animation không tự quyết định luật gameplay; gameplay chỉ cung cấp event để gắn (`docs/UI-Contract.md` mục 7).
+- Cách chạy animation (Spine runtime hay baked Sprite), LOD, culling và Quality không đổi di chuyển, va chạm, sát thương, Warning, Emerging (R5). Chi tiết kỹ thuật ở TDD.
 - Không suy ra mechanic từ concept art.
 - Không đánh đổi khả năng đọc gameplay để thêm chi tiết hình ảnh.
 - Game feel đề xuất (chưa chốt, chuyển sang `docs/Art-Direction.md` khi tạo): muzzle flash nét vẽ, comic hit, squash & stretch, vệt tốc độ khi knockback, afterimage khi dash, bụi scribble, mực khi quái chết, highlight Star Power, banner cảnh báo boss, sticker lên cấp.
@@ -362,7 +379,7 @@ Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị 
 | `docs/Art-Direction.md` | Đặc tả hình ảnh đầy đủ và tiêu chuẩn production asset | Có (v1.0) |
 | `docs/UI-Design.md` | Layout, component, interaction, animation, responsive của UI | Có (v1.1) |
 | `docs/Asset-Manifest.md` | Danh sách asset dùng chung cho sinh asset và dựng UI | Có (v1.0) |
-| `docs/UI-Contract.md` | Dữ liệu, event, action giữa Gameplay và UI | Có (v0.3) |
+| `docs/UI-Contract.md` | Dữ liệu, event, action giữa Gameplay và UI | Có (v0.4) |
 
 Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star Power) ở GDD; phóng to bao nhiêu, nét vẽ ra sao ở Art Direction; HUD thể hiện Powered thế nào ở UI Design; UI nhận trạng thái bằng event nào ở UI Contract; code làm thế nào ở TDD.
 
@@ -413,7 +430,8 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P42 | Trung bình | CMB, BOS | Knockback lên boss đang thực hiện skill (dash, ném cây) | Provisional: boss đang dùng skill không bị đẩy | `CMB-3` | 2026-12-04 | |
 | P43 | Trung bình | WPN | Main Weapon bắn lần lượt: hướng lấy lúc bắt đầu lượt hay theo chuột từng viên; chuỗi dài hơn Attack Interval thì sao | Provisional: snapshot hướng lúc bắt đầu lượt; Shot Interval thực = min(B47, Attack Interval / số viên) để chuỗi luôn xong trước lượt kế, không hàng đợi, không bỏ viên | `WPN-9` | 2026-12-04 | |
 | P44 | Thấp | LDB | Tên có được chứa khoảng trắng ở giữa không (`LDB-8` chỉ nêu chữ cái có dấu, chữ số) | Provisional: cho phép khoảng trắng ở giữa | `LDB-8` | 2026-12-04 | |
-| P45 | Trung bình | SPW, MAP | Chi tiết nguồn spawn `SPW-5`: chọn Ink River hay Spawn Puddle mỗi lần spawn thế nào; Spawn Puddle trong tầm camera có được spawn không; có báo hiệu (quái trồi lên) trước khi quái gây sát thương không; boss spawn từ đâu | Provisional: Ink River spawn ở đoạn sông ngoài camera gần player nhất như mép camera cũ; Spawn Puddle spawn cả trong camera, quái trồi lên trong một khoảng ngắn (không gây và không nhận sát thương khi đang trồi); tỉ lệ chọn nguồn là B mới; boss spawn từ Ink River | `SPW-5`, map prefab | 2026-12-04 | |
+| P45 | Trung bình | SPW, MAP | Chi tiết nguồn spawn `SPW-5`: chọn Ink River hay Spawn Puddle mỗi lần spawn thế nào; Spawn Puddle trong tầm camera có được spawn không; có báo hiệu (quái trồi lên) trước khi quái gây sát thương không; boss spawn từ đâu | Provisional: Ink River spawn ở đoạn sông ngoài camera gần player nhất như mép camera cũ; Spawn Puddle spawn cả trong camera, quái trồi lên trong một khoảng ngắn (không gây và không nhận sát thương khi đang trồi); tỉ lệ chọn nguồn là B mới; boss spawn từ Ink River | `SPW-5`, map prefab | 2026-12-04 | v2.4 (R4): thay bằng Hybrid Spawning → `SPW-5`, `SPW-6`, `SPW-7`; boss ra từ Boss Gate, không từ Ink River; quái đang trồi nhận sát thương |
+| P46 | Trung bình | SPW, BOS, MAP | Boss Gate: chọn cổng nào cho boss nào; số boss của đợt nhiều hơn số cổng (B21 nhân đôi mỗi đợt); map chưa có cổng. Câu chữ D04 "spawn đủ số boss một lần" không còn đúng khi boss phải chờ cổng | Provisional: xáo ngẫu nhiên các cổng hợp lệ, mỗi boss một cổng khác nhau, không dựa vào khoảng cách; cổng đang có boss ở Warning / Emerging không nhận boss khác; boss dư chờ, cổng xong Emerging thì nhận boss kế; map chưa có cổng thì dùng vị trí Off-camera, vẫn đủ Warning → Emerging → Active; không có vị trí nào thì boss chờ lượt sau. Không bao giờ mất boss. D04 giữ nguyên câu chữ tới khi user chốt P46 | `SPW-7` | 2026-12-06 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -467,6 +485,12 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B45 | WPN | Orbiting Blade gốc: số lưỡi, bán kính quỹ đạo, tốc độ quay, sát thương, Hit Cooldown, knockback | cái, unit, độ/s, HP, s, lực | Không | — |
 | B46 | WPN | Bomb gốc: nhịp, Fuse Duration, bán kính nổ, sát thương, số bom, knockback, số lần nổ | s, s, unit, HP, cái, lực, lần | Không | — |
 | B47 | WPN | Shot Interval của Main Weapon (giữa hai viên trong một lượt) | s | Không | — |
+| B48 | SPW | Tỉ lệ nguồn spawn Off-camera / Ink River / Spawn Puddle (thử: 30 / 35 / 35) | % | Không | Tỉ lệ nguồn đo được khi playtest; cảm giác bị quây |
+| B49 | SPW | Khoảng cách tối đa từ Hero tới điểm spawn River / Puddle; lề nới khung camera cho Puddle; khoảng cách tối thiểu tới Puddle (thử: 9 / 2 / 3) | unit | Không | Số lần bị đánh ngay sau khi quái trồi |
+| B50 | SPW | Tốc độ quái khi bò từ sông lên bờ (thử: bằng tốc độ của loại quái) | unit/s | Không | Thời gian từ lúc trồi tới lúc chạm Hero |
+| B51 | SPW | Thời gian Emerging của quái thường (thử: 0,5) | s | Không | Người chơi kịp phản ứng với quái trồi gần |
+| B52 | SPW, BOS | Thời gian Warning và Emerging của boss (thử: 2 / 1) | s | Không | Người chơi kịp nhận ra cổng sắp có boss |
+| B53 | MAP | Bề rộng dải Ink River (thử: 2,5) | unit | Không | Quái trong sông nhìn thấy và bắn được |
 
 ### Số đã chốt
 | Tham số | Giá trị | Từ phiên bản |
@@ -508,8 +532,13 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Final Build | Ảnh chụp build lúc lượt kết thúc (`RUN-3`) | Final Build |
 | Vật cản | Vật thể không phá được, chặn player và quái thường | Obstacle |
 | Leaderboard | Bảng xếp hạng online theo map, chung mọi người chơi | Leaderboard (nút: Scores, xem `docs/UI-Design.md` U06) |
-| Ink River | Dải mực bao quanh map, là biên map; player không vào được; nguồn spawn quái (`MAP-1`, `SPW-5`) | Ink River |
+| Ink River | Dải mực bao quanh map, là biên map; quái đi được, player không vào được; nguồn spawn quái (`MAP-1`, `SPW-5`) | Ink River |
 | Spawn Puddle | Vũng mực đặt sẵn trong map, nguồn spawn quái (`SPW-5`) | — |
+| Off-camera spawn | Nguồn spawn ngoài khung camera, không có Emerging (`SPW-5`) | — |
+| Emerging | Khoảng quái hoặc boss trồi lên: đứng yên, nhận nhưng không gây sát thương (`SPW-6`, `SPW-7`) | — |
+| Boss Gate | Điểm đặt tay trong map, nơi boss xuất hiện qua Warning → Emerging → Active (`SPW-7`) | — |
+| Death Puddle | Vũng mực khi quái chết; chỉ là VFX | — |
+| Quality | Mức hình ảnh Low / High trong Settings (D17) | Quality |
 | Hero | Nhân vật người chơi điều khiển (player) | Water Kid |
 | Quái mực | Địch thường (trong code và v1.x: zombie) | Ink Monster |
 | Tên vũ khí (R3) | Tên trong code / trước v2.3 → tên hiển thị: Pistol → Water Gun; W01 Boomerang → Splash Boomerang; W02 Fireball → Water Orb; W03 Magic Aura → Bubble Aura; W04 Lightning → Splash Chain; W05 Orbiting Blade → Water Blade; W06 Bomb → Water Bomb | Như cột trái |
@@ -517,6 +546,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.4 Draft | 2026-12-06 | Hybrid Spawning (R4): viết lại `SPW-5`, thêm `SPW-6` Emerging, `SPW-7` Boss Gate, sửa `SPW-3`, `MAP-1`; đóng P45, thêm P46, B48–B53. Graphics Settings (R5): thêm D17 Quality, Settings, Lưu trữ, `FLW-2` Resume sau khi đổi Quality; animation backend, LOD, culling không ảnh hưởng gameplay | Quái chỉ sinh từ Ink River / Spawn Puddle → thêm Off-camera làm nguồn thứ ba; boss ra từ Ink River (Provisional P45) → ra ở Boss Gate qua Warning → Emerging → Active; quái đang trồi không nhận sát thương (Provisional P45) → có nhận; Settings chỉ có âm lượng → thêm Quality | R4, R5 |
 | v2.3 Draft | 2026-12-04 | Đổi tên game JUST SURVIVE! → INK PANIC! (R3); thêm World concept, `SPW-5`, Ink River trong `MAP-1`; đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực; Art Direction theo Childlike Scribble Cartoon; đóng P07, thêm P45 | Quái spawn ngoài vùng camera → spawn từ Ink River và Spawn Puddle; biên map không mô tả → Ink River, Hero không vào được | R3 |
 | v2.2 Draft | 2026-12-04 | Tạm chốt P18, P18-B, P19, P20, P21, P26, P27, P37 (R2.10); thêm `WPN-9`, `STP-5`; thêm P38–P43, B44–B47 | Pistol đổi Rifle khi Powered → luôn Pistol, phóng to và cường hóa; nhiều viên tỏa quạt (Provisional) → bắn lần lượt cùng hướng; một modifier chung cho Sub Weapon (Provisional) → cường hóa riêng từng vũ khí; boss miễn knockback (Provisional) → chịu knockback giảm theo kháng; W04–W06 chưa có cơ chế → có luật | R2.10 |
 | v2.1 Draft | 2026-12-04 | Tạm chốt P01, P02, P04, P08, P09, P22, P24, P25 (R2.09); thêm `PLY-7`, `STAT-1`, `LVL-6` | Dash đứng yên vẫn kích hoạt → cần input hướng; hồi chiêu dash tính từ lúc bấm → từ lúc dash kết thúc; Max HP tăng giữ HP hiện tại → cộng phần chênh lệch; chạm = chồng collider → trong tầm đánh; nhiều cấp một lần chỉ lên 1 cấp → lên đủ, popup liên tiếp; đợt boss chờ boss chết (chưa định) → theo thời gian, boss sống ở lại | R2.09 |
@@ -545,8 +575,10 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | BOS: nền tảng (`BOS-1..3`) | Baseline | P30, P31 | Data model Boss Definition / Skill Set / Pool không phụ thuộc catalog |
 | SPW: đợt boss (`SPW-3`, `SPW-4`) | Ready for TDD | — | |
 | SPW: scaling | Baseline | P33 | P05 không chặn |
-| SPW: nguồn spawn Ink River / Spawn Puddle (`SPW-5`) | Baseline | P45 | Cần Spawn Puddle trong map prefab (P34) |
-| MAP, NAV | Baseline | P34 (layout), P31 | Hạ tầng map, vật cản, điều hướng làm được |
+| SPW: Hybrid Spawning, Emerging (`SPW-5`, `SPW-6`) | Ready for TDD | — | B48–B53 Provisional. Spawn Puddle và biên sông trên Jungle, Desert chờ map production (P34), không chặn code |
+| SPW: Boss Gate (`SPW-7`) | Ready for TDD | — | P46 Provisional; Boss Gate trên map chờ map production |
+| Settings: Quality (D17) | Ready for TDD | — | Chỉ hình ảnh; kỹ thuật ở TDD |
+| MAP, NAV | Baseline | P34 (layout), P31 | Hạ tầng map, vật cản, điều hướng làm được; dải Ink River theo B53 |
 | ITM | Baseline | — | |
 | RUN | Ready for TDD | — | |
 | LDB: gửi, xếp hạng, hiển thị (`LDB-1..8`) | Ready for TDD | — | P35 không chặn |

@@ -1,6 +1,6 @@
 # UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.3.1 (2026-12-04) · Theo GDD v2.3 Draft, TDD v2.0 (+ R2.09, R2.10, R3). v0.3.1 chỉ đổi tên hiển thị; field, event, action không đổi. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
+Phiên bản: v0.4 (2026-12-06) · Theo GDD v2.4 Draft, TDD v2.0 (+ R2.09, R2.10, R3, R4, R5). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7); field, event, action cũ không đổi. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -61,6 +61,9 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Boss chết | `BossRegistry` | C# `BossDied(int InstanceId)`. Hết lượt (Retry, Main Menu) boss bị tắt mà không có `BossDied`: UI xóa danh sách khi `RunController.RunStarted` / `RunDiscarded` | Có |
 | Báo hiệu skill | `BossRegistry` | C# `SkillTelegraphed(BossTelegraph)`: `BossTelegraph { int InstanceId; string SkillId; float Seconds; Vector2 Position; Vector2 Direction; }`; `SkillId` là `throw_tree` hoặc `dash` (`BossCatalog`) | Có |
 | Nhiều boss | UI giữ danh sách theo `InstanceId` | | |
+| Cảnh báo cổng (Warning, GDD `SPW-7`) | `BossRegistry` | C# `BossGateWarning(BossGateWarningInfo)`: `BossGateWarningInfo { string BossId; Vector2 Position; float Seconds; }`. Phát khi bắt đầu Warning; chưa có object boss nên chưa có `InstanceId`. Hết Warning thì boss bắt đầu Emerging và `BossSpawned` phát như cũ | Kế hoạch (Batch 07b) |
+
+Từ Batch 07b, `BossSpawned` phát lúc boss bắt đầu Emerging tại cổng (đứng yên, nhận sát thương, chưa gây sát thương), không phải lúc Active. Gameplay chỉ phát event; VFX / UI cảnh báo không quyết định thời điểm, không có VFX thì luồng vẫn đúng giờ.
 
 Thanh máu world-space qua `k_EnemyHpBar` vẫn chạy song song (gửi tới mọi thanh, xem TDD rủi ro).
 
@@ -103,9 +106,25 @@ Event không đổi gameplay; UI/FX gắn hiệu ứng tùy ý. Tất cả Kế 
 - `k_PlayerDashed`, `k_PlayerDamaged`
 - `k_WeaponFired`: `string WeaponId`
 - `k_RunStarted`, `k_WaveChanged`
+- `k_EnemyEmerging`: `EmergingInfo { Vector2 Position; float Seconds; bool IsBoss; }` (Batch 07b) để phát animation `spawn` / VFX trồi lên. Animation chỉ phát kèm, không quyết định thời lượng Emerging (TDD 6-EMERGE)
 
 Các event bắn nhiều lần mỗi giây (`k_EnemyHit`) chỉ thêm khi có người nghe và đã đo GC (TDD mục 8).
 
+## 8. Settings: Quality
+Tên dưới đây là đề xuất cho UI chuẩn bị; code chưa có (Kế hoạch, Batch 12). Luật: GDD D17; kỹ thuật: TDD 7-QUALITY.
+
+| Mục | Nội dung |
+| --- | --- |
+| State owner | Quality service của Gameplay (dự kiến) |
+| Đọc | `Current`: enum `GraphicsQuality { Low, High }`, mặc định `High`, lưu trên máy; `IsPreparing`: bool, đang chuẩn bị hình ảnh theo Quality mới |
+| Event | C# `QualityChanged(GraphicsQuality)`, `PreparingChanged(bool)` |
+| Hành động UI | `SetQuality(GraphicsQuality)`; chỉ hợp lệ khi Settings mở từ Main Menu hoặc Pause, gọi ở chỗ khác thì bỏ qua và log warning |
+| Resume | Khi `IsPreparing` = true, UI khóa Resume (và `Esc` ở Pause) tới khi `PreparingChanged(false)`; gameplay vẫn dừng |
+| Không có | Game không tự đổi Quality theo FPS; không có lựa chọn "Auto" |
+
 ## Câu hỏi mở cho UI Agent
+- Quái và boss đang Emerging (nhận sát thương, chưa gây sát thương) có hiện thanh máu và có cần dấu hiệu riêng trên thanh máu boss không?
+- Cảnh báo cổng (`BossGateWarning`) hiện ở world-space tại cổng, banner HUD, hay cả hai? Cổng ngoài camera cần mũi tên chỉ hướng không?
+- Trạng thái `IsPreparing` của Quality hiện thế nào (spinner trên nút Resume, nhãn)? Thời gian chuẩn bị chưa đo (TDD mục 8).
 - UI cần HUD hiện khi Pause / popup lên cấp không? (ảnh hưởng `_hudStates`, phía UI).
 - UI có muốn `k_HpUpdate` đổi sang struct `HpSnapshot` không? Hiện giữ dạng hai float để không phá code UI đang sửa.
