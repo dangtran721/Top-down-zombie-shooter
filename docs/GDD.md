@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.6 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.7 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -41,6 +41,7 @@ Nguồn:
 | R5 | Graphics Settings & Hybrid Animation LOD (user chốt 2026-12-05): Quality Low / High (D17); animation backend, LOD, culling không ảnh hưởng gameplay. Phần kỹ thuật ở TDD | 2026-12-05 |
 | R6 | Weapon Catalog & Tome (user chốt 2026-12-06): giữ Main Weapon, W01, W04; W02 → Eraser (giữ cơ chế), W03 → Water Zone (chỉ đổi hình ảnh), W05 → Erasing Hand (cơ chế mới, thay Water Blade), W06 → Water Balloon (cơ chế mới, thay Water Bomb); giữ nguyên danh sách và chức năng 12 Tome, hiển thị là Sticker, hình từng Sticker chưa chốt | 2026-12-06 |
 | R7 | Enemy & Boss Catalog (user chốt 2026-12-06): Common Enemy chỉ 3 archetype Normal / Heavy / Phasing dùng chung mọi map, ngoại hình theo map; mỗi map 3 boss (B01–B09); hướng skill boss là Proposed; Dungeon tiếp tục là Future | 2026-12-06 |
+| R8 | Map Environment (user chốt 2026-12-06): phân nhóm đối tượng map Ground / Decoration / Obstacle / Ink River / Ink Stain / Spawn Puddle / Boss Gate; Decoration, Ink Stain chỉ là hình ảnh; Phasing xuyên Obstacle nhưng không vượt biên map; bản sắc từng map; không thêm cơ chế địa hình chỉ vì có asset | 2026-12-06 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -262,24 +263,38 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
-- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map: một dải sông (bề rộng B53) nằm giữa vùng Hero đi được và mép map; quái đi được trong sông, Hero không vào được, kể cả khi dash; camera bám theo Hero và khi Hero sát biên thì thấy trọn dải sông (R3, R4). Map thiết kế tay không đặt vật cản trong sông. Mỗi map có các Spawn Puddle (`SPW-5`) và Boss Gate (`SPW-7`) đặt tay, số lượng và vị trí theo layout (P34). Vũng mực khi quái chết (Death Puddle) chỉ là VFX, không phải nguồn spawn. Mỗi map mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
+- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map: một dải sông (bề rộng B53) nằm giữa vùng Hero đi được và mép map; quái đi được trong sông, Hero không vào được, kể cả khi dash; camera bám theo Hero và khi Hero sát biên thì thấy trọn dải sông (R3, R4). Map thiết kế tay không đặt vật cản trong sông. Mỗi map có các Spawn Puddle (`SPW-5`) và Boss Gate (`SPW-7`) đặt tay, số lượng và vị trí theo layout (P34). Vũng mực khi quái chết (Death Puddle) chỉ là VFX, không phải nguồn spawn. Mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
 - `MAP-2` Ràng buộc layout: không có chỗ an toàn tuyệt đối mà quái không tới được; khu chơi có đường đi hợp lý; hạn chế ngõ cụt gây chết không tránh được; đủ chỗ cho boss dùng skill và cho quái spawn, di chuyển; vật cản dễ nhận diện.
+- `MAP-3` Nhóm đối tượng trên map (R8). Mọi map dùng chung các nhóm và luật này; mỗi map chỉ khác môi trường và hình ảnh:
+
+| Nhóm | Là gì | Cản di chuyển | Tác dụng gameplay |
+| --- | --- | --- | --- |
+| Ground | Nền map | Không | Không |
+| Decoration | Vật trang trí | Không | Không; thuần hình ảnh |
+| Ink Stain | Mực loang trên giấy | Không | Không; thuần hình ảnh, đi qua được |
+| Obstacle | Vật cản gameplay | Có, theo `NAV-1`, `NAV-2` | Chặn Hero, Normal, Heavy; projectile theo `NAV-4` |
+| Ink River | Dải biên map (`MAP-1`) | Hero không vào được; không ai ra khỏi map qua sông | Nguồn spawn quái (`SPW-5`); quái trồi lên trong sông rồi lên bờ (R4). Chi tiết di chuyển, va chạm: P56 |
+| Spawn Puddle | Điểm sinh Common Enemy (`SPW-5`) | Không | Nguồn spawn |
+| Boss Gate | Điểm sinh boss (`SPW-7`) | Không | Nguồn spawn boss |
+
+  - Một asset thuộc nhóm nào do layout từng map quyết định, không suy ra từ hình ảnh (P57). Death Puddle (`MAP-1`) cũng chỉ là hình ảnh.
+- `MAP-4` Phạm vi hiện tại không có cơ chế địa hình: không vùng làm chậm, không vùng gây sát thương, không phá vật cản (`NAV-1`). Có asset tương ứng không tự tạo ra cơ chế; thêm cơ chế địa hình phải qua GDD (R8).
 
 | ID | Map | Theme | Layout | Vật cản | Mật độ thử | Lối chơi | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| M01 | Jungle | Rừng rậm | Vật cản rải rác, hình bất quy tắc | Cây, đá, cụm rừng | B40 | Né, kéo quái, di chuyển linh hoạt | Mở |
-| M02 | Desert | Sa mạc | Bãi trống, hình chữ nhật | Đá, tàn tích, xương | B40 | Giao tranh trực diện, đàn quái lớn | Mở |
-| M03 | Dungeon | Hầm ngục | Nhiều khu nối nhau | Tường, cột đá | B40 | Kiểm soát không gian, lối hẹp | Khóa "Sắp ra mắt" (D05); Future, không mở ở bản đầu (R7) |
+| M01 | Jungle | Rừng rậm | Vật cản rải rác, hình bất quy tắc, nhiều cụm vật cản | Cây, đá, bụi cây, cụm vật cản (nhóm nào là Obstacle: P57) | B40 | Ưu tiên di chuyển, né tránh, kéo quái | Mở |
+| M02 | Desert | Sa mạc | Không gian rộng, hình chữ nhật | Xương rồng, đá sa thạch, tàn tích (P57) | B40 | Ưu tiên giao tranh trực diện, đàn quái lớn | Mở |
+| M03 | Dungeon | Hầm ngục | Nhiều phòng nối nhau | Tường, cột đá | B40 | Kiểm soát không gian, lối hẹp | Khóa "Sắp ra mắt" (D05); Future, không mở ở bản đầu (R7) |
 
-- Kích thước, hình dạng, mật độ là thử (B40, P34); mốc thử khoảng 4 × 4 khung camera.
+- Kích thước, hình dạng, mật độ, độ rộng lối đi là thử (B40, P34); mốc thử khoảng 4 × 4 khung camera. Khoảng cách giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero: P59.
 
 ## 15. Vật cản và điều hướng `NAV`
 - Mục đích: pillar 4 (R2).
-- `NAV-1` Vật cản không phá được. Player không đi xuyên vật cản, kể cả khi dash.
-- `NAV-2` Quái thường và zombie khó tìm đường vòng qua vật cản; quái xuyên vật cản đi thẳng qua. Quái spawn ở vị trí hợp lệ.
+- `NAV-1` Vật cản (Obstacle) không phá được. Player không đi xuyên vật cản, kể cả khi dash. Ground, Decoration, Ink Stain không cản ai (`MAP-3`).
+- `NAV-2` Normal và Heavy không xuyên vật cản, tìm đường vòng; Phasing đi xuyên vật cản nhưng không vượt biên map (R7, R8). Quái spawn ở vị trí hợp lệ.
 - `NAV-3` Hạn chế quái bị kẹt và chồng lên nhau bất hợp lý. Không yêu cầu mỗi quái tự tìm đường đầy đủ mỗi frame (cách làm ở TDD).
-- `NAV-4` Projectile tương tác vật cản tùy vũ khí (`WPN-8`, P17). Vật phẩm có cơ chế hút được hút xuyên vật cản.
-- Boss và skill của boss với vật cản: P31.
+- `NAV-4` Projectile tương tác Obstacle tùy vũ khí (`WPN-8`, P17); không tương tác Ground, Decoration, Ink Stain (`MAP-3`); với Ink River: P56. Vật phẩm có cơ chế hút được hút xuyên vật cản.
+- Boss di chuyển và dùng skill trong địa hình, với vật cản: P31.
 
 ## 16. Item và nam châm `ITM`
 - Mục đích: pillar 2, 3.
@@ -427,7 +442,7 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P14 | Thấp | LDB | Thời gian sống có trừ lúc dừng; bằng nhau ai đứng trên | — | — | 2026-12-04 | v2.0: (a) → `RUN-2`, `LDB-4` |
 | P15 | Trung bình | FLW | Trên trình duyệt, `Esc` dùng để thoát fullscreen và nhả con trỏ, có thể không tới được game | (a) Thêm phím `P` tạm dừng, giữ `Esc` khi trình duyệt cho phép; (b) tự tạm dừng khi tab mất focus | `FLW-2` trên WebGL | 2026-12-04 | |
 | P16 | Cao | WPN | Danh sách thuộc tính nâng cấp hợp lệ của từng vũ khí (kể cả Main Weapon) | Provisional: Main = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback; Boomerang = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback, Travel Distance; Eraser (W02) = Damage, Attack Speed, Area, Projectile Count, Projectile Speed, Knockback; Water Zone (W03) = Damage, Tick Rate, Area, Knockback. Erasing Hand (W05): có thuộc tính số mục tiêu (R6), các thuộc tính khác ở P47; Water Balloon (W06): P48 | Chốt `WPN-7` | 2026-12-04 | |
-| P17 | Cao | WPN, NAV | Projectile từng vũ khí với vật cản: bị chặn, xuyên, hay nổ | Provisional: đạn Main Weapon và Eraser bị chặn (Eraser nổ tại chỗ); Splash Boomerang xuyên vật cản; Water Zone không bị ảnh hưởng. Erasing Hand: P47; Water Balloon: P48 | `WPN-8`, `NAV-4` | 2026-12-04 | |
+| P17 | Cao | WPN, NAV | Projectile từng vũ khí với vật cản: bị chặn, xuyên, hay nổ | Provisional: đạn Main Weapon và Eraser bị chặn (Eraser nổ tại chỗ); Splash Boomerang xuyên vật cản; Water Zone không bị ảnh hưởng. Erasing Hand: P47; Water Balloon: P48. Ground, Decoration, Ink Stain không chặn projectile nào (`MAP-3`); projectile với Ink River: P56 | `WPN-8`, `NAV-4` | 2026-12-04 | |
 | P18 | Cao | STP | Star Power với Sub Weapon: dạng Powered riêng hay buff chung; hệ số sát thương, tốc đánh, số projectile, vùng; ngưỡng sao tăng dần; vũ khí nhận giữa lúc Powered; stacking | Provisional: buff chung cho mọi Sub Weapon (B39), vũ khí nhận giữa lúc Powered được buff ngay, ngưỡng sao cố định | Chốt `STP-4` | 2026-12-04 | v2.2 (tạm, R2.10): cường hóa riêng từng vũ khí, cấu hình theo vũ khí; vũ khí mới nhận ngay → `STP-2`, `STP-4`, `STP-5`. Ngưỡng sao giữ cố định (B29) |
 | P19 | Trung bình | WPN | Cơ chế Lightning: cách đánh, số mục tiêu, chain, vùng | Provisional: đánh trúng ngay địch gần nhất, nhảy tới N địch kế cận | W04 | 2026-12-04 | v2.2 (tạm, R2.10) → W04 |
 | P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | v2.2 (tạm, R2.10) → W05. v2.5 (R6): bỏ, Water Blade bị thay bằng Erasing Hand → P47 |
@@ -441,10 +456,10 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P28 | Trung bình | LVL | Trọng số và xác suất của Upgrade Pool, phân bố theo loại | Provisional: mọi thẻ hợp lệ cùng trọng số | `LVL-5` | 2026-12-04 | |
 | P29 | Trung bình | ENM, SPW | Phân bố spawn 3 archetype theo map và theo wave: Heavy, Phasing xuất hiện từ wave nào, tỉ lệ từng archetype thay đổi theo wave và theo map ra sao | Provisional: mọi map cùng tỉ lệ (B17); Phasing từ wave thử (B41) | `ENM-5`, B17 | 2026-12-04 | Một phần v2.6 (R7): catalog chốt 3 archetype dùng chung mọi map (`ENM-5`); còn mở phân bố theo map và wave |
 | P30 | Cao | BOS | Bộ skill chi tiết của từng boss catalog B01–B06 (B07–B09 Future): skill nào giữ, cơ chế từng skill, dạng skill nào dùng chung | Provisional: tới khi chốt, pool Jungle, Desert dùng boss prototype (`BOS-2`) để thử | `BOS-4` | 2026-12-04 | Một phần v2.6 (R7): danh sách boss, mỗi map 3 boss chốt (`BOS-4`); hướng skill là Proposed |
-| P31 | Trung bình | BOS, NAV | Boss và skill boss với vật cản (đi vòng hay xuyên; Charge / Body Slam va tường; projectile, beam bị chặn không; Phantom King xuyên vật cản) | Provisional (boss prototype): boss đi vòng như quái thường; dash dừng khi chạm vật cản; cây ném bị chặn. Boss catalog chưa có hướng thử | `BOS-1` trên map có vật cản | 2026-12-04 | |
+| P31 | Trung bình | BOS, NAV | Boss di chuyển và dùng skill trong địa hình: đi vòng hay xuyên vật cản; boss to có lọt lối hẹp không; Charge / Body Slam va vật cản; projectile, beam bị chặn không; Phantom King xuyên vật cản; skill cần chỗ trống (Burrow, Ground Smash) khi đứng giữa vật cản | Provisional (boss prototype): boss đi vòng như quái thường; dash dừng khi chạm vật cản; cây ném bị chặn. Boss catalog chưa có hướng thử | `BOS-1` trên map có vật cản | 2026-12-04 | |
 | P32 | Trung bình | BOS, SPW | Tần suất boss, scaling boss, thưởng boss (giá trị) | Giữ baseline `SPW-3`, B15, B20 | Cân bằng boss | 2026-12-04 | |
 | P33 | Trung bình | SPW | Wave scaling, đường cong độ khó, thành phần quái, tương quan sức mạnh player với quái | Giữ baseline v1.x tới khi playtest weapon/Tome | Cân bằng | 2026-12-04 | |
-| P34 | Trung bình | MAP | Kích thước, layout cuối của từng map; Dungeon có mở ở bản đầu không | Provisional: khoảng 4 × 4 khung camera; Dungeon khóa | Map production | 2026-12-04 | v2.6 (R7): Dungeon là Future, không mở ở bản đầu; kích thước, layout Jungle, Desert vẫn mở |
+| P34 | Trung bình | MAP | Kích thước, layout cuối, mật độ vật cản, độ rộng lối đi tối thiểu của từng map; Dungeon có mở ở bản đầu không | Provisional: khoảng 4 × 4 khung camera; Dungeon khóa | Map production | 2026-12-04 | v2.6 (R7): Dungeon là Future, không mở ở bản đầu; kích thước, layout Jungle, Desert vẫn mở |
 | P35 | Thấp | LDB | Reset, lưu trữ, tách leaderboard theo phiên bản game khi đổi cân bằng | (a) Một bảng, lọc theo phiên bản khi cần; (b) bảng mới mỗi phiên bản lớn | — | 2026-12-04 | |
 | P36 | Thấp | LVL | Pool không đủ 3 lựa chọn hợp lệ | Provisional: hiện số thẻ có được; không có thẻ nào thì bỏ qua popup | `LVL-2` | 2026-12-04 | |
 | P37 | Trung bình | WPN | Tầm tìm mục tiêu của Sub Weapon (địch ngoài màn hình có bị nhắm không) | Provisional: chỉ nhắm địch trong tầm (B43), xấp xỉ khung camera | `WPN-6` | 2026-12-04 | v2.2 (tạm, R2.10): Targeting Range riêng mỗi vũ khí cần mục tiêu → `WPN-6` |
@@ -466,6 +481,10 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P53 | Trung bình | BOS, CMB | Burrow (Sand Worm): lúc dưới đất có bất tử, có bị nhắm, có va chạm không | Chưa có hướng thử | B06 Sand Worm | 2026-12-06 | |
 | P54 | Trung bình | BOS, PLY | Skill boss với dash và bất tử khi dash (`PLY-2`, D07): mọi skill đều bị né bằng dash, hay có skill bỏ qua bất tử (vùng mực tồn tại, beam kéo dài) | Giữ `PLY-2`: bất tử khi dash với mọi sát thương, tới khi user chốt | `PLY-2`, P30 | 2026-12-06 | |
 | P55 | Thấp | BOS, tài liệu | Boss ID B01–B09 trùng dạng với ID Balancing B01–B55 trong GDD; boss prototype trong code cũng đang dùng ID `B01` (trùng Mushroom King) | Chưa đổi; tài liệu ghi rõ "Boss ID" khi nói tới boss. Hướng xét: đổi ID code của boss prototype (ví dụ `BOSS_PROTO`), hoặc thêm tiền tố cho Boss ID khi user duyệt | `BOS-4`, code `BossCatalog` | 2026-12-06 | |
+| P56 | Trung bình | MAP, NAV, SPW | Ink River: quái có được đi dọc trong sông hay chỉ trồi lên rồi lên bờ; Phasing có được đi trong sông không; projectile bay qua sông hay bị chặn ở mép; Hero dash sát mép sông thì dừng thế nào; boss có vào sông không. Đã chốt: Hero không vào sông, không ai ra khỏi map qua sông, quái spawn trong sông rồi lên bờ (`MAP-1`, R4, R8) | Hiện code: sông là vùng quái đi được như đất, Hero bị kẹp ngoài sông; projectile không có quy tắc riêng. Chưa duyệt | `MAP-1`, `MAP-3`, `NAV-4` | 2026-12-06 | |
+| P57 | Trung bình | MAP | Asset nào là Obstacle, asset nào là Decoration trên từng map (cây, bụi cây, đá, cụm cây ở Jungle; xương rồng, đá sa thạch, tàn tích ở Desert) | Chưa có hướng thử; vật cản placeholder hiện tại đều là Obstacle | `MAP-3`, map production | 2026-12-06 | |
+| P58 | Trung bình | MAP, NAV | Vùng va chạm của Obstacle cao (cây, cột): chỉ phần gốc hay cả hình chiếu; Hero, quái có đi "sau" tán cây được không | Chưa có hướng thử | `NAV-1`, map production | 2026-12-06 | |
+| P59 | Trung bình | MAP, SPW | Khoảng cách tối thiểu giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero khi đặt layout (khác khoảng cách lúc spawn B49) | Hiện code placeholder chừa bán kính 4 unit quanh điểm xuất phát, không có vật cản trong sông; cổng phải ở ô tự do, tới được. Chưa duyệt | `MAP-2`, `SPW-5`, `SPW-7` | 2026-12-06 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -511,7 +530,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B37 | WPN | Water Zone (W03, trong code: Magic Aura) gốc: sát thương, nhịp sát thương, bán kính, knockback | HP, s, unit, lực | Không | Như B35 |
 | B38 | WPN | (đã thay bằng B44–B46) | — | — | — |
 | B39 | STP | Modifier khi Powered của từng vũ khí (Main: Damage, Attack Speed; các vũ khí khác theo `STP-4`) và tỉ lệ phóng to hình Pistol | hệ số, cộng thẳng | Không | DPS khi Powered |
-| B40 | MAP | Kích thước, mật độ vật cản từng map (thử: Jungle 10–20%, Desert 5–10%, Dungeon 20–35%) | unit, % | Không | Tỉ lệ kẹt, cảm giác không gian |
+| B40 | MAP | Kích thước, mật độ vật cản, độ rộng lối đi tối thiểu từng map (thử mật độ: Jungle 10–20%, Desert 5–10%, Dungeon 20–35%; lối đi chưa có số) | unit, %, unit | Không | Tỉ lệ kẹt, cảm giác không gian |
 | B41 | ENM | Thông số (HP, sát thương) và wave xuất hiện của Phasing; tốc độ = Normal (R7) | HP, unit/s, wave | Không | — |
 | B42 | CMB | Hệ số kháng knockback từng loại quái, boss (`Final = Raw × (1 − kháng)`) | 0–1 | Không | Boss có bị đẩy khỏi vị trí skill không |
 | B43 | WPN | Targeting Range của Splash Boomerang, Eraser, Splash Chain (riêng từng vũ khí); phạm vi của Erasing Hand, Water Balloon ở B54, B55 | unit | Không | — |
@@ -568,7 +587,10 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Lượt chơi (run) | Từ lúc bắt đầu trên một map tới Game Over hoặc về menu | Run |
 | Kết quả lượt | Dữ liệu `RUN-1` của một lượt | Run Result |
 | Final Build | Ảnh chụp build lúc lượt kết thúc (`RUN-3`) | Final Build |
-| Vật cản | Vật thể không phá được, chặn player và quái thường | Obstacle |
+| Vật cản | Vật thể không phá được, chặn Hero, Normal, Heavy; Phasing xuyên qua (`MAP-3`, `NAV-2`) | Obstacle |
+| Ground | Nền map, không có tác dụng gameplay (`MAP-3`) | — |
+| Decoration | Vật trang trí thuần hình ảnh, không cản (`MAP-3`) | — |
+| Ink Stain | Mực loang trên giấy, thuần hình ảnh, đi qua được (`MAP-3`) | — |
 | Leaderboard | Bảng xếp hạng online theo map, chung mọi người chơi | Leaderboard (nút: Scores, xem `docs/UI-Design.md` U06) |
 | Ink River | Dải mực bao quanh map, là biên map; quái đi được, player không vào được; nguồn spawn quái (`MAP-1`, `SPW-5`) | Ink River |
 | Spawn Puddle | Vũng mực đặt sẵn trong map, nguồn spawn quái (`SPW-5`) | — |
@@ -585,6 +607,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.7 Draft | 2026-12-06 | Map Environment (R8): thêm `MAP-3` nhóm đối tượng map, `MAP-4` không có cơ chế địa hình; sửa `NAV-1`, `NAV-2`, `NAV-4`, bảng Map (Jungle, Desert, Dungeon); mở rộng P17, P31, P34, B40; thêm P56–P59; thuật ngữ | Đối tượng map chỉ có vật cản / sông / vũng / cổng → thêm Ground, Decoration, Ink Stain không cản, không tác dụng; Phasing xuyên vật cản (không nói về biên) → không vượt biên map; Desert "xương" → xương rồng, đá sa thạch | R8 |
 | v2.6 Draft | 2026-12-06 | Enemy & Boss Catalog (R7): `ENM-5` 3 archetype Normal / Heavy / Phasing, thêm `ENM-7` ngoại hình theo map; `BOS-1` pool 3 boss mỗi map, thêm `BOS-4` catalog B01–B09 kèm hướng skill Proposed; `BOS-2` đổi thành boss prototype chỉ để thử; Scope, bảng Map, Future (F02, F03); thu hẹp P29, P30, P34; sửa P31, P32, P42; thêm P49–P55, B56; sửa B11–B14, B17, B41 | Quái thường / quái khó / quái xuyên vật cản chung chung → 3 archetype có ràng buộc tốc độ, HP, Phasing không miễn nhiễm; boss hiện có là baseline của mọi pool → boss prototype không thuộc catalog, catalog 9 boss; Dungeon "có mở ở bản đầu không" (P34) → Future; concept boss Brute, Summoner, Phantom, Destroyer → catalog `BOS-4`; quái Runner, Ranged... chờ P29 → ngoài phạm vi hiện tại | R7 |
 | v2.5 Draft | 2026-12-06 | Weapon Catalog & Tome (R6): W02 Eraser, W03 Water Zone (giữ cơ chế, đổi hình); W05 Erasing Hand, W06 Water Balloon (cơ chế mới); sửa `WPN-6`, bảng `STP-4`, P16, P17, P23, P26, P27, P38; bỏ P20, P21, P40, P41, B45, B46; thêm `TOM-5`, P47, P48, B54, B55; World concept thêm đồ tẩy xóa | Water Orb → Eraser; Bubble Aura → Water Zone; Water Blade (lưỡi xoay quanh player, P20, P40) → Erasing Hand (tay tẩy mục tiêu ngẫu nhiên trong phạm vi, mặc định 1 tay, thêm tay khi nâng số mục tiêu); Water Bomb (thả tại vị trí player, nổ sau Fuse, P21, P41) → Water Balloon (ném vào vị trí ngẫu nhiên trong phạm vi, không khóa mục tiêu, nổ diện rộng); Powered của W05, W06 (số lưỡi, tốc độ quay; số lần nổ) → chưa chốt | R6 |
 | v2.4 Draft | 2026-12-06 | Hybrid Spawning (R4): viết lại `SPW-5`, thêm `SPW-6` Emerging, `SPW-7` Boss Gate, sửa `SPW-3`, `MAP-1`; đóng P45, thêm P46, B48–B53. Graphics Settings (R5): thêm D17 Quality, Settings, Lưu trữ, `FLW-2` Resume sau khi đổi Quality; animation backend, LOD, culling không ảnh hưởng gameplay | Quái chỉ sinh từ Ink River / Spawn Puddle → thêm Off-camera làm nguồn thứ ba; boss ra từ Ink River (Provisional P45) → ra ở Boss Gate qua Warning → Emerging → Active; quái đang trồi không nhận sát thương (Provisional P45) → có nhận; Settings chỉ có âm lượng → thêm Quality | R4, R5 |
@@ -622,7 +645,7 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | SPW: Hybrid Spawning, Emerging (`SPW-5`, `SPW-6`) | Ready for TDD | — | B48–B53 Provisional. Spawn Puddle và biên sông trên Jungle, Desert chờ map production (P34), không chặn code |
 | SPW: Boss Gate (`SPW-7`) | Ready for TDD | — | P46 Provisional; Boss Gate trên map chờ map production |
 | Settings: Quality (D17) | Ready for TDD | — | Chỉ hình ảnh; kỹ thuật ở TDD |
-| MAP, NAV | Baseline | P34 (layout), P31 | Hạ tầng map, vật cản, điều hướng làm được; dải Ink River theo B53 |
+| MAP, NAV | Baseline | P34 (layout), P31, P56–P59 | Hạ tầng map, vật cản, điều hướng làm được; dải Ink River theo B53; nhóm đối tượng `MAP-3` đã chốt |
 | ITM | Baseline | — | |
 | RUN | Ready for TDD | — | |
 | LDB: gửi, xếp hạng, hiển thị (`LDB-1..8`) | Ready for TDD | — | P35 không chặn |
