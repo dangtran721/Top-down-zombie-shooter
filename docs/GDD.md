@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.4 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.5 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -34,16 +34,17 @@ Nguồn:
 | D16 | Pause có nút Settings; Back ở Settings về màn đã mở nó (Main Menu hoặc Pause) | 2026-12-04 |
 | D17 | Settings có Quality Low / High (mặc định High), đổi được ở Main Menu và Pause, lưu trên máy người chơi; game không tự đổi Quality theo FPS (R5) | 2026-12-05 |
 | R2 | Requirement v2.01–v2.08 ("JUST SURVIVE! — Game Design Update & Gameplay Implementation"), user gửi ngày 2026-12-04. Các luật dưới đây ghi R2 là từ tài liệu này | 2026-12-04 |
-| R2.10 | Requirement Delta v2.10 – Weapon Mechanics & Star Power: user **tạm chốt** P18, P18-B, P19, P20, P21, P26, P27, P37; bỏ Pistol → Rifle | 2026-12-04 |
+| R2.10 | Requirement Delta v2.10 – Weapon Mechanics & Star Power: user **tạm chốt** P18, P18-B, P19, P20, P21, P26, P27, P37; bỏ Pistol → Rifle. P20, P21 bị R6 thay ở v2.5 | 2026-12-04 |
 | R3 | Branding & World Direction "INK PANIC!" (user duyệt 2026-12-04): đổi tên game; world Scribble Ink World (Ink River làm biên map, quái sinh từ Ink River và Spawn Puddle, quái là mực sống, chết bằng Ink Melt, không máu, không xác); Hero là Water Kid dùng đồ chơi nước, jetpack nước cho dash (không nhiên liệu); đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực. ID và cơ chế khác giữ nguyên | 2026-12-04 |
 | R2.09 | Requirement Delta v2.09 – Core Logic: user **tạm chốt** P01, P02, P04, P08, P09, P22, P24, P25 để tiếp tục làm; xem lại sau playtest | 2026-12-04 |
 | R4 | Hybrid Spawning v3 (user duyệt 2026-12-05): ba nguồn spawn Off-camera / Ink River / Spawn Puddle, Emerging, Boss Gate với Warning → Emerging → Active; đóng P45. Số là Provisional (B48–B53) | 2026-12-05 |
 | R5 | Graphics Settings & Hybrid Animation LOD (user chốt 2026-12-05): Quality Low / High (D17); animation backend, LOD, culling không ảnh hưởng gameplay. Phần kỹ thuật ở TDD | 2026-12-05 |
+| R6 | Weapon Catalog & Tome (user chốt 2026-12-06): giữ Main Weapon, W01, W04; W02 → Eraser (giữ cơ chế), W03 → Water Zone (chỉ đổi hình ảnh), W05 → Erasing Hand (cơ chế mới, thay Water Blade), W06 → Water Balloon (cơ chế mới, thay Water Bomb); giữ nguyên danh sách và chức năng 12 Tome, hiển thị là Sticker, hình từng Sticker chưa chốt | 2026-12-06 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
 
-World concept (R3): thế giới là những bức tranh trong trí tưởng tượng của trẻ con. Water Kid dùng đồ chơi nước chống lại quái làm từ mực sống tràn ra từ Ink River bao quanh bức tranh. Chi tiết hình ảnh: `docs/Art-Direction.md`.
+World concept (R3): thế giới là những bức tranh trong trí tưởng tượng của trẻ con. Water Kid dùng đồ chơi nước và đồ tẩy xóa (R6) chống lại quái làm từ mực sống tràn ra từ Ink River bao quanh bức tranh. Chi tiết hình ảnh: `docs/Art-Direction.md`.
 
 Pillars (R2):
 1. **Combat Skill**: tự ngắm, di chuyển, chọn vị trí, dash.
@@ -104,7 +105,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `WPN-5` Đạn Main Weapon bay theo hướng ngắm, gây sát thương lên địch đầu tiên trúng phải rồi biến mất; mặc định không xuyên.
 - `WPN-9` Projectile Count của Main Weapon: mỗi lượt tấn công bắn đủ số viên **lần lượt**, cùng một hướng; mỗi viên vẫn chỉ trúng một địch (R2.10, chốt tạm P27). Nhịp giữa hai viên trong lượt (Shot Interval, B47) khác nhịp giữa hai lượt (Attack Interval). Hướng của cả lượt và cách xử lý khi chuỗi dài hơn Attack Interval: P43. Không có trần số viên.
 - Mỗi dạng có sát thương, nhịp bắn, tốc độ đạn riêng (B06, B08).
-- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu (Splash Boomerang, Water Orb, Splash Chain) chỉ nhắm địch trong Targeting Range riêng của vũ khí (B43), ưu tiên địch gần player nhất; không có mục tiêu hợp lệ thì chờ, không tốn lượt (R2.10, chốt tạm P37). Bubble Aura, Water Blade, Water Bomb không cần mục tiêu.
+- `WPN-6` Sub Weapon: tự tấn công theo Attack Interval riêng. Vũ khí cần mục tiêu chỉ nhắm địch trong Targeting Range riêng của vũ khí (B43); không có mục tiêu hợp lệ thì chờ, không tốn lượt (R2.10, chốt tạm P37). Splash Boomerang, Eraser, Splash Chain ưu tiên địch gần player nhất; Erasing Hand chọn mục tiêu ngẫu nhiên trong phạm vi (R6, chi tiết P47). Water Zone không cần mục tiêu. Water Balloon không khóa mục tiêu, ném vào vị trí ngẫu nhiên trong phạm vi (R6); có ném khi không có địch nào trong phạm vi không: P48.
 - `WPN-7` Nâng cấp Weapon (cả Main Weapon): +1 cấp và tăng **một** thuộc tính rút ngẫu nhiên trong danh sách thuộc tính hợp lệ của vũ khí đó; không tăng thuộc tính không tương thích; mức tăng mỗi thuộc tính lấy từ cấu hình (B33). Hai vũ khí cùng cấp có thể có thuộc tính khác nhau. Danh sách thuộc tính từng vũ khí: P16.
 - `WPN-8` Vũ khí và vật cản: tùy vũ khí, không mặc định mọi đạn bị chặn hay xuyên. Xem P17.
 - Star Power cường hóa mọi vũ khí, mỗi vũ khí theo cách riêng (`STP-4`).
@@ -113,13 +114,13 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | ID | Tên | Luật đã chốt | Chưa chốt |
 | --- | --- | --- | --- |
 | W01 | Splash Boomerang | Nhắm địch gần nhất; bay ra rồi quay về **vị trí hiện tại** của player; xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
-| W02 | Water Orb | Nhắm địch gần nhất; bay tới, nổ khi chạm địch; sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng | P16; B36 |
-| W03 | Bubble Aura | Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu | Tương tác knockback với nhịp sát thương (P26); P16; B37 |
+| W02 | Eraser | Cục tẩy chì (R6). Nhắm địch gần nhất; bay tới, nổ khi chạm địch; sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng. Cơ chế giữ như trước v2.5; chỉ đổi hình ảnh: hiệu ứng tẩy xóa và vụn gôm thay hiệu ứng nước | P16; B36 |
+| W03 | Water Zone | Vùng nước làm tan mực của quái (R6, chỉ đổi hình ảnh). Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu | Tương tác knockback với nhịp sát thương (P26); P16; B37 |
 | W04 | Splash Chain | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch hợp lệ kế tiếp; không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19) | Chọn địch kế tiếp (Provisional: địch chưa bị đánh gần địch vừa bị đánh nhất, trong Chain Range); giảm sát thương qua mỗi lần truyền (P39); B44 |
-| W05 | Water Blade | Lưỡi dao xoay liên tục quanh player, đi theo player; gây sát thương khi chạm địch; mỗi địch có hồi chiêu nhận sát thương riêng với vũ khí này, không trúng mỗi frame; không cần mục tiêu (R2.10, chốt tạm P20) | Provisional: các lưỡi chia đều quỹ đạo, chung hồi chiêu theo từng địch; quan hệ Attack Speed, Rotation Speed, Hit Cooldown (P40); B45 |
-| W06 | Water Bomb | Tự thả bom tại vị trí player lúc thả; bom đứng yên tại chỗ, nổ sau Fuse Duration, sát thương diện rộng; không cần mục tiêu, không cần địch ở gần (R2.10, chốt tạm P21) | Provisional: sát thương đồng đều trong vùng; cách xếp nhiều bom, khoảng cách giữa các lần nổ (P41); B46 |
+| W05 | Erasing Hand | Thay hoàn toàn Water Blade, không còn lưỡi xoay quanh player (R6). Mỗi lượt tấn công, bàn tay cầm gôm xuất hiện và tẩy một mục tiêu chọn ngẫu nhiên trong phạm vi quanh player, gây sát thương; không phải đòn tiêu diệt tức thì. Mặc định một bàn tay. Nâng cấp số mục tiêu thì nhiều bàn tay xuất hiện cùng lúc, mỗi tay tẩy một mục tiêu | Hai tay có được chọn cùng một mục tiêu không, khi số địch ít hơn số tay; thuộc tính nâng cấp; Powered; vật cản; Tome tương thích (P47); số liệu B54 |
+| W06 | Water Balloon | Thay Water Bomb (R6). Tự ném bóng nước vào vị trí ngẫu nhiên trong phạm vi quanh player, không khóa mục tiêu; bóng nổ và gây sát thương diện rộng | Lúc nổ (khi chạm đất hay sau thời gian), nhiều bóng một lượt, có ném khi không có địch, sát thương đồng đều trong vùng nổ hay không, thuộc tính nâng cấp, Powered, vật cản, Tome tương thích (P48); số liệu B55 |
 
-- Chưa chốt: P16, P17, P39–P41, P43, B06, B08, B33, B35–B38, B43–B47.
+- Chưa chốt: P16, P17, P39, P43, P47, P48, B06, B08, B33, B35–B37, B43, B44, B47, B54, B55.
 
 ## 7. Tome (hiển thị: Sticker) `TOM`
 - Mục đích: pillar 3. Tome là nâng cấp thuộc tính dùng chung cho build (R2). Tên hiển thị cho người chơi là **Sticker** (R3); tài liệu và code giữ thuật ngữ Tome, ID T01–T12.
@@ -127,6 +128,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `TOM-2` Mỗi Tome tăng một thuộc tính cố định; mỗi cấp tăng một lượng cố định (B34). Phần trăm cộng dồn tuyến tính theo cấp (cấp n = n lần mức một cấp).
 - `TOM-3` Modifier áp lên Player hoặc lên mọi Weapon tương thích, kể cả Main Weapon. Vũ khí nào chịu Tome nào: ma trận tương thích P23; không mặc định mọi Tome ảnh hưởng mọi vũ khí.
 - `TOM-4` Tome vẫn xuất hiện trong Upgrade Pool dù player chưa có vũ khí tương thích.
+- `TOM-5` Danh sách và chức năng 12 Tome dưới đây giữ nguyên ở v2.5 (R6). Tên hiển thị chung vẫn là Sticker; tên và hình ảnh riêng của từng Sticker chưa chốt, thiết kế riêng ở Art Direction (không phải luật gameplay).
 
 | ID | Tome | Thuộc tính | Áp lên | Ghi chú |
 | --- | --- | --- | --- | --- |
@@ -226,14 +228,14 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | --- | --- |
 | Main Weapon | Water Gun phóng to; hướng cường hóa đề xuất: Damage, Attack Speed |
 | Splash Boomerang | Tăng Projectile Count |
-| Water Orb | Tăng vùng nổ |
-| Bubble Aura | Tăng vùng và tần suất sát thương |
+| Eraser | Tăng vùng nổ |
+| Water Zone | Tăng vùng và tần suất sát thương |
 | Splash Chain | Tăng Chain Count |
-| Water Blade | Tăng số lưỡi và tốc độ quay |
-| Water Bomb | Tăng số lần nổ |
+| Erasing Hand | Chưa chốt (P47) |
+| Water Balloon | Chưa chốt (P48) |
 
-- `STP-5` Nhận vũ khí mới khi đang Powered: vũ khí đó được cường hóa ngay, dùng thời gian Star Power còn lại; không reset hay kéo dài Star Power. Cường hóa được áp và gỡ đúng một lần mỗi lần Powered, không cộng dồn khi refresh (R2.10, chốt tạm P18-B). Projectile, bom, đòn đánh đã tạo trước khi trạng thái Powered đổi: P38.
-- Chưa chốt: P38, B07, B29, B39.
+- `STP-5` Nhận vũ khí mới khi đang Powered: vũ khí đó được cường hóa ngay, dùng thời gian Star Power còn lại; không reset hay kéo dài Star Power. Cường hóa được áp và gỡ đúng một lần mỗi lần Powered, không cộng dồn khi refresh (R2.10, chốt tạm P18-B). Projectile, bóng nước, đòn đánh đã tạo trước khi trạng thái Powered đổi: P38.
+- Chưa chốt: P38, P47, P48, B07, B29, B39.
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
@@ -401,18 +403,18 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P13 | Trung bình | LDB | Lượt bỏ giữa chừng có gửi không | — | — | 2026-12-04 | v2.0: (a) không gửi → `RUN-4` |
 | P14 | Thấp | LDB | Thời gian sống có trừ lúc dừng; bằng nhau ai đứng trên | — | — | 2026-12-04 | v2.0: (a) → `RUN-2`, `LDB-4` |
 | P15 | Trung bình | FLW | Trên trình duyệt, `Esc` dùng để thoát fullscreen và nhả con trỏ, có thể không tới được game | (a) Thêm phím `P` tạm dừng, giữ `Esc` khi trình duyệt cho phép; (b) tự tạm dừng khi tab mất focus | `FLW-2` trên WebGL | 2026-12-04 | |
-| P16 | Cao | WPN | Danh sách thuộc tính nâng cấp hợp lệ của từng vũ khí (kể cả Main Weapon) | Provisional: Main = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback; Boomerang = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback, Travel Distance; Fireball = Damage, Attack Speed, Area, Projectile Count, Projectile Speed, Knockback; Aura = Damage, Tick Rate, Area, Knockback | Chốt `WPN-7` | 2026-12-04 | |
-| P17 | Cao | WPN, NAV | Projectile từng vũ khí với vật cản: bị chặn, xuyên, hay nổ | Provisional: đạn Main Weapon và Fireball bị chặn (Fireball nổ tại chỗ); Boomerang xuyên vật cản; Aura, Orbiting Blade không bị ảnh hưởng | `WPN-8`, `NAV-4` | 2026-12-04 | |
+| P16 | Cao | WPN | Danh sách thuộc tính nâng cấp hợp lệ của từng vũ khí (kể cả Main Weapon) | Provisional: Main = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback; Boomerang = Damage, Attack Speed, Projectile Count, Projectile Speed, Knockback, Travel Distance; Eraser (W02) = Damage, Attack Speed, Area, Projectile Count, Projectile Speed, Knockback; Water Zone (W03) = Damage, Tick Rate, Area, Knockback. Erasing Hand (W05): có thuộc tính số mục tiêu (R6), các thuộc tính khác ở P47; Water Balloon (W06): P48 | Chốt `WPN-7` | 2026-12-04 | |
+| P17 | Cao | WPN, NAV | Projectile từng vũ khí với vật cản: bị chặn, xuyên, hay nổ | Provisional: đạn Main Weapon và Eraser bị chặn (Eraser nổ tại chỗ); Splash Boomerang xuyên vật cản; Water Zone không bị ảnh hưởng. Erasing Hand: P47; Water Balloon: P48 | `WPN-8`, `NAV-4` | 2026-12-04 | |
 | P18 | Cao | STP | Star Power với Sub Weapon: dạng Powered riêng hay buff chung; hệ số sát thương, tốc đánh, số projectile, vùng; ngưỡng sao tăng dần; vũ khí nhận giữa lúc Powered; stacking | Provisional: buff chung cho mọi Sub Weapon (B39), vũ khí nhận giữa lúc Powered được buff ngay, ngưỡng sao cố định | Chốt `STP-4` | 2026-12-04 | v2.2 (tạm, R2.10): cường hóa riêng từng vũ khí, cấu hình theo vũ khí; vũ khí mới nhận ngay → `STP-2`, `STP-4`, `STP-5`. Ngưỡng sao giữ cố định (B29) |
 | P19 | Trung bình | WPN | Cơ chế Lightning: cách đánh, số mục tiêu, chain, vùng | Provisional: đánh trúng ngay địch gần nhất, nhảy tới N địch kế cận | W04 | 2026-12-04 | v2.2 (tạm, R2.10) → W04 |
-| P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | v2.2 (tạm, R2.10) → W05 |
-| P21 | Trung bình | WPN | Cơ chế Bomb: chọn chỗ đặt, thời gian nổ chậm, cách nổ | Provisional: thả bom tại vị trí địch gần nhất, nổ sau fuse | W06 | 2026-12-04 | v2.2 (tạm, R2.10) → W06 |
+| P20 | Trung bình | WPN | Cơ chế Orbiting Blade: bán kính, tốc độ quay, nhịp sát thương, số lưỡi | Provisional: N lưỡi chia đều vòng tròn, sát thương mỗi địch theo nhịp | W05 | 2026-12-04 | v2.2 (tạm, R2.10) → W05. v2.5 (R6): bỏ, Water Blade bị thay bằng Erasing Hand → P47 |
+| P21 | Trung bình | WPN | Cơ chế Bomb: chọn chỗ đặt, thời gian nổ chậm, cách nổ | Provisional: thả bom tại vị trí địch gần nhất, nổ sau fuse | W06 | 2026-12-04 | v2.2 (tạm, R2.10) → W06. v2.5 (R6): bỏ, Water Bomb bị thay bằng Water Balloon → P48 |
 | P22 | Cao | PLY, WPN, TOM | Công thức tính stat cuối từ giá trị gốc, nâng cấp vũ khí, Tome, Star Power (thứ tự cộng / nhân) | Provisional: `(gốc + cộng thẳng) × (1 + tổng %)`, Star Power nhân sau cùng | Mọi stat | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional; hệ số Star Power vẫn ở P18 → `STAT-1` |
-| P23 | Cao | TOM, WPN | Ma trận tương thích Tome ↔ vũ khí | Provisional: theo danh sách thuộc tính của P16 (vũ khí có thuộc tính nào thì chịu Tome đó) | `TOM-3` | 2026-12-04 | |
+| P23 | Cao | TOM, WPN | Ma trận tương thích Tome ↔ vũ khí | Provisional: theo danh sách thuộc tính của P16 (vũ khí có thuộc tính nào thì chịu Tome đó). Erasing Hand, Water Balloon chưa có Provisional (ví dụ T03 Projectile Count có tăng số tay / số bóng không, T05 Area có tăng phạm vi không, T06 Projectile Speed có áp không): P47, P48 | `TOM-3` | 2026-12-04 | |
 | P24 | Trung bình | TOM, WPN | Attack Speed tăng thì nhịp đánh tính thế nào; tăng không giới hạn thì nhịp tiến về 0 | Provisional: `nhịp = nhịp gốc / (1 + tổng %)` | T02 | 2026-12-04 | v2.1 (tạm, R2.09): như Provisional → `STAT-1` |
 | P25 | Cao | TOM, PLY | Công thức Dash Cooldown không âm khi cấp không giới hạn. Mọi công thức tiệm cận 0 đều làm hồi chiêu ngắn hơn thời gian dash ở cấp cao → bất tử liên tục (`PLY-2`, exploit, xem P01) | Provisional: `hồi chiêu = gốc / (1 + mức × cấp)`; đề xuất user xét sàn bằng thời gian dash hoặc giảm bất tử | T10 | 2026-12-04 | v2.1 (tạm, R2.09): hồi chiêu bắt đầu sau khi dash kết thúc, `gốc / (1 + %)`, không sàn → `PLY-1`, `STAT-1`. Rủi ro bất tử gần liên tục ở cấp cao được chấp nhận, xem lại sau playtest |
-| P26 | Trung bình | CMB, TOM | Knockback: lực gốc từng vũ khí, cách tính khi tăng, boss có chịu không, Aura đẩy quái ra khỏi vùng có làm mất nhịp sát thương không | Provisional: `lực = gốc × (1 + tổng %)`, boss chịu 0 | `CMB-3`, T04 | 2026-12-04 | v2.2 (tạm, R2.10): boss chịu knockback giảm theo hệ số kháng (B42) → `CMB-3`; Aura với knockback vẫn theo dõi khi playtest |
-| P27 | Trung bình | WPN, TOM | Projectile Count: Tome cộng số nguyên hay %; nhiều viên xếp thế nào (tỏa quạt, nối tiếp) | Provisional: cộng số nguyên; Main Weapon tỏa quạt đều quanh hướng ngắm; Boomerang/Fireball nhắm N địch gần nhất | T03, `WPN-5` | 2026-12-04 | v2.2 (tạm, R2.10): bắn lần lượt, cùng hướng → `WPN-9`; Tome cộng số nguyên (giữ Provisional) |
+| P26 | Trung bình | CMB, TOM | Knockback: lực gốc từng vũ khí, cách tính khi tăng, boss có chịu không, Water Zone (Aura) đẩy quái ra khỏi vùng có làm mất nhịp sát thương không | Provisional: `lực = gốc × (1 + tổng %)`, boss chịu 0 | `CMB-3`, T04 | 2026-12-04 | v2.2 (tạm, R2.10): boss chịu knockback giảm theo hệ số kháng (B42) → `CMB-3`; Aura với knockback vẫn theo dõi khi playtest |
+| P27 | Trung bình | WPN, TOM | Projectile Count: Tome cộng số nguyên hay %; nhiều viên xếp thế nào (tỏa quạt, nối tiếp) | Provisional: cộng số nguyên; Main Weapon tỏa quạt đều quanh hướng ngắm; Splash Boomerang / Eraser nhắm N địch gần nhất. Số tay của Erasing Hand, số bóng của Water Balloon có tính là Projectile Count không: P47, P48 | T03, `WPN-5` | 2026-12-04 | v2.2 (tạm, R2.10): bắn lần lượt, cùng hướng → `WPN-9`; Tome cộng số nguyên (giữ Provisional) |
 | P28 | Trung bình | LVL | Trọng số và xác suất của Upgrade Pool, phân bố theo loại | Provisional: mọi thẻ hợp lệ cùng trọng số | `LVL-5` | 2026-12-04 | |
 | P29 | Trung bình | ENM | Catalog quái, enemy pool theo map, quái xuyên vật cản xuất hiện từ khi nào và tỉ lệ | Provisional: mọi map dùng chung ba loại; quái xuyên vật cản từ wave thử (B41) | `ENM-5` | 2026-12-04 | |
 | P30 | Trung bình | BOS | Catalog boss, bộ skill chi tiết, thành phần Boss Pool từng map | Provisional: pool mọi map chỉ có boss hiện có | `BOS-1` | 2026-12-04 | |
@@ -423,15 +425,17 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P35 | Thấp | LDB | Reset, lưu trữ, tách leaderboard theo phiên bản game khi đổi cân bằng | (a) Một bảng, lọc theo phiên bản khi cần; (b) bảng mới mỗi phiên bản lớn | — | 2026-12-04 | |
 | P36 | Thấp | LVL | Pool không đủ 3 lựa chọn hợp lệ | Provisional: hiện số thẻ có được; không có thẻ nào thì bỏ qua popup | `LVL-2` | 2026-12-04 | |
 | P37 | Trung bình | WPN | Tầm tìm mục tiêu của Sub Weapon (địch ngoài màn hình có bị nhắm không) | Provisional: chỉ nhắm địch trong tầm (B43), xấp xỉ khung camera | `WPN-6` | 2026-12-04 | v2.2 (tạm, R2.10): Targeting Range riêng mỗi vũ khí cần mục tiêu → `WPN-6` |
-| P38 | Trung bình | STP | Projectile, bom, đòn đánh đã tạo trước khi trạng thái Powered đổi: giữ giá trị lúc tạo hay đổi theo | Provisional: giữ giá trị lúc tạo; vũ khí tồn tại liên tục (Aura, Orbiting Blade) đổi ngay | `STP-5` | 2026-12-04 | |
+| P38 | Trung bình | STP | Projectile, bóng nước, bàn tay, đòn đánh đã tạo trước khi trạng thái Powered đổi: giữ giá trị lúc tạo hay đổi theo | Provisional: giữ giá trị lúc tạo; vũ khí tồn tại liên tục (Water Zone) đổi ngay | `STP-5` | 2026-12-04 | |
 | P39 | Thấp | WPN | Lightning giảm sát thương qua mỗi lần truyền | Provisional: không giảm | W04 | 2026-12-04 | |
-| P40 | Thấp | WPN | Orbiting Blade: Attack Speed tác động gì (tốc độ quay, hồi chiêu trúng) | Provisional: Attack Speed rút ngắn Hit Cooldown; Rotation Speed là stat riêng | W05 | 2026-12-04 | |
-| P41 | Thấp | WPN | Bomb: xếp nhiều bom trong một lượt thả, khoảng cách giữa các lần nổ khi Powered | Provisional: bom thứ 2 trở đi đặt quanh vị trí player trên vòng bán kính 0,8 unit; nổ lại sau 0,25 s | W06 | 2026-12-04 | |
+| P40 | Thấp | WPN | Orbiting Blade: Attack Speed tác động gì (tốc độ quay, hồi chiêu trúng) | Provisional: Attack Speed rút ngắn Hit Cooldown; Rotation Speed là stat riêng | W05 | 2026-12-04 | v2.5 (R6): bỏ, Erasing Hand không xoay quanh player → P47 |
+| P41 | Thấp | WPN | Bomb: xếp nhiều bom trong một lượt thả, khoảng cách giữa các lần nổ khi Powered | Provisional: bom thứ 2 trở đi đặt quanh vị trí player trên vòng bán kính 0,8 unit; nổ lại sau 0,25 s | W06 | 2026-12-04 | v2.5 (R6): bỏ, Water Balloon ném vào vị trí ngẫu nhiên → P48 |
 | P42 | Trung bình | CMB, BOS | Knockback lên boss đang thực hiện skill (dash, ném cây) | Provisional: boss đang dùng skill không bị đẩy | `CMB-3` | 2026-12-04 | |
 | P43 | Trung bình | WPN | Main Weapon bắn lần lượt: hướng lấy lúc bắt đầu lượt hay theo chuột từng viên; chuỗi dài hơn Attack Interval thì sao | Provisional: snapshot hướng lúc bắt đầu lượt; Shot Interval thực = min(B47, Attack Interval / số viên) để chuỗi luôn xong trước lượt kế, không hàng đợi, không bỏ viên | `WPN-9` | 2026-12-04 | |
 | P44 | Thấp | LDB | Tên có được chứa khoảng trắng ở giữa không (`LDB-8` chỉ nêu chữ cái có dấu, chữ số) | Provisional: cho phép khoảng trắng ở giữa | `LDB-8` | 2026-12-04 | |
 | P45 | Trung bình | SPW, MAP | Chi tiết nguồn spawn `SPW-5`: chọn Ink River hay Spawn Puddle mỗi lần spawn thế nào; Spawn Puddle trong tầm camera có được spawn không; có báo hiệu (quái trồi lên) trước khi quái gây sát thương không; boss spawn từ đâu | Provisional: Ink River spawn ở đoạn sông ngoài camera gần player nhất như mép camera cũ; Spawn Puddle spawn cả trong camera, quái trồi lên trong một khoảng ngắn (không gây và không nhận sát thương khi đang trồi); tỉ lệ chọn nguồn là B mới; boss spawn từ Ink River | `SPW-5`, map prefab | 2026-12-04 | v2.4 (R4): thay bằng Hybrid Spawning → `SPW-5`, `SPW-6`, `SPW-7`; boss ra từ Boss Gate, không từ Ink River; quái đang trồi nhận sát thương |
 | P46 | Trung bình | SPW, BOS, MAP | Boss Gate: chọn cổng nào cho boss nào; số boss của đợt nhiều hơn số cổng (B21 nhân đôi mỗi đợt); map chưa có cổng. Câu chữ D04 "spawn đủ số boss một lần" không còn đúng khi boss phải chờ cổng | Provisional: xáo ngẫu nhiên các cổng hợp lệ, mỗi boss một cổng khác nhau, không dựa vào khoảng cách; cổng đang có boss ở Warning / Emerging không nhận boss khác; boss dư chờ, cổng xong Emerging thì nhận boss kế; map chưa có cổng thì dùng vị trí Off-camera, vẫn đủ Warning → Emerging → Active; không có vị trí nào thì boss chờ lượt sau. Không bao giờ mất boss. D04 giữ nguyên câu chữ tới khi user chốt P46 | `SPW-7` | 2026-12-06 | |
+| P47 | Cao | WPN, STP, TOM | Erasing Hand (W05, R6) còn thiếu: hai tay có được chọn cùng một mục tiêu không, nhất là khi số địch trong phạm vi ít hơn số tay; chọn lại mục tiêu vừa bị tẩy ở lượt trước không; bàn tay xuất hiện ở đâu, mất bao lâu từ lúc xuất hiện tới lúc gây sát thương; sát thương một lần hay theo nhịp trong lúc tẩy; có knockback không; thuộc tính nâng cấp ngoài số mục tiêu; cường hóa khi Powered; vật cản có chặn không; Tome nào tương thích | Chưa có hướng thử; không tự chốt | W05, `WPN-7`, `STP-4`, `TOM-3` | 2026-12-06 | |
+| P48 | Cao | WPN, STP, TOM | Water Balloon (W06, R6) còn thiếu: nổ khi chạm đất hay sau thời gian bay / chờ; nhiều bóng một lượt rơi thế nào (trùng chỗ được không); có ném khi không có địch nào trong phạm vi không; sát thương đồng đều trong vùng nổ không; thuộc tính nâng cấp; cường hóa khi Powered; vật cản có chặn đường ném không; Tome nào tương thích | Chưa có hướng thử; không tự chốt | W06, `WPN-6`, `WPN-7`, `STP-4`, `TOM-3` | 2026-12-06 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -473,17 +477,17 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B33 | WPN | Mức tăng mỗi thuộc tính khi nâng cấp, theo từng vũ khí | theo thuộc tính | Không | Tỉ lệ chọn từng vũ khí |
 | B34 | TOM | Mức tăng mỗi cấp của T01–T12 (ví dụ R2: +10%/cấp, HP Regen +10 HP/s/cấp, không phải số chốt) | %, HP/s | Không | Tỉ lệ chọn từng Tome |
 | B35 | WPN | Boomerang gốc: sát thương, nhịp, số boomerang, tốc độ, knockback, quãng bay | HP, s, cái, unit/s, lực, unit | Không | DPS so với Main Weapon |
-| B36 | WPN | Fireball gốc: sát thương, nhịp, bán kính nổ, số quả, tốc độ, knockback | HP, s, unit, cái, unit/s, lực | Không | Như B35 |
-| B37 | WPN | Magic Aura gốc: sát thương, nhịp sát thương, bán kính, knockback | HP, s, unit, lực | Không | Như B35 |
+| B36 | WPN | Eraser (W02, trong code: Fireball) gốc: sát thương, nhịp, bán kính nổ, số quả, tốc độ, knockback | HP, s, unit, cái, unit/s, lực | Không | Như B35 |
+| B37 | WPN | Water Zone (W03, trong code: Magic Aura) gốc: sát thương, nhịp sát thương, bán kính, knockback | HP, s, unit, lực | Không | Như B35 |
 | B38 | WPN | (đã thay bằng B44–B46) | — | — | — |
 | B39 | STP | Modifier khi Powered của từng vũ khí (Main: Damage, Attack Speed; các vũ khí khác theo `STP-4`) và tỉ lệ phóng to hình Pistol | hệ số, cộng thẳng | Không | DPS khi Powered |
 | B40 | MAP | Kích thước, mật độ vật cản từng map (thử: Jungle 10–20%, Desert 5–10%, Dungeon 20–35%) | unit, % | Không | Tỉ lệ kẹt, cảm giác không gian |
 | B41 | ENM | Thông số và wave xuất hiện của quái xuyên vật cản | HP, unit/s, wave | Không | — |
 | B42 | CMB | Hệ số kháng knockback từng loại quái, boss (`Final = Raw × (1 − kháng)`) | 0–1 | Không | Boss có bị đẩy khỏi vị trí skill không |
-| B43 | WPN | Targeting Range của Boomerang, Fireball, Lightning (riêng từng vũ khí) | unit | Không | — |
+| B43 | WPN | Targeting Range của Splash Boomerang, Eraser, Splash Chain (riêng từng vũ khí); phạm vi của Erasing Hand, Water Balloon ở B54, B55 | unit | Không | — |
 | B44 | WPN | Lightning gốc: sát thương, nhịp, Chain Count, Chain Range | HP, s, lần, unit | Không | Số địch trúng mỗi chuỗi |
-| B45 | WPN | Orbiting Blade gốc: số lưỡi, bán kính quỹ đạo, tốc độ quay, sát thương, Hit Cooldown, knockback | cái, unit, độ/s, HP, s, lực | Không | — |
-| B46 | WPN | Bomb gốc: nhịp, Fuse Duration, bán kính nổ, sát thương, số bom, knockback, số lần nổ | s, s, unit, HP, cái, lực, lần | Không | — |
+| B45 | WPN | (đã bỏ v2.5 cùng Water Blade; thay bằng B54) | — | — | — |
+| B46 | WPN | (đã bỏ v2.5 cùng Water Bomb; thay bằng B55) | — | — | — |
 | B47 | WPN | Shot Interval của Main Weapon (giữa hai viên trong một lượt) | s | Không | — |
 | B48 | SPW | Tỉ lệ nguồn spawn Off-camera / Ink River / Spawn Puddle (thử: 30 / 35 / 35) | % | Không | Tỉ lệ nguồn đo được khi playtest; cảm giác bị quây |
 | B49 | SPW | Khoảng cách tối đa từ Hero tới điểm spawn River / Puddle; lề nới khung camera cho Puddle; khoảng cách tối thiểu tới Puddle (thử: 9 / 2 / 3) | unit | Không | Số lần bị đánh ngay sau khi quái trồi |
@@ -491,6 +495,8 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B51 | SPW | Thời gian Emerging của quái thường (thử: 0,5) | s | Không | Người chơi kịp phản ứng với quái trồi gần |
 | B52 | SPW, BOS | Thời gian Warning và Emerging của boss (thử: 2 / 1) | s | Không | Người chơi kịp nhận ra cổng sắp có boss |
 | B53 | MAP | Bề rộng dải Ink River (thử: 2,5) | unit | Không | Quái trong sông nhìn thấy và bắn được |
+| B54 | WPN | Erasing Hand (W05) gốc: nhịp, phạm vi quanh player, sát thương, số mục tiêu (mặc định 1, R6); thông số khác theo P47. Chưa có giá trị thử | s, unit, HP, tay | Có (cơ chế mới, chưa có code) | DPS so với Main Weapon; số địch bị tẩy mỗi phút |
+| B55 | WPN | Water Balloon (W06) gốc: nhịp, phạm vi ném quanh player, bán kính nổ, sát thương, số bóng, knockback; thông số khác theo P48. Chưa có giá trị thử | s, unit, unit, HP, cái, lực | Có (cơ chế mới, chưa có code) | Tỉ lệ bóng trúng ít nhất một địch |
 
 ### Số đã chốt
 | Tham số | Giá trị | Từ phiên bản |
@@ -541,11 +547,13 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Quality | Mức hình ảnh Low / High trong Settings (D17) | Quality |
 | Hero | Nhân vật người chơi điều khiển (player) | Water Kid |
 | Quái mực | Địch thường (trong code và v1.x: zombie) | Ink Monster |
-| Tên vũ khí (R3) | Tên trong code / trước v2.3 → tên hiển thị: Pistol → Water Gun; W01 Boomerang → Splash Boomerang; W02 Fireball → Water Orb; W03 Magic Aura → Bubble Aura; W04 Lightning → Splash Chain; W05 Orbiting Blade → Water Blade; W06 Bomb → Water Bomb | Như cột trái |
+| Tên vũ khí (R3, R6) | Tên trong code → tên hiển thị: Pistol → Water Gun; W01 Boomerang → Splash Boomerang; W02 Fireball → Eraser; W03 Magic Aura → Water Zone; W04 Lightning → Splash Chain; W05 Orbiting Blade → Erasing Hand (cơ chế mới, code còn cơ chế cũ); W06 Bomb → Water Balloon (cơ chế mới, code còn cơ chế cũ). Tên hiển thị v2.3–v2.4 đã thay: Water Orb, Bubble Aura, Water Blade, Water Bomb | Như cột trái |
+| Sticker | Tên hiển thị của Tome; tên và hình từng Sticker chưa chốt (`TOM-5`) | Sticker |
 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.5 Draft | 2026-12-06 | Weapon Catalog & Tome (R6): W02 Eraser, W03 Water Zone (giữ cơ chế, đổi hình); W05 Erasing Hand, W06 Water Balloon (cơ chế mới); sửa `WPN-6`, bảng `STP-4`, P16, P17, P23, P26, P27, P38; bỏ P20, P21, P40, P41, B45, B46; thêm `TOM-5`, P47, P48, B54, B55; World concept thêm đồ tẩy xóa | Water Orb → Eraser; Bubble Aura → Water Zone; Water Blade (lưỡi xoay quanh player, P20, P40) → Erasing Hand (tay tẩy mục tiêu ngẫu nhiên trong phạm vi, mặc định 1 tay, thêm tay khi nâng số mục tiêu); Water Bomb (thả tại vị trí player, nổ sau Fuse, P21, P41) → Water Balloon (ném vào vị trí ngẫu nhiên trong phạm vi, không khóa mục tiêu, nổ diện rộng); Powered của W05, W06 (số lưỡi, tốc độ quay; số lần nổ) → chưa chốt | R6 |
 | v2.4 Draft | 2026-12-06 | Hybrid Spawning (R4): viết lại `SPW-5`, thêm `SPW-6` Emerging, `SPW-7` Boss Gate, sửa `SPW-3`, `MAP-1`; đóng P45, thêm P46, B48–B53. Graphics Settings (R5): thêm D17 Quality, Settings, Lưu trữ, `FLW-2` Resume sau khi đổi Quality; animation backend, LOD, culling không ảnh hưởng gameplay | Quái chỉ sinh từ Ink River / Spawn Puddle → thêm Off-camera làm nguồn thứ ba; boss ra từ Ink River (Provisional P45) → ra ở Boss Gate qua Warning → Emerging → Active; quái đang trồi không nhận sát thương (Provisional P45) → có nhận; Settings chỉ có âm lượng → thêm Quality | R4, R5 |
 | v2.3 Draft | 2026-12-04 | Đổi tên game JUST SURVIVE! → INK PANIC! (R3); thêm World concept, `SPW-5`, Ink River trong `MAP-1`; đổi tên hiển thị vũ khí, Tome → Sticker, zombie → quái mực; Art Direction theo Childlike Scribble Cartoon; đóng P07, thêm P45 | Quái spawn ngoài vùng camera → spawn từ Ink River và Spawn Puddle; biên map không mô tả → Ink River, Hero không vào được | R3 |
 | v2.2 Draft | 2026-12-04 | Tạm chốt P18, P18-B, P19, P20, P21, P26, P27, P37 (R2.10); thêm `WPN-9`, `STP-5`; thêm P38–P43, B44–B47 | Pistol đổi Rifle khi Powered → luôn Pistol, phóng to và cường hóa; nhiều viên tỏa quạt (Provisional) → bắn lần lượt cùng hướng; một modifier chung cho Sub Weapon (Provisional) → cường hóa riêng từng vũ khí; boss miễn knockback (Provisional) → chịu knockback giảm theo kháng; W04–W06 chưa có cơ chế → có luật | R2.10 |
@@ -563,12 +571,14 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | PLY: dash, bất tử khi dash (`PLY-1`, `PLY-2`) | Ready for TDD | — | Exploit P25 được chấp nhận tạm |
 | BLD: ô build, reset (`BLD-1..5`) | Ready for TDD | — | |
 | WPN: Main Weapon (`WPN-1`, `WPN-3..5`, `WPN-9`) | Ready for TDD | — | P43 Provisional |
-| WPN: Sub Weapon chung, W01–W03 | Baseline | P16, P17 | Làm được với Provisional trong data |
-| WPN: Splash Chain, Water Blade, Water Bomb (W04–W06) | Ready for TDD | — | P39–P41 Provisional |
-| TOM | Ready for TDD | — | `STAT-1` đã chốt tạm; P23, P26, P27 dùng Provisional qua data |
+| WPN: Sub Weapon chung, W01–W03 (Splash Boomerang, Eraser, Water Zone) | Baseline | P16, P17 | Làm được với Provisional trong data; W02, W03 chỉ đổi tên và hình (R6) |
+| WPN: Splash Chain (W04) | Ready for TDD | — | P39 Provisional |
+| WPN: Erasing Hand (W05) | Baseline | P47 | Cơ chế mới (R6); code hiện là Orbiting Blade |
+| WPN: Water Balloon (W06) | Baseline | P48 | Cơ chế mới (R6); code hiện là Bomb |
+| TOM | Ready for TDD | — | `STAT-1` đã chốt tạm; P23, P26, P27 dùng Provisional qua data; danh sách giữ nguyên (`TOM-5`); tương thích với W05, W06 chờ P47, P48 |
 | LVL: Upgrade Pool, nhiều cấp (`LVL-1`, `LVL-2`, `LVL-4..6`) | Ready for TDD | — | P28, P36 dùng Provisional |
 | STP: kích hoạt, thời gian, phóng to Water Gun (`STP-1..3`) | Ready for TDD | — | |
-| STP: cường hóa từng vũ khí, vũ khí mới (`STP-4`, `STP-5`) | Ready for TDD | — | P38 Provisional; hệ số B39 |
+| STP: cường hóa từng vũ khí, vũ khí mới (`STP-4`, `STP-5`) | Ready for TDD (trừ W05, W06) | P47, P48 (chỉ W05, W06) | P38 Provisional; hệ số B39 |
 | CMB: sát thương chạm theo tầm đánh (`CMB-2`) | Ready for TDD | — | |
 | CMB: knockback, kháng (`CMB-3`) | Ready for TDD | — | P42 Provisional |
 | ENM: ba loại quái (`ENM-5`, `ENM-6`) | Baseline | P29 | |
