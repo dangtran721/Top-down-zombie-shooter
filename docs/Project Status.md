@@ -95,7 +95,7 @@ Code khác luật GDD v2.4 (implementation gap):
 | Scene chưa nối dây cho thay đổi UI (Start01, Paused, GameOver thiếu tham chiếu → NullReference, không vào được game) | Cao | Gameplay | Đã sửa code (tự tìm, bỏ qua ô trống); Compile Passed; chưa Play Mode |
 | Quái chỉ spawn theo mép camera (`GetSpawnPos`, kẹp trong map, P07 (b)), có thể hiện trong camera khi Hero sát biên; chưa có River, Puddle, Emerging, Boss Gate; boss spawn ngay đầu đợt không cảnh báo | Trung bình | `SPW-3`, `SPW-5..7`, `MAP-1` | Mở, Batch 07b (bước 2–6 làm được; 5 cần vũng trên map thử) |
 | Settings chưa có Quality; animation là `Animator` frame-by-frame, gameplay gọi thẳng `_anim.SetBool` | Thấp | D17, TDD 6-ANIM-BACKEND | Mở, Batch 11–12 |
-| Tên hiển thị trong `WeaponCatalog`, `TomeCatalog` còn tên cũ (Pistol, Boomerang, Fireball...); hình vẫn là zombie, súng, máu (`FX Blood`) | Thấp | GDD R3, Art-Direction | Mở; đổi chuỗi khi làm UI mới, đổi hình theo `docs/Asset-Manifest.md` |
+| Hình vẫn là zombie, súng, máu (`FX Blood`); tên hiển thị vũ khí, Sticker đã đổi theo R3 / R6 (2026-12-06), tên riêng từng Sticker chưa chốt (`TOM-5`) | Thấp | GDD R3, R6, Art-Direction | Mở; đổi hình theo `docs/Asset-Manifest.md` |
 | UI hiện tại dùng Pixel UI pack 3, 2D Gore UI, font LiberationSans: khác `docs/UI-Design.md` | Trung bình | UI-Design | Mở, chờ pilot style |
 
 Known issues kỹ thuật (chi tiết TDD mục 8):
@@ -125,7 +125,7 @@ Thứ tự (đã thống nhất 2026-12-06):
 - [ ] Play Mode smoke test Batch 02–09: dash đứng yên không kích hoạt; hồi chiêu tính sau dash; không mất máu khi dash; F1–F6 nhận vũ khí, Tome, Powered; ca test 07a, R2.10; Retry xóa build.
 - [x] Batch 05 code, Compile Passed (2026-12-06); [ ] Play Mode Batch 05 (ca test ở mục 1).
 - [ ] User xóa component `PopUpManager` và các asset `UpgradeStats` khỏi scene (không còn dùng), sau đó xóa hai script.
-- [ ] Đổi tên hiển thị trong `WeaponCatalog`, `TomeCatalog` theo GDD R3 / R6.
+- [x] Đổi tên hiển thị trong `WeaponCatalog`, `TomeCatalog` theo GDD R3 / R6; Tome hiện là "<thuộc tính> Sticker" (2026-12-06).
 - [ ] Batch 07b bước 2–3.
 - [ ] `CMB-2`, Batch 07b bước 4 và 6, Batch 06.
 - [ ] Playtest, cân bằng (P33, P05, P25, B48–B53).

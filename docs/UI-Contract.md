@@ -45,7 +45,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 | Field | Kiểu | Ghi chú |
 | --- | --- | --- |
 | `ItemId` | string | `main`, `W01`..`W06`, `T01`..`T12` |
-| `ItemName` | string | `DisplayName` trong catalog. Hiện code còn tên cũ (Pistol, Boomerang, Fireball...); tên theo GDD R3 / R6 (Water Gun, Splash Boomerang, Eraser, Water Zone, Splash Chain, Erasing Hand, Water Balloon) đổi ở commit đổi tên. Tome hiển thị là Sticker |
+| `ItemName` | string | `DisplayName` trong catalog, theo GDD R3 / R6: Water Gun, Splash Boomerang, Eraser, Water Zone, Splash Chain, Erasing Hand, Water Balloon; Tome hiện là "<thuộc tính> Sticker" (ví dụ Damage Sticker) tới khi chốt tên riêng từng Sticker (GDD `TOM-5`). W05, W06 mang tên mới nhưng cơ chế vẫn cũ tới batch Weapon |
 | `Category` | enum `UpgradeCategory` | `NewWeapon`, `WeaponUpgrade`, `NewTome`, `TomeUpgrade` |
 | `CurrentLevel` | int | 0 nếu chưa có |
 | `NextLevel` | int | `CurrentLevel + 1` |

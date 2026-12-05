@@ -37,7 +37,7 @@ public static class WeaponCatalog
     static void Build()
     {
         // Sát thương, nhịp, tốc độ đạn của Main Weapon lấy từ WeaponStats của Pistol / Rifle
-        _main = WeaponDefinition.Create("main", "Pistol", WeaponKind.Main, 0.4f, StatType.AttackSpeed,
+        _main = WeaponDefinition.Create("main", "Water Gun", WeaponKind.Main, 0.4f, StatType.AttackSpeed,
             new[]
             {
                 new StatValue(StatType.ProjectileCount, 1f),
@@ -58,7 +58,7 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Damage, 0.5f, true),
                 new UpgradeAttribute(StatType.AttackSpeed, 0.5f, true));
 
-        WeaponDefinition boomerang = WeaponDefinition.Create("W01", "Boomerang", WeaponKind.Boomerang, 1.5f,
+        WeaponDefinition boomerang = WeaponDefinition.Create("W01", "Splash Boomerang", WeaponKind.Boomerang, 1.5f,
             StatType.AttackSpeed,
             new[]
             {
@@ -81,7 +81,7 @@ public static class WeaponCatalog
             .WithTargetRange(8f)
             .WithPowered(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
 
-        WeaponDefinition fireball = WeaponDefinition.Create("W02", "Fireball", WeaponKind.Fireball, 2f,
+        WeaponDefinition fireball = WeaponDefinition.Create("W02", "Eraser", WeaponKind.Fireball, 2f,
             StatType.AttackSpeed,
             new[]
             {
@@ -104,7 +104,7 @@ public static class WeaponCatalog
             .WithTargetRange(10f)
             .WithPowered(new UpgradeAttribute(StatType.Area, 0.5f, true));
 
-        WeaponDefinition aura = WeaponDefinition.Create("W03", "Magic Aura", WeaponKind.MagicAura, 0.5f,
+        WeaponDefinition aura = WeaponDefinition.Create("W03", "Water Zone", WeaponKind.MagicAura, 0.5f,
             StatType.TickRate,
             new[]
             {
@@ -124,7 +124,7 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Area, 0.3f, true),
                 new UpgradeAttribute(StatType.TickRate, 0.5f, true));
 
-        WeaponDefinition lightning = WeaponDefinition.Create("W04", "Lightning", WeaponKind.Lightning, 1.8f,
+        WeaponDefinition lightning = WeaponDefinition.Create("W04", "Splash Chain", WeaponKind.Lightning, 1.8f,
             StatType.AttackSpeed,
             new[]
             {
@@ -147,7 +147,8 @@ public static class WeaponCatalog
 
         // Nhịp gốc là Hit Cooldown của mỗi địch; Attack Speed rút ngắn nó (GDD P40 Provisional).
         // Area là bán kính quỹ đạo, Projectile Count là số lưỡi
-        WeaponDefinition blade = WeaponDefinition.Create("W05", "Orbiting Blade", WeaponKind.OrbitingBlade, 0.5f,
+        // Display name follows GDD R6; behaviour stays Orbiting Blade until the weapon batch (P47)
+        WeaponDefinition blade = WeaponDefinition.Create("W05", "Erasing Hand", WeaponKind.OrbitingBlade, 0.5f,
             StatType.AttackSpeed,
             new[]
             {
@@ -172,7 +173,8 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.RotationSpeed, 0.5f, true));
 
         // Projectile Count là số bom mỗi lượt, Area là bán kính nổ
-        WeaponDefinition bomb = WeaponDefinition.Create("W06", "Bomb", WeaponKind.Bomb, 2.5f,
+        // Display name follows GDD R6; behaviour stays Bomb until the weapon batch (P48)
+        WeaponDefinition bomb = WeaponDefinition.Create("W06", "Water Balloon", WeaponKind.Bomb, 2.5f,
             StatType.AttackSpeed,
             new[]
             {
