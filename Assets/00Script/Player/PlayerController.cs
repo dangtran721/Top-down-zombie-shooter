@@ -53,7 +53,8 @@ public class PlayerController : MonoBehaviour
         // Vật cản, flow field của map này; bị hủy cùng map (GDD MAP-1, NAV)
         Bounds bounds = _spriteBG.GetComponent<SpriteRenderer>().bounds;
         string mapId = RunController.Instance != null ? RunController.Instance.MapId : "unknown";
-        MapRuntime.Create(this.transform.root, this.transform, bounds, mapId);
+        // The Ink River band is as wide as the hero's clamp distance (TDD 6-SPAWN, R1)
+        MapRuntime.Create(this.transform.root, this.transform, bounds, mapId, _offScreenDistance);
     }
     void Update()
     {

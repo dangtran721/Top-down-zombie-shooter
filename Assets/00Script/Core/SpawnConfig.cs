@@ -33,6 +33,21 @@ public class SpawnConfig : ScriptableObject
     [Tooltip("MaxMiniBoss nhân với số này sau mỗi đợt miniboss")]
     [SerializeField] int _miniBossGrowMultiplier = 2;
 
+    [Header("Hybrid spawning (GDD SPW-5)")]
+    [Tooltip("Share of spawns outside the camera; River and Puddle split the rest (GDD B48, trial 30 / 35 / 35)")]
+    [Min(0)]
+    [SerializeField] int _offCameraWeight = 30;
+    [Min(0)]
+    [SerializeField] int _riverWeight = 35;
+    [Min(0)]
+    [SerializeField] int _puddleWeight = 35;
+    [Tooltip("River and Puddle spawns stay within this distance of the hero (GDD B49, trial)")]
+    [Min(0f)]
+    [SerializeField] float _maxSpawnDistance = 9f;
+    [Tooltip("Off-camera tries, one camera side each, before the spawn turn is skipped")]
+    [Range(1, 4)]
+    [SerializeField] int _offCameraAttempts = 4;
+
     static SpawnConfig _default;
 
     public int CommonEnemyChance => _commonEnemyChance;
@@ -47,6 +62,11 @@ public class SpawnConfig : ScriptableObject
     public int BossWaveMaxEnemyDivisor => _bossWaveMaxEnemyDivisor;
     public float BossWaveSpawnTime => _bossWaveSpawnTime;
     public int MiniBossGrowMultiplier => _miniBossGrowMultiplier;
+    public int OffCameraWeight => _offCameraWeight;
+    public int RiverWeight => _riverWeight;
+    public int PuddleWeight => _puddleWeight;
+    public float MaxSpawnDistance => _maxSpawnDistance;
+    public int OffCameraAttempts => _offCameraAttempts;
 
     // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
     public static SpawnConfig Default

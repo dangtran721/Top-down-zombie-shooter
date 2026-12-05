@@ -5,7 +5,6 @@ using UnityEngine;
 public static class PlaceholderObstacleLayout
 {
     const float k_SpawnClearRadius = 4f;
-    const int k_EdgeMarginCells = 1;
     const int k_MaxAttempts = 4000;
 
     public static float GetDensity(string mapId)
@@ -36,11 +35,12 @@ public static class PlaceholderObstacleLayout
         }
     }
 
-    // Đánh dấu ô vật cản lên grid; dựng GameObject sau khi đã chặn các vùng kín (MapRuntime)
-    public static void Generate(NavGrid grid, string mapId, Vector2 spawn)
+    // Đánh dấu ô vật cản lên grid; dựng GameObject sau khi đã chặn các vùng kín (MapRuntime).
+    // edgeMarginCells keeps obstacles out of the Ink River band along the map edge (TDD 6-SPAWN)
+    public static void Generate(NavGrid grid, string mapId, Vector2 spawn, int edgeMarginCells)
     {
         // Map quá nhỏ thì không đặt vật cản
-        if (grid.Width < k_EdgeMarginCells * 2 + 3 || grid.Height < k_EdgeMarginCells * 2 + 3) return;
+        if (grid.Width < edgeMarginCells * 2 + 3 || grid.Height < edgeMarginCells * 2 + 3) return;
         System.Random random = new(GetSeed(mapId));
         int total = grid.Width * grid.Height;
         int target = Mathf.RoundToInt(total * GetDensity(mapId));
@@ -49,8 +49,8 @@ public static class PlaceholderObstacleLayout
         {
             int width = random.Next(1, 3);
             int height = random.Next(1, 3);
-            int x = random.Next(k_EdgeMarginCells, grid.Width - k_EdgeMarginCells - width);
-            int y = random.Next(k_EdgeMarginCells, grid.Height - k_EdgeMarginCells - height);
+            int x = random.Next(edgeMarginCells, grid.Width - edgeMarginCells - width);
+            int y = random.Next(edgeMarginCells, grid.Height - edgeMarginCells - height);
             if (!CanPlace(grid, x, y, width, height, spawn)) continue;
 
             for (int dx = 0; dx < width; dx++)

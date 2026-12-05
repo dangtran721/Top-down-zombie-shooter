@@ -38,6 +38,7 @@ public class NavGrid
     public bool IsInside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
     public bool IsBlocked(int x, int y) => !IsInside(x, y) || _blocked[y * Width + x];
     public int GetDistance(int x, int y) => IsInside(x, y) ? _distance[y * Width + x] : k_Unreached;
+    public bool IsReachable(int x, int y) => this.GetDistance(x, y) != k_Unreached;
 
     public void SetBlocked(int x, int y, bool blocked)
     {

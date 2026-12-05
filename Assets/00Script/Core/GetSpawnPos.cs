@@ -22,10 +22,23 @@ public class GetSpawnPos : MonoBehaviour
         new Vector3(x, Random.value, cam.nearClipPlane));
         return RandY;
     }
+    // World rect seen by the main camera
+    public Rect GetCameraRect()
+    {
+        Vector3 min = cam.ViewportToWorldPoint(new Vector3(0f, 0f, cam.nearClipPlane));
+        Vector3 max = cam.ViewportToWorldPoint(new Vector3(1f, 1f, cam.nearClipPlane));
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
    public Vector3 GetRandomEnemySpawnPos()
     {
-        int SideRand = Random.Range(1, 5);
-        switch (SideRand)
+        return this.GetEnemySpawnPos(Random.Range(1, 5));
+    }
+
+    // Point beyond one camera side: 1 top, 2 bottom, 3 right, 4 left
+    public Vector3 GetEnemySpawnPos(int side)
+    {
+        switch (side)
         {
             case 1:
                 Vector3 top = RandX(1f);

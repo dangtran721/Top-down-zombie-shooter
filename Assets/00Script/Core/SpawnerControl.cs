@@ -12,6 +12,15 @@ public class SpawnerControl : MonoBehaviour
     // Quái xuyên vật cản: từ wave này, tỉ lệ mỗi lần spawn (GDD B41, giá trị thử; P29)
     const int k_PhasingStartWave = 5;
     const float k_PhasingChance = 0.1f;
+    // An off-camera spawn must sit at least this far outside the view, so no part of the enemy shows
+    const float k_OffCameraMargin = 0.5f;
+
+    enum SpawnSource
+    {
+        OffCamera,
+        River,
+        Puddle
+    }
     bool _isBossWave;
     bool _hasPendingBossSpawn;
     int _savedMaxEnemy;
@@ -44,17 +53,14 @@ public class SpawnerControl : MonoBehaviour
         {
             return;
         }
-        // Get rate
-        _getSpawnPos.GetRandomEnemySpawnPos();
-        _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
-         rand = _spawnRate.RandEnemyNumber;
-        if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy)
+        // Cap first: a full map skips the turn before picking a place or a type (TDD 6-SPAWN).
+        // No valid place also skips the turn without counting an enemy
+        if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy && this.TryPickSpawnPosition(out Vector3 spawnPos))
         {
-            // Spawn enemy:
+            _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
+            rand = _spawnRate.RandEnemyNumber;
             bool isPhasing = _spawnerStats.CurrentWave >= k_PhasingStartWave && Random.value < k_PhasingChance;
-            _enemySpawner.SpawnEnemy(rand, _getSpawnPos.SpawnPos, _playerPos, isPhasing);
-
-            // Counting:
+            _enemySpawner.SpawnEnemy(rand, spawnPos, _playerPos, isPhasing);
             _spawnerStats.EnemyCount++;
         }
 
@@ -64,6 +70,64 @@ public class SpawnerControl : MonoBehaviour
             _hasPendingBossSpawn = false;
             this.SpawnBosses();
         }
+    }
+
+    // Hybrid spawning (GDD SPW-5, TDD 6-SPAWN): roll Off-camera / River / Puddle by weight (B48)
+    bool TryPickSpawnPosition(out Vector3 position)
+    {
+        MapRuntime map = MapRuntime.Active;
+        if (map == null)
+        {
+            position = _getSpawnPos.GetRandomEnemySpawnPos();
+            return true;
+        }
+
+        SpawnConfig config = _spawnerStats.Config;
+        Rect view = _getSpawnPos.GetCameraRect();
+        bool hasRiver = map.TryGetRiverSpawn(view, _playerPos.position, config.MaxSpawnDistance, out Vector2 riverPos);
+        // Spawn Puddles come with Hybrid Spawning step 5; until then the River takes the whole in-camera share
+        const bool hasPuddle = false;
+        SpawnSource source = RollSource(config, hasRiver, hasPuddle);
+        if (source == SpawnSource.River)
+        {
+            position = riverPos;
+            return true;
+        }
+        return this.TryGetOffCameraSpawn(map, view, config.OffCameraAttempts, out position);
+    }
+
+    // When only one in-camera source is valid it takes both shares; with none, every spawn is off-camera
+    static SpawnSource RollSource(SpawnConfig config, bool hasRiver, bool hasPuddle)
+    {
+        int inCameraShare = config.RiverWeight + config.PuddleWeight;
+        int river = hasRiver ? (hasPuddle ? config.RiverWeight : inCameraShare) : 0;
+        int puddle = hasPuddle ? (hasRiver ? config.PuddleWeight : inCameraShare) : 0;
+        int total = config.OffCameraWeight + river + puddle;
+        if (total <= 0) return SpawnSource.OffCamera;
+
+        int roll = Random.Range(0, total);
+        if (roll < river) return SpawnSource.River;
+        if (roll < river + puddle) return SpawnSource.Puddle;
+        return SpawnSource.OffCamera;
+    }
+
+    // Tries different camera sides; the point must stay outside the view after clamping into the map and
+    // leaving obstacles, otherwise the turn is skipped (GDD SPW-5 Off-camera)
+    bool TryGetOffCameraSpawn(MapRuntime map, Rect view, int attempts, out Vector3 position)
+    {
+        Rect visible = new(view.xMin - k_OffCameraMargin, view.yMin - k_OffCameraMargin,
+            view.width + k_OffCameraMargin * 2f, view.height + k_OffCameraMargin * 2f);
+        int firstSide = Random.Range(0, 4);
+        for (int i = 0; i < attempts; i++)
+        {
+            int side = (firstSide + i) % 4 + 1;
+            Vector2 candidate = _getSpawnPos.GetEnemySpawnPos(side);
+            if (!map.TryGetValidSpawn(candidate, out Vector2 valid) || visible.Contains(valid)) continue;
+            position = valid;
+            return true;
+        }
+        position = default;
+        return false;
     }
 
     // SpawnerModifier gọi sau khi wave tăng
