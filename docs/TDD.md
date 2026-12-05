@@ -42,7 +42,7 @@ Cột "Ngày" có "(đề xuất v2.0)": quyết định kỹ thuật agent ch�
 | 5-STAT | Stat và modifier | Stat là enum `StatType`; modifier cộng thẳng + phần trăm giữ trong `StatModifiers` (mảng theo enum, không cấp phát khi đọc); công thức gom ở `StatFormula` (static, không có asset cấu hình: hằng số của công thức đều đã chốt tạm ở GDD `STAT-1`) | Đổi công thức chỉ sửa một chỗ | 2026-12-04 (đề xuất v2.0) |
 | 5-BUILD | Chủ sở hữu build | `BuildState` (C# thuần) giữ Main Weapon, 3 Sub Weapon, 3 Tome và cấp; do `RunController` tạo mỗi lượt. Weapon MonoBehaviour chỉ đọc stat đã tính | UI đọc `BuildState`, không giữ bản sao | 2026-12-04 (đề xuất v2.0) |
 | 5-UPGRADE | Lên cấp | `UpgradePool` (C# thuần) sinh `UpgradeChoice` (dữ liệu đầy đủ cho thẻ); `LevelUpController` dừng game, hàng đợi nhiều cấp, rút lại pool sau mỗi lựa chọn (GDD `LVL-6`), áp lựa chọn | `PopUpManager`, `UpgradeStats`, `UpgradeOption.Picked` bị thay; UI chỉ hiển thị | 2026-12-04 (đề xuất v2.0) |
-| 6-NAV | Điều hướng quái | Flow field dùng chung trên lưới của map: BFS từ ô player, tính lại theo chu kỳ (mặc định 0,2 s) hoặc khi player đổi ô; quái thường đọc hướng ô của mình; quái xuyên vật cản đuổi thẳng. Vật cản: collider tĩnh trên layer `Obstacle`, lưới dựng một lần khi map bắt đầu | Không pathfinding riêng mỗi quái; chi phí O(số ô) mỗi chu kỳ | 2026-12-04 (đề xuất v2.0) |
+| 6-NAV | Điều hướng quái | Flow field dùng chung trên lưới 1 unit/ô của map (`NavGrid`, `MapRuntime`): BFS 8 hướng từ ô player, không cắt góc, tính lại mỗi 0,2 s hoặc khi player đổi ô. `FlowFieldSteering` (thêm lúc spawn) chạy ở `LateUpdate` sau `EnemyController`, giữ tốc độ và chỉ đổi hướng, nên không sửa `EnemyController`. Quái xuyên vật cản (`ObstaclePhasing`): `Physics2D.IgnoreCollision` với collider vật cản, đuổi thẳng. Vật cản: component `Obstacle` + collider thường (không dùng layer riêng để khỏi đổi cài đặt project). Map chưa có `Obstacle` thì `PlaceholderObstacleLayout` đặt vật cản theo seed của Map ID (cố định mỗi lượt), mật độ B40, chừa vùng xuất phát; ô không tới được bị lấp (GDD MAP-2) | Không pathfinding riêng mỗi quái; chi phí O(số ô) mỗi chu kỳ | 2026-12-04 (đề xuất v2.0) |
 | 6-QUERY | Tìm mục tiêu, AoE | `EnemyRegistry` giữ danh sách quái đang active; tìm gần nhất bằng duyệt tuyến tính; AoE dùng `Physics2D.OverlapCircle` với mảng dựng sẵn | Đổi sang spatial hash khi số đo cần | 2026-12-04 (đề xuất v2.0) |
 | 6-LDB | Chống gửi trùng | Mỗi lượt sinh `run_id` (GUID) phía client; cột `run_id` unique; Gửi lại dùng cùng `run_id`, server trả kết quả cũ nếu đã có | GDD `LDB-6` | 2026-12-04 (đề xuất v2.0) |
 | 5-WEAPON | Vũ khí trong build | `PlayerBuild` (MonoBehaviour thêm lúc chạy trên Player, như `PlayerStats`) giữ `BuildState`; mỗi Sub Weapon là một GameObject con tạo lúc nhận. Definition của vũ khí và Tome tạm dựng trong code (`WeaponCatalog`, `TomeCatalog`, số Provisional B33–B37) tới khi có asset; projectile và hình ảnh là placeholder dựng lúc chạy, pool qua `ObjectPooling` | Player bị Destroy mỗi lượt nên build reset theo `FLW-4` không cần code reset riêng | 2026-12-04 (đề xuất v2.1) |
@@ -59,7 +59,8 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `EventBus`, `EventKeys` | Giữ | Pub/sub | Bảng handler | — | — |
 | `ObjectPooling`, `AudioPooling` | Giữ | Pool | — | — | — |
 | `SpawnMap` | Mở rộng | Instantiate map; đọc `MapDefinition` trên prefab (Map ID, điểm xuất phát, Boss Pool) | Map hiện tại | `MapDefinition` | `MAP-1`, `FLW-1` |
-| `MapDefinition` (mới, trên map prefab) | Mới | Map ID ổn định, biên, điểm xuất phát, Boss Pool, lưới điều hướng. Thêm (R3, đề xuất): danh sách điểm Spawn Puddle và đường Ink River (biên) do map prefab khai báo | Định nghĩa map | — | `MAP`, `SPW-5` |
+| `MapDefinition` (dự kiến, trên map prefab) | Mới | Map ID, Boss Pool theo map khi có asset; hiện Map ID lấy theo thứ tự map, Boss Pool chung. Thêm (R3, đề xuất): danh sách điểm Spawn Puddle và đường Ink River (biên) do map prefab khai báo | Định nghĩa map | — | `MAP`, `SPW-5` |
+| `MapRuntime`, `NavGrid`, `PlaceholderObstacleLayout`, `FlowFieldSteering`, `ObstaclePhasing`, `Obstacle` (mới, có code) | Mới | Biên map, vật cản, flow field, spawn hợp lệ, quái xuyên vật cản | Lưới của lượt | `PlayerController` tạo `MapRuntime` ở `Start` trên gốc map | `MAP`, `NAV` |
 | `PlayerStats` (mới) | Mới | Stat player trong lượt: giá trị gốc (lấy từ prefab) + modifier; HP Regen | `StatModifiers` của player | `StatFormula` | `PLY-5`, `PLY-6`, `TOM` |
 | `PlayerController` | Mở rộng | Di chuyển, dash theo stat; va chạm vật cản bằng Rigidbody2D | Trạng thái dash | `PlayerStats` | `PLY-1`, `NAV-1` |
 | `PlayerDamageReceiver` | Mở rộng | HP, chết, hồi máu, regen | HP hiện tại | `PlayerStats` | `PLY-3..5` |
@@ -129,8 +130,9 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B33, B35–B38, B43 | `WeaponDefinition` (chưa có asset) |
 | B34 | `TomeDefinition` (chưa có asset) |
 | B39 | `WeaponDefinition.PoweredModifiers`, `PoweredVisualScale` (trong `WeaponCatalog`) |
-| B40 | Map prefab |
-| B41, B42 | Prefab quái (chưa có) |
+| B40 | `PlaceholderObstacleLayout` (Jungle 12%, Desert 7%, Dungeon 25%) tới khi map prefab có vật cản thật |
+| B41 | `SpawnerControl`: từ wave 5, 10% lượt spawn quái thường thành quái xuyên vật cản (thử) |
+| B42 | `KnockbackReceiver` (boss 0,7) |
 
 ## 5a. Leaderboard (Supabase)
 Bảng `scores` (chưa tạo; GDD P12–P14 đã chốt ở v2.0):
