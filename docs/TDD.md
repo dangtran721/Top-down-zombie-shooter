@@ -230,7 +230,7 @@ Benchmark animation (Batch 12, kết quả ghi ở `docs/performance/animation-l
 | Flow field trên map lớn | Tính lại tốn CPU | Lưới thô (0,5–1 unit/ô), tính lại theo chu kỳ; đo marker |
 | Knockback đẩy quái vào vật cản / ra khỏi lưới | Quái kẹt | Knockback qua Rigidbody2D (physics chặn vật cản); hết knockback quay lại đọc flow field |
 | `EnemyRegistry` duyệt tuyến tính | O(N) mỗi lần tìm | N ≤ 300, vài lần/giây: chấp nhận; đo trước khi đổi |
-| `PlayerLevel` singleton trong map prefab; Retry dựa vào Destroy trễ | Mất EXP / tham chiếu chết | Play Mode Retry nhiều lần |
+| `PlayerLevel` singleton trong map prefab; Retry tạo map mới cùng frame với `Destroy` map cũ | Trước 2026-12-07: `PlayerLevel` mới tự hủy, lượt sau Retry không lên cấp được | Đã sửa: bản mới nhất thắng, bản cũ tự xóa tham chiếu ở `OnDestroy`; smoke test kiểm Retry |
 | `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | O(N) × số phát (nhiều hơn với Sub Weapon) | Đổi sang gọi thẳng thanh máu của quái đó (việc UI Agent) |
 | `AudioManager.GetSound` tạo coroutine mỗi phát | GC Alloc trên hot path, tăng theo vũ khí phụ | Profiler |
 | Payload EventBus `object[]` | Cấp phát mỗi Notify có tham số | Không Notify mỗi frame; UI đọc property |
@@ -321,3 +321,4 @@ Smoke test tự động (có từ 2026-12-07): `Assets/Editor/SmokeTest.cs`, ch�
 | 2026-12-06 | Thẻ Tome hiện tổng mức tăng của chính Tome (ví dụ +10% → +20%), không hiện stat cuối | — | Tome áp lên nhiều vũ khí hoặc lên player; một con số chung dễ đọc, không cần biết vũ khí nào tương thích | Khi UI Design cần hiện stat cuối |
 | 2026-12-06 | Sát thương chạm theo hồi nhịp riêng của từng quái, kiểm tra khoảng cách trong `Update`, không dùng `OnTriggerStay2D` | `PERF-HOTPATH` | Đúng P08 (a): không cần chồng collider; một phép so bình phương khoảng cách mỗi quái mỗi frame, không cấp phát; vào ra tầm liên tục không được đánh thêm | Khi số đo 300 quái cho thấy cần gom kiểm tra |
 | 2026-12-07 | Smoke test là script Editor chạy batchmode, điều khiển game bằng lời gọi code, không dùng Test Framework | `ARCH-TEST` | Không có asmdef nên Test Framework không tham chiếu được code game; script Editor nằm trong `Assembly-CSharp-Editor` nên gọi được | Khi thêm asmdef: chuyển các bước sang PlayMode test |
+| 2026-12-07 | `LevelUpController` mở popup ở `LateUpdate` khi quay lại `InGameHub`, không mở ngay trong callback đổi state | `ARCH-UI` | Nơi gọi đổi state (Resume) đặt `timeScale = 1` ngay sau khi đổi, sẽ ghi đè `timeScale = 0` của popup | Khi gom việc đặt `timeScale` về một chỗ |

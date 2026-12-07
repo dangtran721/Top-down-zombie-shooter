@@ -6,11 +6,8 @@ public class PlayerLevel : MonoBehaviour
     public static PlayerLevel Instance => _instance;
     void Awake()
     {
-        if (_instance != null && _instance != this)
-        {
-            Destroy(this.gameObject);
-            return;
-        }
+        // Every map prefab brings its own PlayerLevel. Retry creates the new map in the same frame the old one is
+        // destroyed (Destroy is delayed), so the newest instance wins and the old one clears itself in OnDestroy
         _instance = this;
 
         _tempCurrentExp = _currentExp;
@@ -59,5 +56,10 @@ public class PlayerLevel : MonoBehaviour
     void OnDisable()
     {
         EventBus.Instance.Unsub(EventKeys.k_ResetExp, ResetExp);
+    }
+
+    void OnDestroy()
+    {
+        if (_instance == this) _instance = null;
     }
 }

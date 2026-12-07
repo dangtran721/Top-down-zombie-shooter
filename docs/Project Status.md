@@ -5,7 +5,7 @@ Cập nhật: 2026-12-06 · Build: chưa có build; `main` sau commit tiếp qu�
 ## 0. Tóm tắt
 - **As-built (Implemented, đã commit):** game v1.x + stat/modifier (Batch 02) + vũ khí W01–W06, Main Weapon bắn lần lượt, knockback (Batch 03) + Tome, BuildState (Batch 04) + nền Powered theo vũ khí (Batch 06) + map, vật cản, flow field, quái xuyên vật cản (Batch 07a) + Boss Definition / Registry (Batch 08 nền) + Run Statistics, leaderboard Mock (Batch 09). Upgrade Pool, lên nhiều cấp (Batch 05), Star Power kích hoạt bằng sao (Batch 06) có code, Compile Passed, chưa Play Mode; phím thử F1–F6, F10 vẫn có (Editor / Development Build).
 - **Designed, chưa Implemented:** Hybrid Spawning v3 (GDD `SPW-5..7`, R4, đã duyệt); Graphics Settings Quality và Hybrid Animation LOD (GDD D17, TDD 7-QUALITY, 6-ANIM-*, R5; thông số Provisional, chưa có số đo); UI / Art theo `docs/UI-Design.md`, `docs/Art-Direction.md`, `docs/Asset-Manifest.md`.
-- **Kiểm chứng:** Batch 02–09 **Compile Passed** (mục 2a). **Chưa có gì Play Mode Validated**: scene chưa nối dây phần UI mới (NullReference ở màn chọn map) nên chưa vào được màn chơi.
+- **Kiểm chứng:** Batch 02–09 **Compile Passed** (mục 2a). **Smoke test tự động 53/53 PASS** (2026-12-07, mục 2b): logic Batch 05, 06, `CMB-2`, Hybrid Spawning bước 2–4, 6, Game Over, Retry chạy đúng trong Play Mode thật. Chưa kiểm bằng tay: hình ảnh, popup hiển thị, cảm giác điều khiển, dash, phím thử.
 - **Test:** không có Test Framework (không asmdef); có smoke test batchmode `Assets/Editor/SmokeTest.cs` (TDD mục 10).
 
 ## 1. Trạng thái
@@ -88,6 +88,15 @@ Chưa có số đo. Ngân sách ở TDD mục 7 đều Provisional.
 | 2026-12-06 02:35 | Batch 07b bước 4 Emerging | Compile Passed: `Assembly-CSharp.dll` mới (02:35:21) hơn mọi file nguồn (mới nhất 02:31), có `BeginEmerging`, `EmergingSeconds`; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script`. Trước đó `dotnet build`: 0 lỗi |
 | 2026-12-06 02:43 | Batch 07b bước 6 Boss Gate | Compile Passed: `Assembly-CSharp.dll` mới (02:43:38) hơn mọi file nguồn (mới nhất 02:42), có `BossGateWarning`, `TryReserveBossPosition`, `PickBossPrefab`; `Editor.log` không có `error CS` / `warning CS` trong `Assets/00Script`. Trước đó `dotnet build`: 0 lỗi |
 
+### 2b. Smoke test tự động
+Cách chạy và phạm vi: TDD mục 10. Chỉ kiểm logic; hình ảnh và thao tác tay vẫn cần Play Mode bằng tay.
+
+| Ngày | Phạm vi | Kết quả |
+| --- | --- | --- |
+| 2026-12-07 | Lượt 1 sau khi sửa runner: bắt đầu lượt, lên cấp (nhiều cấp, click sớm, double click, ô đầy), Pause / Settings, Star Power, `CMB-2`, spawn (sông, Off-camera, Emerging, giới hạn quái), Boss Gate, chết, Retry | 51 / 53. FAIL: (1) Resume sau khi lên cấp lúc Pause thì `timeScale` = 1 dưới popup; (2) sau Retry `PlayerLevel` mới tự hủy, không có `LevelUpController` |
+| 2026-12-07 | Sau khi sửa (1) `LevelUpController` mở popup ở `LateUpdate`, (2) `PlayerLevel` bản mới nhất thắng | 52 / 53; FAIL do chính bài test (quái giữ sát Hero bị vũ khí giết trước khi đủ nhịp) |
+| 2026-12-07 | Sau khi giữ HP quái trong bước `CMB-2` | **53 / 53 PASS**, 37 s, không có error / exception |
+
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.4 (implementation gap):
 
@@ -109,7 +118,7 @@ Known issues kỹ thuật (chi tiết TDD mục 8):
 
 | Vấn đề | Mức | Trạng thái |
 | --- | --- | --- |
-| `PlayerLevel` singleton trong map prefab, Retry dựa vào Destroy trễ | Trung bình | Mở |
+| `PlayerLevel` singleton trong map prefab, Retry dựa vào Destroy trễ | Trung bình | Đã sửa 2026-12-07 (bản mới nhất thắng); smoke test PASS |
 | `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | Trung bình | Mở, chưa đo |
 | `AudioManager.GetSound` tạo coroutine mỗi phát bắn | Trung bình | Mở, chưa đo |
 | `AudioManager.LoopMusic` không phát bài kế | Thấp | Mở |

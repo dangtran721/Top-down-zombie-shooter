@@ -13,6 +13,7 @@ public class LevelUpController : MonoBehaviour
     readonly List<UpgradeChoice> _choices = new(k_ChoiceCount);
     int _pendingLevels;
     float _shownAtUnscaledTime;
+    bool _isOpenRequested;
 
     public static LevelUpController Instance { get; private set; }
 
@@ -29,6 +30,15 @@ public class LevelUpController : MonoBehaviour
     void OnEnable()
     {
         UIStateMain.Instance.OnStateChanged += UIStateChanged;
+    }
+
+    // Returning to play opens the queued popup here, after the code that switched the state has also set
+    // Time.timeScale (Paused.ResumedClicked sets it to 1 right after switching), so the popup keeps play paused
+    void LateUpdate()
+    {
+        if (!_isOpenRequested) return;
+        _isOpenRequested = false;
+        this.TryOpen();
     }
 
     void OnDisable()
@@ -177,12 +187,13 @@ public class LevelUpController : MonoBehaviour
         }
         else if (state == UIState.InGameHub)
         {
-            this.TryOpen();
+            _isOpenRequested = true;
         }
     }
 
     void ResetQueue()
     {
+        _isOpenRequested = false;
         _pendingLevels = 0;
         IsShowing = false;
         _choices.Clear();
