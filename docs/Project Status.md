@@ -6,7 +6,7 @@ Cập nhật: 2026-12-06 · Build: chưa có build; `main` sau commit tiếp qu�
 - **As-built (Implemented, đã commit):** game v1.x + stat/modifier (Batch 02) + vũ khí W01–W06, Main Weapon bắn lần lượt, knockback (Batch 03) + Tome, BuildState (Batch 04) + nền Powered theo vũ khí (Batch 06) + map, vật cản, flow field, quái xuyên vật cản (Batch 07a) + Boss Definition / Registry (Batch 08 nền) + Run Statistics, leaderboard Mock (Batch 09). Upgrade Pool, lên nhiều cấp (Batch 05), Star Power kích hoạt bằng sao (Batch 06) có code, Compile Passed, chưa Play Mode; phím thử F1–F6, F10 vẫn có (Editor / Development Build).
 - **Designed, chưa Implemented:** Hybrid Spawning v3 (GDD `SPW-5..7`, R4, đã duyệt); Graphics Settings Quality và Hybrid Animation LOD (GDD D17, TDD 7-QUALITY, 6-ANIM-*, R5; thông số Provisional, chưa có số đo); UI / Art theo `docs/UI-Design.md`, `docs/Art-Direction.md`, `docs/Asset-Manifest.md`.
 - **Kiểm chứng:** Batch 02–09 **Compile Passed** (mục 2a). **Chưa có gì Play Mode Validated**: scene chưa nối dây phần UI mới (NullReference ở màn chọn map) nên chưa vào được màn chơi.
-- **Không có test tự động** (không asmdef, TDD Decision Log).
+- **Test:** không có Test Framework (không asmdef); có smoke test batchmode `Assets/Editor/SmokeTest.cs` (TDD mục 10).
 
 ## 1. Trạng thái
 Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P) / Đang làm / Chưa làm / Chặn.

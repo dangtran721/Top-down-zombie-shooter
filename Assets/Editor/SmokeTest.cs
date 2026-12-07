@@ -1,0 +1,639 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Automated Play Mode smoke test, meant for batch mode with the editor closed:
+//   Unity -batchmode -projectPath <project> -executeMethod SmokeTest.Run -logFile <log> [-smokeTestResult <file>]
+// Drives one run through code calls instead of input: start, level-up queue, pause / settings, star power,
+// contact damage, spawn sources, boss gate, death and retry. Writes PASS / FAIL lines to the result file and
+// exits with 0 only when every check passed. It checks logic, not visuals
+[InitializeOnLoad]
+public static class SmokeTest
+{
+    const string k_ActiveKey = "SmokeTest.Active";
+    const string k_ResultKey = "SmokeTest.ResultPath";
+    const string k_ScenePath = "Assets/Scenes/NewScene.unity";
+    const string k_DefaultResultPath = "Temp/SmokeTestResult.txt";
+    const double k_TimeoutSeconds = 300;
+    // LevelUpController ignores clicks for 0.4 s after the cards appear
+    const double k_PickDelaySeconds = 0.45;
+    const BindingFlags k_AnyInstance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+    static readonly List<string> _lines = new();
+    static readonly List<string> _errors = new();
+    static readonly HashSet<int> _activeEnemies = new();
+    // Nested step groups run like coroutines: yielding an IEnumerator runs it to the end first
+    static readonly Stack<IEnumerator> _steps = new();
+    static Func<bool> _wait;
+    static bool _isRunning;
+    static bool _autoPick;
+    static double _startTime;
+    static double _popupSeenTime = -1;
+    static int _failures;
+    static int _checks;
+    static int _hpDrops;
+    static float _lastHp = -1f;
+    static StarSnapshot _lastStars;
+    static int _gateWarnings;
+    static float _lastWarningTime = -1f;
+    static float _lastBossSpawnTime = -1f;
+
+    static SmokeTest()
+    {
+        if (!SessionState.GetBool(k_ActiveKey, false)) return;
+        EditorApplication.playModeStateChanged += PlayModeChanged;
+        if (EditorApplication.isPlaying) Begin();
+    }
+
+    public static void Run()
+    {
+        SessionState.SetBool(k_ActiveKey, true);
+        SessionState.SetString(k_ResultKey, GetArgument("-smokeTestResult") ?? k_DefaultResultPath);
+        EditorSceneManager.OpenScene(k_ScenePath);
+        EditorApplication.playModeStateChanged += PlayModeChanged;
+        EditorApplication.EnterPlaymode();
+    }
+
+    static void PlayModeChanged(PlayModeStateChange change)
+    {
+        if (change == PlayModeStateChange.EnteredPlayMode) Begin();
+    }
+
+    static void Begin()
+    {
+        if (_isRunning) return;
+        _isRunning = true;
+        _startTime = EditorApplication.timeSinceStartup;
+        Application.logMessageReceived += LogReceived;
+        _steps.Clear();
+        _steps.Push(Steps());
+        EditorApplication.update += Tick;
+        Log("Smoke test started");
+    }
+
+    static void Tick()
+    {
+        if (EditorApplication.timeSinceStartup - _startTime > k_TimeoutSeconds)
+        {
+            Check(false, "Whole test finishes before the timeout");
+            Finish();
+            return;
+        }
+        PickPopupIfAllowed();
+        if (_wait != null && !_wait()) return;
+        _wait = null;
+        while (_steps.Count > 0)
+        {
+            IEnumerator current = _steps.Peek();
+            bool hasMore;
+            try
+            {
+                hasMore = current.MoveNext();
+            }
+            catch (Exception exception)
+            {
+                Check(false, "Test step runs without exception", exception.ToString());
+                _steps.Clear();
+                break;
+            }
+            if (!hasMore)
+            {
+                _steps.Pop();
+                continue;
+            }
+            if (current.Current is IEnumerator nested)
+            {
+                _steps.Push(nested);
+                continue;
+            }
+            _wait = current.Current as Func<bool>;
+            return;
+        }
+        Finish();
+    }
+
+    // Kills during long waits level the hero up; outside level-up checks the popup is answered like a player would
+    static void PickPopupIfAllowed()
+    {
+        LevelUpController level = LevelUpController.Instance;
+        if (!_autoPick || level == null || !level.IsShowing)
+        {
+            _popupSeenTime = -1;
+            return;
+        }
+        if (_popupSeenTime < 0) _popupSeenTime = EditorApplication.timeSinceStartup;
+        if (EditorApplication.timeSinceStartup - _popupSeenTime < k_PickDelaySeconds) return;
+        _popupSeenTime = -1;
+        level.Choose(0);
+    }
+
+    static IEnumerator Steps()
+    {
+        yield return Real(1.5);
+        UIStateMain ui = UIStateMain.Instance;
+        Check(ui != null, "UIStateMain exists after the scene loads");
+        if (ui == null) yield break;
+        EventBus.Instance.Sub(EventKeys.k_HpUpdate, HpUpdated);
+        EventBus.Instance.Sub(EventKeys.k_StarCountUpdate, StarsUpdated);
+        BossRegistry.BossGateWarning += GateWarned;
+        BossRegistry.BossSpawned += BossSpawned;
+
+        // A. Start a run on Jungle through the map screen
+        ui.SwitchState(UIState.Start01);
+        yield return Real(0.3);
+        Call(Find<Start01>(), "StartClicked");
+        yield return Until(() => PlayerBuild.Active != null && MapRuntime.Active != null
+            && LevelUpController.Instance != null && StarPowerController.Active != null, 5);
+        Check(PlayerBuild.Active != null && MapRuntime.Active != null, "Run starts: player build and map exist");
+        Check(LevelUpController.Instance != null && StarPowerController.Active != null,
+            "Run starts: level-up and star power controllers are added");
+        if (PlayerBuild.Active == null || LevelUpController.Instance == null) yield break;
+        Check(ui.CurrentState == UIState.InGameHub && Time.timeScale == 1f, "Run starts in play with time running");
+        Check(RunController.Instance != null && RunController.Instance.IsRunning, "RunController counts the run");
+        // Plenty of HP so enemies cannot end the run before the death check (PLY-7 raises current HP too)
+        PlayerStats.Active.AddFlat(StatType.MaxHp, 100000f);
+        yield return Game(1f);
+
+        yield return LevelUpChecks(ui);
+        yield return SlotFullChecks();
+        yield return PauseChecks(ui);
+        yield return StarPowerChecks();
+        yield return ContactDamageChecks();
+        yield return SpawnChecks();
+        yield return BossChecks();
+        yield return DeathAndRetryChecks(ui);
+
+        string detail = _errors.Count == 0 ? "" : string.Join(" | ", _errors.GetRange(0, Math.Min(5, _errors.Count)));
+        Check(_errors.Count == 0, $"No errors or exceptions in the log ({_errors.Count})", detail);
+    }
+
+    // B. Several levels at once, early click, double click, queue closes (GDD LVL-1, LVL-2, LVL-6)
+    static IEnumerator LevelUpChecks(UIStateMain ui)
+    {
+        _autoPick = false;
+        LevelUpController level = LevelUpController.Instance;
+        BuildState build = PlayerBuild.Active.Build;
+        PlayerLevel.Instance.GainExp(500f);
+        yield return null;
+        Check(level.IsShowing && ui.CurrentState == UIState.LevelPopUp, "Level-up opens the popup");
+        Check(Time.timeScale == 0f, "Level-up pauses gameplay");
+        Check(level.Choices.Count >= 1 && level.Choices.Count <= 3, $"Popup shows 1-3 cards ({level.Choices.Count})");
+        Check(!HasDuplicateCards(level.Choices), "No two cards share item and attribute");
+        int queued = level.RemainingAfterCurrent + 1;
+        Check(queued >= 2, $"EXP for several levels queues several popups ({queued})");
+
+        int levelSum = LevelSum(build);
+        level.Choose(0);
+        Check(LevelSum(build) == levelSum, "A click inside the first 0.4 s is ignored");
+        yield return Real(k_PickDelaySeconds);
+        level.Choose(0);
+        level.Choose(0);
+        Check(LevelSum(build) == levelSum + 1, "A double click applies one choice");
+
+        int guard = 30;
+        while (level.IsShowing && guard-- > 0)
+        {
+            yield return Real(k_PickDelaySeconds);
+            level.Choose(0);
+        }
+        Check(!level.IsShowing && ui.CurrentState == UIState.InGameHub && Time.timeScale == 1f,
+            "Queue closes and gameplay resumes");
+        Check(LevelSum(build) == levelSum + queued,
+            $"Every queued level applied one upgrade ({LevelSum(build) - levelSum})");
+        _autoPick = true;
+    }
+
+    // B2. Full slots offer only upgrades (GDD LVL-5, BLD-3)
+    static IEnumerator SlotFullChecks()
+    {
+        _autoPick = false;
+        PlayerBuild player = PlayerBuild.Active;
+        foreach (WeaponDefinition weapon in WeaponCatalog.SubWeapons)
+        {
+            if (player.Build.IsSubWeaponSlotFull) break;
+            player.TryAddSubWeapon(weapon);
+        }
+        foreach (TomeDefinition tome in TomeCatalog.All)
+        {
+            if (player.Build.IsTomeSlotFull) break;
+            player.TryAddTome(tome);
+        }
+        Check(player.Build.IsSubWeaponSlotFull && player.Build.IsTomeSlotFull,
+            "Sub weapon and tome slots fill to 3 / 3");
+        GainOneLevel();
+        yield return null;
+        LevelUpController level = LevelUpController.Instance;
+        bool onlyUpgrades = level.IsShowing;
+        foreach (UpgradeChoice choice in level.Choices)
+        {
+            if (choice.IsNew) onlyUpgrades = false;
+        }
+        Check(onlyUpgrades, "With full slots the popup offers no new weapon or tome");
+        yield return PickAll(level);
+        _autoPick = true;
+    }
+
+    // C. Level-up while paused waits for Resume and then keeps gameplay paused; Settings Back returns to Pause
+    static IEnumerator PauseChecks(UIStateMain ui)
+    {
+        _autoPick = false;
+        Paused paused = Find<Paused>();
+        LevelUpController level = LevelUpController.Instance;
+        ui.SwitchState(UIState.Paused);
+        Time.timeScale = 0f;
+        GainOneLevel();
+        yield return null;
+        Check(!level.IsShowing, "Level-up while paused does not open the popup yet");
+        Call(paused, "ResumedClicked");
+        yield return Real(0.2);
+        Check(level.IsShowing, "Popup opens after Resume");
+        Check(Time.timeScale == 0f, "Gameplay stays paused under a popup opened by Resume",
+            $"timeScale = {Time.timeScale}, state = {ui.CurrentState}");
+        yield return PickAll(level);
+        Check(ui.CurrentState == UIState.InGameHub && Time.timeScale == 1f, "Play resumes after the popup");
+
+        ui.SwitchState(UIState.Paused);
+        Time.timeScale = 0f;
+        Call(paused, "SettingsClicked");
+        Check(ui.CurrentState == UIState.Settings, "Pause opens Settings");
+        Call(Find<Settings01>(), "BackClicked");
+        Check(ui.CurrentState == UIState.Paused, "Settings Back returns to Pause");
+        Call(paused, "ResumedClicked");
+        yield return null;
+        Check(ui.CurrentState == UIState.InGameHub && Time.timeScale == 1f, "Resume returns to play");
+        _autoPick = true;
+    }
+
+    // E. Twenty stars trigger Star Power; a refill does not stack; it ends after the duration (GDD STP-1..5)
+    static IEnumerator StarPowerChecks()
+    {
+        StarPowerController star = StarPowerController.Active;
+        WeaponRuntime main = PlayerBuild.Active.Build.MainWeapon;
+        int before = _lastStars.Collected;
+        for (int i = 0; i < star.Threshold; i++)
+        {
+            EventBus.Instance.Notify(EventKeys.k_StarCollected);
+        }
+        Check(_lastStars.Collected == before + star.Threshold,
+            $"Star count reaches +{star.Threshold} ({_lastStars.Collected})");
+        Check(star.IsPowered && PlayerBuild.Active.IsPowered && main.IsPowered, "Threshold stars start Star Power");
+        SwitchWeapon switcher = Find<SwitchWeapon>();
+        Check(switcher != null && switcher._current == WeaponType.Pistol, "Star Power keeps the Water Gun (no Rifle)");
+
+        yield return Game(2f);
+        float poweredDamage = main.GetDisplayValue(StatType.Damage);
+        star.Activate();
+        Check(star.IsPowered && Mathf.Abs(star.RemainingSeconds - star.DurationSeconds) < 0.1f,
+            "Activating while powered refills the timer");
+        Check(Mathf.Approximately(main.GetDisplayValue(StatType.Damage), poweredDamage),
+            "A refill does not stack the boost");
+        yield return Game(star.DurationSeconds + 0.5f);
+        Check(!star.IsPowered && !main.IsPowered, "Star Power ends after its duration");
+    }
+
+    // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)
+    static IEnumerator ContactDamageChecks()
+    {
+        yield return Until(() => FindEnemy(false) != null, 15);
+        EnemyController enemy = FindEnemy(false);
+        Check(enemy != null, "An enemy is available for the contact damage check");
+        if (enemy == null) yield break;
+        Transform hero = PlayerBuild.Active.transform;
+        // The hero's weapons would kill the held enemy before the rhythm shows; keep it alive for the check
+        if (enemy.TryGetComponent(out DamageReceiverControl health)) SetField(health, "_currentHeal", 1e9f);
+        int drops = _hpDrops;
+        float end = Time.time + 3f;
+        while (Time.time < end && enemy != null && enemy.isActiveAndEnabled)
+        {
+            enemy.transform.position = hero.position + new Vector3(0.3f, 0f, 0f);
+            yield return null;
+        }
+        Check(_hpDrops - drops >= 2,
+            $"Contact damage repeats while the enemy stays in range ({_hpDrops - drops} hits in 3 s)");
+    }
+
+    // F. Hero at the river edge: in-view spawns must be emerging, the hero cannot enter the river (GDD SPW-5, SPW-6)
+    static IEnumerator SpawnChecks()
+    {
+        MapRuntime map = MapRuntime.Active;
+        Transform hero = PlayerBuild.Active.transform;
+        hero.position = new Vector3(map.Bounds.min.x + 0.5f, map.Bounds.center.y, hero.position.z);
+        yield return Game(0.2f);
+        Check(hero.position.x >= map.Bounds.min.x + map.RiverWidth - 0.05f, "Hero cannot stand in the Ink River",
+            $"x = {hero.position.x}, land starts at {map.Bounds.min.x + map.RiverWidth}");
+
+        SnapshotActiveEnemies();
+        SpawnerStats stats = Find<SpawnerStats>();
+        int spawned = 0;
+        int emerging = 0;
+        int poppedInView = 0;
+        bool overCap = false;
+        EnemyController emergingEnemy = null;
+        float end = Time.time + 12f;
+        while (Time.time < end)
+        {
+            Rect view = CameraRect();
+            foreach (EnemyController enemy in NewEnemies())
+            {
+                spawned++;
+                bool inView = view.Contains(enemy.transform.position);
+                if (enemy.IsEmerging)
+                {
+                    emerging++;
+                    if (emergingEnemy == null) emergingEnemy = enemy;
+                }
+                else if (inView && enemy.GetComponent<BossDamageReceiver>() == null)
+                {
+                    poppedInView++;
+                }
+            }
+            if (stats.EnemyCount > stats.MaxEnemy) overCap = true;
+            yield return null;
+        }
+        Check(spawned > 0, $"Enemies keep spawning ({spawned} in 12 s)");
+        Check(emerging > 0, $"River spawns appear while the hero is at the edge ({emerging})");
+        Check(poppedInView == 0, $"No enemy appears inside the view without emerging ({poppedInView})");
+        Check(!overCap, "Enemy count never exceeds the cap");
+        if (emergingEnemy != null)
+        {
+            yield return Game(0.6f);
+            Check(emergingEnemy == null || !emergingEnemy.IsEmerging, "Emerging ends after about 0.5 s");
+        }
+        hero.position = map.Bounds.center;
+    }
+
+    // G. Boss wave: warning first, boss after the warning time, emerging then active (GDD SPW-3, SPW-7)
+    static IEnumerator BossChecks()
+    {
+        SpawnerStats stats = Find<SpawnerStats>();
+        SpawnerControl control = Find<SpawnerControl>();
+        int warnings = _gateWarnings;
+        float bossSpawnBefore = _lastBossSpawnTime;
+        stats.CurrentWave = stats.Config.BossWaveInterval;
+        control.OnWaveChanged();
+        yield return Until(() => _gateWarnings > warnings, 10);
+        Check(_gateWarnings > warnings, "Boss wave raises a Boss Gate warning");
+        if (_gateWarnings == warnings) yield break;
+        Check(Mathf.Approximately(_lastBossSpawnTime, bossSpawnBefore), "No boss object exists during the warning");
+        yield return Until(() => _lastBossSpawnTime > _lastWarningTime, 10);
+        float delay = _lastBossSpawnTime - _lastWarningTime;
+        float expected = stats.Config.BossWarningSeconds;
+        Check(delay >= expected - 0.1f && delay <= expected + 0.5f, $"Boss appears after the warning ({delay:0.00} s)");
+        EnemyController boss = BossRegistry.Active.Count > 0
+            ? BossRegistry.Active[BossRegistry.Active.Count - 1].GetComponent<EnemyController>()
+            : null;
+        Check(boss != null && boss.IsEmerging, "Boss is emerging when it appears");
+        yield return Game(stats.Config.BossEmergingSeconds + 0.2f);
+        Check(boss != null && !boss.IsEmerging, "Boss becomes active after emerging");
+    }
+
+    // H. Death ends the run and drops the queue; Retry resets build, stars, power and the popup (GDD FLW-3, FLW-4)
+    static IEnumerator DeathAndRetryChecks(UIStateMain ui)
+    {
+        _autoPick = false;
+        PlayerBuild oldBuild = PlayerBuild.Active;
+        Find<PlayerDamageReceiver>().takeDamage(float.MaxValue);
+        yield return Real(0.5);
+        Check(ui.CurrentState == UIState.GameOver && Time.timeScale == 0f, "Death shows Game Over and stops time");
+        Check(RunController.Instance != null && !RunController.Instance.IsRunning, "Death ends the run");
+        PlayerLevel.Instance.GainExp(500f);
+        yield return null;
+        Check(LevelUpController.Instance == null || !LevelUpController.Instance.IsShowing,
+            "No level-up popup after death");
+
+        Call(Find<GameOver>(), "RetryClicked");
+        yield return Until(() => PlayerBuild.Active != null && PlayerBuild.Active != oldBuild
+            && StarPowerController.Active != null, 5);
+        yield return Real(0.5);
+        BuildState build = PlayerBuild.Active != null ? PlayerBuild.Active.Build : null;
+        Check(build != null && PlayerBuild.Active != oldBuild, "Retry creates a new player");
+        if (build == null) yield break;
+        Check(build.SubWeapons.Count == 0 && build.Tomes.Count == 0 && build.MainWeapon.Level == 1,
+            "Retry empties the build");
+        Check(!StarPowerController.Active.IsPowered && _lastStars.Collected == 0, "Retry resets stars and Star Power");
+        Check(LevelUpController.Instance != null && !LevelUpController.Instance.IsShowing,
+            "Retry starts with no popup");
+        Check(ui.CurrentState == UIState.InGameHub && Time.timeScale == 1f, "Retry returns to play with time running");
+        Check(RunController.Instance.IsRunning, "Retry starts a new run");
+        int warnings = _gateWarnings;
+        _autoPick = true;
+        yield return Game(4f);
+        Check(_gateWarnings == warnings, "No boss warning carries over into the new run");
+    }
+
+    static IEnumerator PickAll(LevelUpController level)
+    {
+        int guard = 30;
+        while (level.IsShowing && guard-- > 0)
+        {
+            yield return Real(k_PickDelaySeconds);
+            level.Choose(0);
+        }
+    }
+
+    // EXP for exactly one more level, read from PlayerLevel and the hero's EXP gain
+    static void GainOneLevel()
+    {
+        PlayerLevel level = PlayerLevel.Instance;
+        float current = GetField<float>(level, "_currentExp");
+        float max = GetField<float>(level, "_playerMaxExp");
+        float gain = PlayerStats.Active != null ? PlayerStats.Active.Get(StatType.ExpGain) : 1f;
+        level.GainExp((max - current + 0.01f) / Mathf.Max(0.01f, gain));
+    }
+
+    static int LevelSum(BuildState build)
+    {
+        int sum = build.MainWeapon.Level;
+        foreach (WeaponRuntime weapon in build.SubWeapons) sum += weapon.Level;
+        foreach (TomeRuntime tome in build.Tomes) sum += tome.Level;
+        return sum;
+    }
+
+    static bool HasDuplicateCards(IReadOnlyList<UpgradeChoice> choices)
+    {
+        for (int i = 0; i < choices.Count; i++)
+        {
+            for (int j = i + 1; j < choices.Count; j++)
+            {
+                bool sameItem = choices[i].ItemId == choices[j].ItemId;
+                bool sameAttribute = choices[i].HasAttribute == choices[j].HasAttribute
+                    && (!choices[i].HasAttribute || choices[i].Attribute == choices[j].Attribute);
+                if (sameItem && sameAttribute) return true;
+            }
+        }
+        return false;
+    }
+
+    static EnemyController FindEnemy(bool allowBoss)
+    {
+        EnemySpawner spawner = Find<EnemySpawner>();
+        if (spawner == null) return null;
+        foreach (Transform child in spawner.transform)
+        {
+            if (!child.gameObject.activeInHierarchy || !child.TryGetComponent(out EnemyController enemy)) continue;
+            if (enemy.IsEmerging || (!allowBoss && child.GetComponent<BossDamageReceiver>() != null)) continue;
+            return enemy;
+        }
+        return null;
+    }
+
+    static void SnapshotActiveEnemies()
+    {
+        _activeEnemies.Clear();
+        foreach (EnemyController enemy in ActiveEnemies()) _activeEnemies.Add(enemy.GetInstanceID());
+    }
+
+    // Enemies that became active since the last call (pooled objects keep their id, so ids are tracked per activation)
+    static List<EnemyController> NewEnemies()
+    {
+        List<EnemyController> result = new();
+        HashSet<int> now = new();
+        foreach (EnemyController enemy in ActiveEnemies())
+        {
+            int id = enemy.GetInstanceID();
+            now.Add(id);
+            if (!_activeEnemies.Contains(id)) result.Add(enemy);
+        }
+        _activeEnemies.Clear();
+        _activeEnemies.UnionWith(now);
+        return result;
+    }
+
+    static List<EnemyController> ActiveEnemies()
+    {
+        List<EnemyController> result = new();
+        EnemySpawner spawner = Find<EnemySpawner>();
+        if (spawner == null) return result;
+        foreach (Transform child in spawner.transform)
+        {
+            if (!child.gameObject.activeInHierarchy) continue;
+            if (child.TryGetComponent(out EnemyController enemy)) result.Add(enemy);
+        }
+        return result;
+    }
+
+    static Rect CameraRect()
+    {
+        Camera camera = Camera.main;
+        Vector3 min = camera.ViewportToWorldPoint(new Vector3(0f, 0f, camera.nearClipPlane));
+        Vector3 max = camera.ViewportToWorldPoint(new Vector3(1f, 1f, camera.nearClipPlane));
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+
+    static void HpUpdated(object[] data)
+    {
+        float hp = Convert.ToSingle(data[0]);
+        if (_lastHp >= 0f && hp < _lastHp) _hpDrops++;
+        _lastHp = hp;
+    }
+
+    static void StarsUpdated(object[] data)
+    {
+        if (data.Length > 0 && data[0] is StarSnapshot stars) _lastStars = stars;
+    }
+
+    static void GateWarned(BossGateWarningInfo warning)
+    {
+        _gateWarnings++;
+        _lastWarningTime = Time.time;
+    }
+
+    static void BossSpawned(BossSnapshot boss)
+    {
+        _lastBossSpawnTime = Time.time;
+    }
+
+    static void LogReceived(string message, string stackTrace, LogType type)
+    {
+        if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
+        if (message.StartsWith("[SmokeTest]")) return;
+        _errors.Add(message);
+    }
+
+    static Func<bool> Real(double seconds)
+    {
+        double until = EditorApplication.timeSinceStartup + seconds;
+        return () => EditorApplication.timeSinceStartup >= until;
+    }
+
+    // Gameplay seconds; popups are answered meanwhile when auto-pick is on
+    static Func<bool> Game(float seconds)
+    {
+        float until = Time.time + seconds;
+        return () => Time.time >= until;
+    }
+
+    static Func<bool> Until(Func<bool> condition, double timeoutSeconds)
+    {
+        double until = EditorApplication.timeSinceStartup + timeoutSeconds;
+        return () => condition() || EditorApplication.timeSinceStartup >= until;
+    }
+
+    static T Find<T>() where T : UnityEngine.Object
+    {
+        return UnityEngine.Object.FindAnyObjectByType<T>(FindObjectsInactive.Include);
+    }
+
+    static void Call(object target, string method)
+    {
+        if (target == null)
+        {
+            Check(false, $"Target for {method} exists");
+            return;
+        }
+        MethodInfo info = target.GetType().GetMethod(method, k_AnyInstance);
+        info.Invoke(target, null);
+    }
+
+    static T GetField<T>(object target, string field)
+    {
+        FieldInfo info = target.GetType().GetField(field, k_AnyInstance);
+        return (T)info.GetValue(target);
+    }
+
+    static void SetField(object target, string field, object value)
+    {
+        target.GetType().GetField(field, k_AnyInstance).SetValue(target, value);
+    }
+
+    static void Check(bool passed, string name, string detail = "")
+    {
+        _checks++;
+        if (!passed) _failures++;
+        string line = (passed ? "PASS  " : "FAIL  ") + name + (passed || detail.Length == 0 ? "" : "  -> " + detail);
+        Log(line);
+    }
+
+    static void Log(string line)
+    {
+        _lines.Add(line);
+        Debug.Log("[SmokeTest] " + line);
+    }
+
+    static void Finish()
+    {
+        EditorApplication.update -= Tick;
+        Application.logMessageReceived -= LogReceived;
+        Log($"Done: {_checks - _failures} / {_checks} passed in {EditorApplication.timeSinceStartup - _startTime:0} s");
+        string path = SessionState.GetString(k_ResultKey, k_DefaultResultPath);
+        SessionState.EraseBool(k_ActiveKey);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+        File.WriteAllLines(path, _lines);
+        EditorApplication.Exit(_failures == 0 ? 0 : 1);
+    }
+
+    static string GetArgument(string name)
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == name) return args[i + 1];
+        }
+        return null;
+    }
+}

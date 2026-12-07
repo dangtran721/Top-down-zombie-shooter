@@ -278,7 +278,9 @@ Benchmark animation (Batch 12, kết quả ghi ở `docs/performance/animation-l
 | 11 | Spine pilot: Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig | Spine license / version; asset pilot (UI & Art) | Chạy trên WebGL; gameplay không đổi khi đổi backend |
 | 12 | Quality Low / High, culling, Hybrid LOD; benchmark 5 chế độ × 6 mức (mục 7) | 11; build WebGL; màn Settings (UI) | Animation ≤ 3 ms p95 ở 300 quái, High (Provisional); Warning / Emerging đúng giờ ở mọi chế độ |
 
-Không có test tự động: project không có asmdef nên EditMode test không tham chiếu được `Assembly-CSharp` (Decision Log). Logic thuần (`StatFormula`, `UpgradePool`, `BuildState`) viết tách khỏi MonoBehaviour để thêm test khi có asmdef.
+Không có EditMode / PlayMode test của Test Framework: project không có asmdef nên test không tham chiếu được `Assembly-CSharp` (Decision Log). Logic thuần (`StatFormula`, `UpgradePool`, `BuildState`) viết tách khỏi MonoBehaviour để thêm test khi có asmdef.
+
+Smoke test tự động (có từ 2026-12-07): `Assets/Editor/SmokeTest.cs`, chạy khi Editor đã đóng: `Unity -batchmode -projectPath <project> -executeMethod SmokeTest.Run -logFile <log> [-smokeTestResult <file>]`. Mở `NewScene`, vào Play Mode, chơi một lượt Jungle bằng lời gọi code (không giả lập phím): bắt đầu lượt, hàng đợi lên cấp, Pause / Settings, Star Power, sát thương chạm, nguồn spawn và Emerging, Boss Gate, chết và Retry; ghi PASS / FAIL từng bước, thoát mã 0 khi đạt hết. Chỉ kiểm logic, không kiểm hình ảnh hay cảm giác điều khiển. Chạy lại sau mỗi batch đụng tới các luồng này.
 
 ## 11. Decision Log
 | Ngày | Quyết định | Khác base ở đâu (ID) | Lý do | Xem lại khi |
@@ -318,3 +320,4 @@ Không có test tự động: project không có asmdef nên EditMode test khôn
 | 2026-12-06 | Chống chọn hai lần đặt ở `LevelUpController` (áp một lần mỗi lượt hiện, khóa click 0,4 s sau khi hiện), không ở view | `ARCH-UI` | UI chỉ hiển thị và gửi lựa chọn; mọi view sau này được bảo vệ như nhau | Khi popup mới có animation dài hơn 0,4 s |
 | 2026-12-06 | Thẻ Tome hiện tổng mức tăng của chính Tome (ví dụ +10% → +20%), không hiện stat cuối | — | Tome áp lên nhiều vũ khí hoặc lên player; một con số chung dễ đọc, không cần biết vũ khí nào tương thích | Khi UI Design cần hiện stat cuối |
 | 2026-12-06 | Sát thương chạm theo hồi nhịp riêng của từng quái, kiểm tra khoảng cách trong `Update`, không dùng `OnTriggerStay2D` | `PERF-HOTPATH` | Đúng P08 (a): không cần chồng collider; một phép so bình phương khoảng cách mỗi quái mỗi frame, không cấp phát; vào ra tầm liên tục không được đánh thêm | Khi số đo 300 quái cho thấy cần gom kiểm tra |
+| 2026-12-07 | Smoke test là script Editor chạy batchmode, điều khiển game bằng lời gọi code, không dùng Test Framework | `ARCH-TEST` | Không có asmdef nên Test Framework không tham chiếu được code game; script Editor nằm trong `Assembly-CSharp-Editor` nên gọi được | Khi thêm asmdef: chuyển các bước sang PlayMode test |
