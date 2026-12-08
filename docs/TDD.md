@@ -137,7 +137,7 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B09 | `EnemyController._contactDamageInterval` (mặc định 1 s, giá trị thử; prefab chưa ghi đè) |
 | B10 | `EnemyController._enemyAtkRange` (prefab, lưu bình phương khoảng cách: 0,5 ≈ 0,71 unit) |
 | B11–B14 | Như v1.0 (prefab quái, `ZombieBoss`) |
-| B15 | `BossDefinition` (`BossCatalog`): EXP, số sao của boss. `ProgressionConfig.ExpPerMiniBossKill` không còn dùng |
+| B15 | `BossDefinition` (`BossCatalog`): EXP, số sao của boss. Boss prototype có ID `BOSS_PROTO` (`BossCatalog.k_PrototypeBossId`, GDD P55). `ProgressionConfig.ExpPerMiniBossKill` không còn dùng |
 | B23, B24, B26, B27 | `ProgressionConfig` |
 | B16–B22 | `SpawnConfig` |
 | B25 | Bỏ; code nâng cấp cũ đã gỡ ở Batch 05 |
@@ -147,7 +147,7 @@ Nơi đặt tham số Balancing (cập nhật khi code chuyển):
 | B34 | `TomeDefinition` (chưa có asset) |
 | B39 | `WeaponDefinition.PoweredModifiers`, `PoweredVisualScale` (trong `WeaponCatalog`) |
 | B40 | `PlaceholderObstacleLayout` (Jungle 12%, Desert 7%, Dungeon 25%) tới khi map prefab có vật cản thật |
-| B41 | `SpawnerControl`: từ wave 5, 10% lượt spawn quái thường thành quái xuyên vật cản (thử) |
+| B41 | `SpawnerControl` (`k_PhasingStartWave`, `k_PhasingChance`): chọn archetype trước; từ wave 5, 10% lượt spawn là Phasing, luôn dùng prefab Normal (index 0); phần còn lại Normal / Heavy theo B17 (thử) |
 | B42 | `KnockbackReceiver` (boss 0,7) |
 | B48–B52 | `SpawnConfig` (Batch 07b bước 2–3, có code): `OffCameraWeight` / `RiverWeight` / `PuddleWeight` 30 / 35 / 35; `MaxSpawnDistance` 9 unit; `OffCameraAttempts` 4 (tham số kỹ thuật, không phải B); `EmergingSeconds` 0,5 s (B51, bước 4). Tốc độ bò = tốc độ quái (không có tham số riêng). `BossWarningSeconds` 2 s, `BossEmergingSeconds` 1 s (B52, bước 6). Dự kiến: lề camera 2 và khoảng tối thiểu 3 cho Puddle (bước 5) |
 | B53 | `PlayerController._offScreenDistance` (map prefab, 2,5 unit), truyền vào `MapRuntime` |

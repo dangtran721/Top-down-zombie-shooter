@@ -10,7 +10,7 @@ public class ZombieBoss : EnemyController
 
     [SerializeField] int _throwTrees = 3;
     [Tooltip("ID trong BossCatalog (GDD BOS-1)")]
-    [SerializeField] string _bossId = "B01";
+    [SerializeField] string _bossId = BossCatalog.k_PrototypeBossId;
 
     [SerializeField]
     GameObject _bossBulletPrefaps, _firePos;

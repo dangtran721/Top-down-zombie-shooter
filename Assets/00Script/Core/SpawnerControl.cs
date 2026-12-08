@@ -14,6 +14,8 @@ public class SpawnerControl : MonoBehaviour
     // Quái xuyên vật cản: từ wave này, tỉ lệ mỗi lần spawn (GDD B41, giá trị thử; P29)
     const int k_PhasingStartWave = 5;
     const float k_PhasingChance = 0.1f;
+    // Index of the Normal prefab in EnemySpawner's list; Phasing uses it (GDD ENM-5, R7)
+    const int k_NormalEnemyIndex = 0;
     // An off-camera spawn must sit at least this far outside the view, so no part of the enemy shows
     const float k_OffCameraMargin = 0.5f;
 
@@ -65,9 +67,18 @@ public class SpawnerControl : MonoBehaviour
         if (_spawnerStats.EnemyCount < _spawnerStats.MaxEnemy
             && this.TryPickSpawnPosition(out Vector3 spawnPos, out SpawnSource source))
         {
-            _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
-            rand = _spawnRate.RandEnemyNumber;
+            // Archetype first (GDD ENM-5, R7): Phasing is its own archetype built on the Normal enemy, so it
+            // moves at Normal speed and is never a Heavy; the rest splits Normal / Heavy by B17
             bool isPhasing = _spawnerStats.CurrentWave >= k_PhasingStartWave && Random.value < k_PhasingChance;
+            if (isPhasing)
+            {
+                rand = k_NormalEnemyIndex;
+            }
+            else
+            {
+                _spawnRate.GetSpawnRate(_spawnerStats.Config.CommonEnemyChance);
+                rand = _spawnRate.RandEnemyNumber;
+            }
             // River and Puddle enemies rise out of the ink; off-camera ones do not (GDD SPW-5, SPW-6)
             float emergingSeconds = source == SpawnSource.OffCamera ? 0f : _spawnerStats.Config.EmergingSeconds;
             _enemySpawner.SpawnEnemy(rand, spawnPos, _playerPos, isPhasing, emergingSeconds);

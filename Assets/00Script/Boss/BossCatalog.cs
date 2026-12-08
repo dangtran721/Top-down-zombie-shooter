@@ -2,6 +2,9 @@
 // thưởng là giá trị thử (B15)
 public static class BossCatalog
 {
+    // The test prototype boss is not part of the boss catalog B01-B09 (GDD BOS-2, P55)
+    public const string k_PrototypeBossId = "BOSS_PROTO";
+
     public const string k_ThrowTreeSkill = "throw_tree";
     public const string k_DashSkill = "dash";
 
@@ -29,7 +32,7 @@ public static class BossCatalog
     {
         return new[]
         {
-            BossDefinition.Create("B01", "Zombie Boss", 100f, 5, new[] { k_ThrowTreeSkill, k_DashSkill }),
+            BossDefinition.Create(k_PrototypeBossId, "Zombie Boss", 100f, 5, new[] { k_ThrowTreeSkill, k_DashSkill }),
         };
     }
 }

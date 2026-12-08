@@ -44,6 +44,7 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 11: Spine pilot (Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig; TDD 6-ANIM-BACKEND) | Chưa làm. Chặn: Spine license / version (Pending, user); asset pilot | — | — |
 | Batch 12: Quality Low / High (GDD D17, TDD 7-QUALITY), culling, Hybrid Animation LOD (6-ANIM-LOD, 6-CULL); benchmark 5 chế độ × 6 mức | Designed, thông số Provisional (enter 100 / exit 80, R0 40% / R1 80%, 30 Hz, 15 FPS, budget 3 ms p95). Chưa làm, chưa có số đo. Phụ thuộc Batch 11, build WebGL, màn Settings (UI) | — | 2026-12-06 |
 | `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm): mỗi quái đánh một lần mỗi B09 (thử 1 s) khi player trong tầm B10, không cần chạm collider; áp cho cả boss | Xong (code) | Compile Passed (Unity 2026-12-06 02:16); Play Mode Pending | 2026-12-06 |
+| Batch A (2026-12-08): Phasing là archetype riêng (GDD R7): chọn archetype trước, Phasing luôn dựng trên Normal, Heavy không bao giờ Phasing; boss prototype đổi ID `B01` → `BOSS_PROTO` (P55) | Xong (code) | Smoke test 57 / 57 PASS (mục 2b) | 2026-12-08 |
 | `SPW-3`, `SPW-4` đợt boss: spawn đủ boss một lần đầu đợt, không hồi sinh, boss sống ở lại, hết đợt khôi phục giới hạn quái và nhịp spawn trước đợt | Xong (code). Hệ quả đọc theo câu chữ: bước tăng nhịp và tăng giới hạn quái trong wave boss bị bỏ khi khôi phục | Compile Passed; Play Mode Pending | 2026-12-04 |
 | v1.x: di chuyển, HP; CMB đạn; ENM; SPW; LVL 4 nâng cấp cũ; ITM; FLW; Audio | Đã triển khai (as-built) | Play Mode Pending | — |
 | UI đợt 1 (UI Agent): bỏ Quit, Settings từ Pause, Game Over hiện wave, khóa Dungeon, bộ đếm sao sang gameplay | Code xong, đã commit (`fdc603b` bộ đếm sao, commit flow UI kế tiếp); Gameplay tiếp quản 17 file (user giao 2026-12-06), đã review, không thấy lỗi logic. Scene chưa sửa: nút Quit còn trong Main Menu (không còn listener), dòng `_entries` state 6 (Back cũ) trỏ Main Menu, chưa có nút Settings của Pause và text wave của Game Over. `Start01`, `GameOver` tự tìm `SpawnMap`, `SpawnerStats` khi ô trống; nút Settings của Pause, text wave của Game Over chưa có trong scene | Compile Passed (DLL 15:35 ngày 2026-12-04 mới hơn mọi file của đợt này, sửa lần cuối 14:24); Play Mode Pending | 2026-12-04 |
@@ -97,6 +98,7 @@ Cách chạy và phạm vi: TDD mục 10. Chỉ kiểm logic; hình ảnh và th
 | 2026-12-07 | Lượt 1 sau khi sửa runner: bắt đầu lượt, lên cấp (nhiều cấp, click sớm, double click, ô đầy), Pause / Settings, Star Power, `CMB-2`, spawn (sông, Off-camera, Emerging, giới hạn quái), Boss Gate, chết, Retry | 51 / 53. FAIL: (1) Resume sau khi lên cấp lúc Pause thì `timeScale` = 1 dưới popup; (2) sau Retry `PlayerLevel` mới tự hủy, không có `LevelUpController` |
 | 2026-12-07 | Sau khi sửa (1) `LevelUpController` mở popup ở `LateUpdate`, (2) `PlayerLevel` bản mới nhất thắng | 52 / 53; FAIL do chính bài test (quái giữ sát Hero bị vũ khí giết trước khi đủ nhịp) |
 | 2026-12-07 | Sau khi giữ HP quái trong bước `CMB-2` | **53 / 53 PASS**, 37 s, không có error / exception |
+| 2026-12-08 | Batch A: thêm bước Phasing (ép 150 lượt spawn ở wave ≥ 5) và ID boss prototype | **57 / 57 PASS**, 37 s; Phasing 12 / 150, không Heavy nào Phasing; boss ID `BOSS_PROTO`; không có error / exception |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.4 (implementation gap):
@@ -195,7 +197,7 @@ Nguồn chính thức là data (TDD mục 5); bảng này chỉ để đọc nha
 | B36 | Fireball 40 dmg, 2 s, 1 quả, 7 unit/s, knockback 3, bán kính nổ 1,5 |
 | B37 | Aura 10 dmg mỗi 0,5 s, bán kính 2, knockback 0,5 |
 | B40 | Placeholder: Jungle 12%, Desert 7%, Dungeon 25% |
-| B41 | Từ wave 5, 10% lượt spawn quái thường thành quái xuyên vật cản |
+| B41 | Từ wave 5, 10% lượt spawn là Phasing (dựng trên Normal); phần còn lại Normal / Heavy 80 / 20 |
 | B42 | Boss kháng knockback 0,7 |
 | B43 | Boomerang 8, Fireball 10, Lightning 7 unit |
 | B48–B53 | Có trong code: tỉ lệ 30 / 35 / 35, khoảng cách tối đa 9 unit, bò bằng tốc độ quái, sông 2,5 unit (`_offScreenDistance`). Emerging quái thường 0,5 s; boss Warning 2 s, Emerging 1 s. Chưa có: lề camera 2 / khoảng tối thiểu 3 cho Puddle |

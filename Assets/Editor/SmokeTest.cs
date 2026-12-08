@@ -40,6 +40,7 @@ public static class SmokeTest
     static float _lastHp = -1f;
     static StarSnapshot _lastStars;
     static int _gateWarnings;
+    static string _lastWarningBossId;
     static float _lastWarningTime = -1f;
     static float _lastBossSpawnTime = -1f;
 
@@ -166,6 +167,7 @@ public static class SmokeTest
         yield return ContactDamageChecks();
         yield return SpawnChecks();
         yield return BossChecks();
+        yield return PhasingChecks();
         yield return DeathAndRetryChecks(ui);
 
         string detail = _errors.Count == 0 ? "" : string.Join(" | ", _errors.GetRange(0, Math.Min(5, _errors.Count)));
@@ -388,8 +390,43 @@ public static class SmokeTest
             ? BossRegistry.Active[BossRegistry.Active.Count - 1].GetComponent<EnemyController>()
             : null;
         Check(boss != null && boss.IsEmerging, "Boss is emerging when it appears");
+        BossDamageReceiver bossHealth = boss != null ? boss.GetComponent<BossDamageReceiver>() : null;
+        Check(bossHealth != null && bossHealth.Definition.Id == BossCatalog.k_PrototypeBossId
+            && _lastWarningBossId == BossCatalog.k_PrototypeBossId,
+            $"Prototype boss uses its own id, not catalog B01 ({_lastWarningBossId})");
         yield return Game(stats.Config.BossEmergingSeconds + 0.2f);
         Check(boss != null && !boss.IsEmerging, "Boss becomes active after emerging");
+    }
+
+    // G2. Phasing is its own archetype built on the Normal enemy, never a Heavy (GDD ENM-5, R7)
+    static IEnumerator PhasingChecks()
+    {
+        SpawnerStats stats = Find<SpawnerStats>();
+        SpawnerControl control = Find<SpawnerControl>();
+        int savedMax = stats.MaxEnemy;
+        stats.MaxEnemy = 100000;
+        if (stats.CurrentWave < 5) stats.CurrentWave = 5;
+        SnapshotActiveEnemies();
+        int phasing = 0;
+        int heavyPhasing = 0;
+        int spawned = 0;
+        for (int i = 0; i < 150; i++)
+        {
+            control.EnemySpawn();
+            foreach (EnemyController enemy in NewEnemies())
+            {
+                if (enemy.GetComponent<BossDamageReceiver>() != null) continue;
+                spawned++;
+                if (!enemy.TryGetComponent(out ObstaclePhasing phase) || !phase.IsPhasing) continue;
+                phasing++;
+                if (enemy is ZombieHard) heavyPhasing++;
+            }
+        }
+        stats.MaxEnemy = savedMax;
+        Check(spawned >= 100, $"Forced spawns for the Phasing check ({spawned})");
+        Check(phasing > 0 && phasing < spawned / 4, $"About 10% of spawns are Phasing ({phasing} / {spawned})");
+        Check(heavyPhasing == 0, $"No Heavy enemy is Phasing ({heavyPhasing})");
+        yield return null;
     }
 
     // H. Death ends the run and drops the queue; Retry resets build, stars, power and the popup (GDD FLW-3, FLW-4)
@@ -539,6 +576,7 @@ public static class SmokeTest
 
     static void GateWarned(BossGateWarningInfo warning)
     {
+        _lastWarningBossId = warning.BossId;
         _gateWarnings++;
         _lastWarningTime = Time.time;
     }
