@@ -231,7 +231,7 @@ Popup snapshot Final Build của dòng được chọn (`LeaderboardRow.Build`),
 | StickerRow | 440,704,1040,112 | C | 3 C06 112×112, gap 24 |
 
 ### UI-10 Feedback và overlay
-Không chặn input, không che telegraph của boss. Gồm: báo boss xuất hiện / chết, wave, sao, dash sẵn sàng, HP thấp, nhận sát thương, hồi máu, nâng cấp, tooltip. Chỉ dùng event có trong contract (mục 7 "Presentation hook" đang là Kế hoạch); không thêm mechanic.
+Không chặn input, không che telegraph của boss. Hiệu ứng nhặt sao, hồi máu và phụ thuộc với C07, C09: `docs/Pickup-Art-Spec/05`. Gồm: báo boss xuất hiện / chết, wave, sao, dash sẵn sàng, HP thấp, nhận sát thương, hồi máu, nâng cấp, tooltip. Chỉ dùng event có trong contract (mục 7 "Presentation hook" đang là Kế hoạch); không thêm mechanic.
 
 | ID | Rect x,y,w,h | Anchor | Asset / content |
 |---|---|---|---|

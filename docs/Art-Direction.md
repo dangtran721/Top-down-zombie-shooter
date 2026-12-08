@@ -69,6 +69,12 @@ Sticker (Tome) là sticker dán trong vở; hình icon ở `docs/Asset-Manifest.
 - Boss: quái mực lớn; catalog boss là GDD P30. Telegraph skill dùng màu danger, không bị VFX che.
 - Chết: **Ink Melt** (tan thành vũng mực rồi biến mất); không máu, không xác.
 
+## 6.1 Pickup (Toy Box / Sketchbook)
+User chốt 2026-12-08; chi tiết ở `docs/Pickup-Art-Spec/`. Luật nhặt, hút ở GDD `ITM`.
+- **Star Sticker** (sao): ngôi sao vàng năm cánh hơi lệch, cánh bo nhẹ, viền giấy cắt màu kem; cùng nhận diện với icon Star Power trên HUD.
+- **Bandage** (hồi máu): băng cá nhân chéo 30–35°, hai đầu beige có lỗ, đệm kem, dấu cộng đỏ; không máu, không chi tiết y tế thật.
+- Sprite + tween, không Spine; không sáng hơn telegraph combat.
+
 ## 7. VFX và animation
 Không mặc định Spine cho mọi thứ. Gameplay state và timing không phụ thuộc animation backend (GDD Constraints).
 Chọn cách làm chuyển động và VFX theo Base Animation Design v0.1 (`ANIM-USAGE`, Draft). Particle, procedural, shader chỉ là chuyển động / hiệu ứng trên sprite tĩnh; không thay artwork tĩnh khi chưa được duyệt (`ARCH-UI` 7.2).
