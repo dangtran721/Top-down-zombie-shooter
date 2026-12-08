@@ -1,7 +1,7 @@
 # 01 – Paper & Ground Pilot
 
 Phụ thuộc: 00; UI A01 `paper_tile` (UI Module 02, chờ duyệt); Art Atlas phần Environment.
-Trạng thái: prompt J01, D01 xong (2026-12-08), chưa gen. ENV-S01: **Reuse** `paper_tile` (`~/Personal/INK-PANIC-Art/_cut/Module02/paper_tile.png`, 512², ghép 2×2 không lộ nối; MA1). Chờ duyệt rồi mới sang module 02.
+Trạng thái: J01, D01 đã gen và hậu xử lý (2026-12-08), chờ user duyệt; script `~/Personal/INK-PANIC-Art/_tools/cut_ground_pilot_2026-12-08.sh`. Bản gen gốc quá bão hòa, cát trùng màu sao vàng; đã hòa lên giấy để lộ giấy và giảm tương phản. ENV-S01: **Reuse** `paper_tile` (`~/Personal/INK-PANIC-Art/_cut/Module02/paper_tile.png`, 512², ghép 2×2 không lộ nối; MA1). Chờ duyệt rồi mới sang module 02.
 
 | ID | Asset | Source | Pivot | Yêu cầu |
 | --- | --- | --- | --- | --- |
