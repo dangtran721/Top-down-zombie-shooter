@@ -1,7 +1,7 @@
 # Map Environment Art Spec – INK PANIC!
 
 Phiên bản: v0.1 (user giao 2026-12-06) · Theo GDD v2.5 (`MAP`, `NAV`, `SPW-5..7`), `docs/Art-Direction.md` v1.0, `docs/Asset-Manifest.md` v1.0, UI Production Spec v0.4 (HUD, Map Selection), `docs/Enemy-Art-Spec/` v0.1 (tỉ lệ nhân vật, quái).
-Trạng thái: **Queued** (tài liệu đã chuẩn bị, chưa viết prompt, chưa gen). Làm sau khi xong các module UI hoặc khi user yêu cầu.
+Trạng thái: **Active** – Module 01 Paper & Ground Pilot có prompt (2026-12-08), chưa gen; layout chức năng đã duyệt ở `docs/Map-Layout-Spec/`.
 
 ## Vai trò và phạm vi
 - Thiết kế hình ảnh môi trường và soạn prompt gen asset production: Map Visual Design, Environment Asset Catalog, Visual Layout, Sprite Spec, Animation, VFX môi trường.
@@ -45,7 +45,7 @@ Thứ tự: 00 → 01 → 02 → 03 → 04 → 05 → 06 → 07. Module 03 dùng
 ## Mâu thuẫn với tài liệu hiện hành
 | ID | Vấn đề | Đề xuất (chưa duyệt) | Chặn |
 | --- | --- | --- | --- |
-| MA1 | ENV-S01 Paper Base nguồn 1024²; UI A01 `paper_tile` 512² đã gen ở UI Module 02 (chờ duyệt) | Pilot 01 xem `paper_tile`: đạt thì Reuse (và nâng 1024² nếu cần), không thì gen ENV-S01 và UI dùng chung | 01 |
+| MA1 | (Đã xử lý 2026-12-08) `paper_tile` 512² lặp 2×2 không lộ nối | ENV-S01 Reuse `paper_tile`; cần 1024² thì ghép 2×2 | – |
 | MA2 | Thumbnail Map Selection (module 07) trùng UI A05 / UI Module 03 (đang tạm bỏ qua) | A05 làm ở module 07 này, sau khi asset Jungle, Desert được duyệt; UI Module 03 chỉ giữ layout | 07 |
 | MA3 | Spawn Puddle, Boss Gate có ở cả module 03 và `docs/Enemy-Art-Spec/06` | Hình vũng, cổng (base, ripple, swirl, warning) thuộc module 03; VFX trồi lên thuộc Enemy spec 06 | 03 |
 | MA4 | Màu outline: spec quái dùng nâu đậm, UI dùng #302630 | Theo quyết định EA1 của `docs/Enemy-Art-Spec/README.md` | 01 |

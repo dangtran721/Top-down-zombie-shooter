@@ -22,6 +22,6 @@ ID con và tiến độ của asset môi trường. ID cha, quy ước file chun
 ## Theo dõi
 | ID | File | Trạng thái | Duyệt style | Ghi chú |
 | --- | --- | --- | --- | --- |
-| ENV-S01 | | Chưa làm | | Pilot 01 |
-| J01 | | Chưa làm | | Pilot 01 |
-| D01 | | Chưa làm | | Pilot 01 |
+| ENV-S01 | `_cut/Module02/paper_tile.png` | Reuse | | Pilot 01; lặp 2×2 không nối |
+| J01 | `j01_grass_ground.png` 512² | Prompt xong, chưa gen | | Pilot 01 |
+| D01 | `d01_sand_ground.png` 512² | Prompt xong, chưa gen | | Pilot 01 |
