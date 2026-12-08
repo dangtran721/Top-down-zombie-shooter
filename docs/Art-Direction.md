@@ -9,6 +9,7 @@ Trạng thái: **Designed**; chưa có asset production nào trong Unity.
 - `~/Personal/Just Survive Scribble Art Atlas.png`: concept; không phải sprite sheet production, không suy ra mechanic. Rifle trong atlas đã bị thay (GDD R2.10).
 - Sprite sheet quái sáp màu trong `JustSurvive_Art/02_Characters/`: tham chiếu nét và cách tô.
 - Gói art mang tên cũ JUST SURVIVE!; nét vẽ và cách tô vẫn là chuẩn, chỉ branding và chủ đề (mực / nước) đổi.
+- Hero: reference chính thức `~/Personal/JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); đặc tả production ở `docs/Hero-Art-Spec/` (Active).
 - Đặc tả production chi tiết (Queued): quái và boss ở `docs/Enemy-Art-Spec/`; môi trường map ở `docs/Map-Art-Spec/`. Mục 3, 6 dưới đây là định hướng; chi tiết từng con, từng vật ở hai thư mục đó.
 
 ## 1. Branding
@@ -41,8 +42,9 @@ Trạng thái: **Designed**; chưa có asset production nào trong Unity.
 
 ## 4. Hero: Water Kid
 - Đứa trẻ chiến đấu bằng đồ chơi nước. Cầm Water Gun (Main Weapon).
+- **Ngoại hình khóa theo reference Chibi Worker** (user chốt 2026-12-08; chi tiết, palette ở `docs/Hero-Art-Spec/00-Character-Lock.md`): đầu chibi lớn, thân nhỏ, tay chân ngắn; mũ vàng có vành; mặt chỉ có hai mắt đen oval, không miệng; áo cam, quần nâu, giày nâu đậm; outline nâu đậm. Không thêm kính bơi, tóc, miệng, phụ kiện ngoài reference. Concept "Dizzy Water Kid" cũ là Obsolete.
 - Đeo **hai bình nước phản lực** sau lưng phục vụ dash; tia nước phụt ngược hướng dash, không phụ thuộc hướng ngắm. Không có cơ chế nhiên liệu.
-- Kính bơi (goggles), dây đeo, vòi phun là phần rời.
+- Jetpack (hai bình, dây đeo, vòi phun) và Water Gun là trang bị rời, không vẽ dính vào thân.
 - Hết HP: bị sặc mực, ngồi bệt, chóng mặt (sao xoay), jetpack rỉ nước. Chỉ là trình diễn; gameplay kết thúc theo `FLW-3` không chờ animation.
 - Pivot world: dưới chân.
 

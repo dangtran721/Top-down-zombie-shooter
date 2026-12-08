@@ -44,7 +44,7 @@ Nguồn có sẵn:
 | A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
 | A12 | `water_splash`, `ink_splash`, `starburst`, `ink_edge`, `banner_ink`, `banner_water`, `scribble_stamp` | hiệu ứng 512²; edge 1920×1080; banner 1024×256 | sprite / particle | New | Particle có thể mượn hệ thống của `JMO Assets/Cartoon FX Remaster` với texture mới (audit trước) |
 | A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | New | |
-| A14 | Hero modular: body, head, hair, eyes, mouth, arms, hands, legs, feet, goggles, twin tanks, straps, nozzles, gun, ink stains; dizzy stars | scale theo reference Hero; pilot trước khi sinh hàng loạt | Spine candidate + sprite attachment | New | `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` chỉ tham khảo tỉ lệ chibi |
+| A14 | Hero modular: body parts H01–H19 (head, hat, eyes ×4, torso, arms, hands, legs, shoes); jetpack EQ01–EQ05 (twin tanks, connector, straps, nozzles); VFX HV01–HV09 (water jet, bubble, ink stains, dizzy stars, drips...). Súng là W00 (A15), không thuộc A14 | Theo `docs/Hero-Art-Spec/01`, `02`, `06`; pilot trước khi sinh hàng loạt | Spine (TDD `6-ANIM-BACKEND`) + sprite attachment | New | Character Lock: `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); ID con, tiến độ ở `docs/Hero-Art-Spec/` |
 | A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
 | A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
 
@@ -81,7 +81,7 @@ Sticker là tên hiển thị của Tome; giữ ID Tome và modifier.
 
 ## 2. World asset (theo `docs/Art-Direction.md`, ID đề xuất mới)
 Chưa có trong đặc tả UI v1.1; thêm để Asset Production Agent có một nguồn. Kích thước chốt sau pilot Hero.
-Đặc tả chi tiết và ID con: quái, boss, VFX quái ở `docs/Enemy-Art-Spec/` (G03, G04, G05, G11–G13); môi trường ở `docs/Map-Art-Spec/` (A01 nền giấy, A05 thumbnail, G01, G02, G07, G10, G14, G15; tiến độ ở `09-Production-Manifest.md`). Cả hai đang Queued.
+Hero (A14, G09 phần dash và giọt rỉ): `docs/Hero-Art-Spec/` (Active). Đặc tả chi tiết và ID con: quái, boss, VFX quái ở `docs/Enemy-Art-Spec/` (G03, G04, G05, G11–G13); môi trường ở `docs/Map-Art-Spec/` (A01 nền giấy, A05 thumbnail, G01, G02, G07, G10, G14, G15; tiến độ ở `09-Production-Manifest.md`). Cả hai đang Queued.
 
 | ID | Output | Cách làm | Trạng thái | Nguồn / ghi chú |
 | --- | --- | --- | --- | --- |

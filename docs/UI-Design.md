@@ -299,7 +299,7 @@ Danh sách đầy đủ (kích thước nguồn, đường dẫn, trạng thái,
 | A11 | Icon trạng thái |
 | A12 | Splash nước, splash mực, starburst, viền mực, banner, stamp |
 | A13 | Mask water wipe, ink spill, lớp lật trang |
-| A14 | Hero modular (Spine candidate) |
+| A14 | Hero modular theo `docs/Hero-Art-Spec/` (Character Lock: reference Chibi Worker) |
 | A15 | Icon vũ khí W00..W06 |
 | A16 | Icon sticker T01..T12 |
 
