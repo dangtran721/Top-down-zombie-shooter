@@ -24,6 +24,11 @@ public class BulletDamageSender : DamageSenderControl
         _knockback = knockback;
     }
 
+    public void SetSource(WeaponDefinition source)
+    {
+        _source = source;
+    }
+
     public void GetFaction(Faction faction)
     {
         this._from = faction;

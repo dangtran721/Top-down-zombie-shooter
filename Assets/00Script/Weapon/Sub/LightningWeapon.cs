@@ -55,7 +55,7 @@ public class LightningWeapon : SubWeaponBehaviour
             Vector2 position = target.transform.position;
             _hitInChain.Add(target);
             Placeholder.ShowBolt(from, position, color, k_BoltSeconds);
-            WeaponHit.Deal(target, damage, from, knockback);
+            WeaponHit.Deal(target, damage, from, knockback, Runtime.Definition);
 
             if (jumpsLeft <= 0) break;
             jumpsLeft--;

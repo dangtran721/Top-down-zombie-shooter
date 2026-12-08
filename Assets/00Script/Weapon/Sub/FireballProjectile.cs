@@ -5,6 +5,7 @@ using UnityEngine;
 public class FireballProjectile : MonoBehaviour
 {
     Rigidbody2D _body;
+    WeaponDefinition _weapon;
     Transform _owner;
     Vector2 _direction;
     float _damage, _speed, _distanceLeft, _radius, _knockback;
@@ -14,9 +15,10 @@ public class FireballProjectile : MonoBehaviour
         _body = this.GetComponent<Rigidbody2D>();
     }
 
-    public void Setup(Transform owner, Vector2 direction, float damage, float speed, float range, float radius,
+    public void Setup(WeaponDefinition weapon, Transform owner, Vector2 direction, float damage, float speed, float range, float radius,
         float knockback)
     {
+        _weapon = weapon;
         _owner = owner;
         _direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector2.right;
         _damage = damage;
@@ -52,7 +54,7 @@ public class FireballProjectile : MonoBehaviour
     void Explode()
     {
         Vector2 center = _body.position;
-        WeaponHit.DealArea(center, _radius, _damage, _knockback);
+        WeaponHit.DealArea(center, _radius, _damage, _knockback, _weapon);
         Placeholder.ShowExplosion(center, _radius, new Color(1f, 0.5f, 0.1f, 0.5f));
         this.gameObject.SetActive(false);
     }

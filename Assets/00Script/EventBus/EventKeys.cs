@@ -17,6 +17,8 @@ public static class EventKeys
     public const string k_MiniBossCountControl = "MiniBossCountControl";
     public const string k_EnemySelfDeactive = "EnemySelfDeactive";
     public const string k_EnemyHpBar = "EnemyHpBar";
+    // Presentation hook after gameplay confirmed a death; data[0] is EnemyDeathInfo (UI-Contract section 7)
+    public const string k_EnemyDied = "EnemyDied";
 
     // Player
     public const string k_HpUpdate = "HpUpdate";

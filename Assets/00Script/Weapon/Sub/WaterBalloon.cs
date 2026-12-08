@@ -9,6 +9,7 @@ public class WaterBalloon : MonoBehaviour
     const float k_ArcHeightPerUnit = 0.3f;
     const float k_MinArcHeight = 0.5f;
 
+    WeaponDefinition _weapon;
     Transform _owner;
     Vector2 _start, _landing;
     float _elapsed, _duration, _arcHeight;
@@ -16,7 +17,7 @@ public class WaterBalloon : MonoBehaviour
     Vector3 _baseScale;
     bool _hasBaseScale;
 
-    public void Launch(Transform owner, Vector2 start, Vector2 landing, float duration, float damage, float radius,
+    public void Launch(WeaponDefinition weapon, Transform owner, Vector2 start, Vector2 landing, float duration, float damage, float radius,
         float knockback, float scale)
     {
         if (!_hasBaseScale)
@@ -24,6 +25,7 @@ public class WaterBalloon : MonoBehaviour
             _baseScale = transform.localScale;
             _hasBaseScale = true;
         }
+        _weapon = weapon;
         _owner = owner;
         _start = start;
         _landing = landing;
@@ -53,7 +55,7 @@ public class WaterBalloon : MonoBehaviour
         transform.position = ground + Vector2.up * (4f * _arcHeight * t * (1f - t));
         if (t < 1f) return;
 
-        WeaponHit.DealArea(_landing, _radius, _damage, _knockback);
+        WeaponHit.DealArea(_landing, _radius, _damage, _knockback, _weapon);
         // Temporary burst visual until the combat prefabs replace runtime placeholders (Batch B)
         Placeholder.ShowExplosion(_landing, _radius, new Color(0.3f, 0.6f, 1f, 0.5f));
         gameObject.SetActive(false);

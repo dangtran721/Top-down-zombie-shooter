@@ -1,6 +1,6 @@
 # UI Integration Contract – INK PANIC!
 
-Phiên bản: v0.4.3 (2026-12-06) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. v0.4.2: Star Power, tiến độ sao (`StarSnapshot`) đã có code. v0.4.3: `BossGateWarning` đã có code. Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
+Phiên bản: v0.4.4 (2026-12-08) · Theo GDD v2.6 Draft, TDD v2.0 (+ R2.09, R2.10, R3–R7). v0.4 thêm cảnh báo Boss Gate (mục 3), Settings Quality (mục 8), hook Emerging (mục 7). v0.4.1: mục 2 lên cấp đã có code, `UpgradeChoice` thêm `HasAttribute`, `IsPercentValue`. v0.4.2: Star Power, tiến độ sao (`StarSnapshot`) đã có code. v0.4.3: `BossGateWarning` đã có code. v0.4.4: `k_EnemyDied` đã có code, payload `EnemyDeathInfo` mang vũ khí kết liễu và kiểu hiệu ứng chết (mục 7). Layout dùng dữ liệu này: `docs/UI-Design.md` mục 5.1.
 Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu hỏi mở" cuối file; không sửa phần API.
 
 ## Nguyên tắc
@@ -104,9 +104,10 @@ Hiện tại: Game Over do `k_GameOver` (không payload) kích hoạt; giữ t�
 | Tên người chơi | `PlayerProfile.Name` (PlayerPrefs `PlayerName`, mặc định `Player`) | `PlayerProfile.TrySetName(string, out string error)`: trim, 1–12 ký tự, chữ cái / chữ số / khoảng trắng giữa (`LDB-8`, P44) | Có |
 
 ## 7. Presentation hook (game feel, không bắt buộc)
-Event không đổi gameplay; UI/FX gắn hiệu ứng tùy ý. Tất cả Kế hoạch.
-- `k_EnemyHit`: `HitInfo { Vector2 Position; float Damage; bool IsKnockback; }`
-- `k_EnemyDied`: `Vector2 Position`
+Event không đổi gameplay; UI/FX gắn hiệu ứng tùy ý. Kế hoạch, trừ dòng ghi "Có".
+- Nguồn sát thương: mọi đòn của Hero mang `WeaponDefinition` của vũ khí gây ra (`WeaponHit.Deal` / `DealArea`, đạn Water Gun qua `BulletDamageSender.SetSource`). ID vũ khí dùng chung với `ItemId` (mục 2): `main`, `W01`..`W06`.
+- `k_EnemyHit`: `HitInfo { Vector2 Position; float Damage; bool IsKnockback; string SourceId; }` (Kế hoạch; thêm `SourceId` cho thống nhất với `k_EnemyDied`)
+- `k_EnemyDied` (**Có**, 2026-12-08): `data[0]` là `EnemyDeathInfo { Vector2 Position; string SourceId; EnemyDeathStyle Style; bool IsBoss; }`. Gửi một lần sau khi gameplay xác nhận chết, trước khi quái bị tắt. `SourceId` là ID vũ khí kết liễu, rỗng khi không phải vũ khí. `Style`: `MeltDown` (mặc định) hoặc `EraseAway` (kết liễu bởi W02 Eraser, W05 Erasing Hand; GDD R11). Nhiều đòn cùng frame: đòn được xử lý trước được tính, các đòn sau bỏ qua; đây là hành vi hiện tại, chưa phải luật (GDD P60). Boss có dùng chung hiệu ứng không: GDD P61, listener tự quyết theo `IsBoss`
 - `k_PlayerDashed`, `k_PlayerDamaged`
 - `k_WeaponFired`: `string WeaponId`
 - `k_RunStarted`, `k_WaveChanged`

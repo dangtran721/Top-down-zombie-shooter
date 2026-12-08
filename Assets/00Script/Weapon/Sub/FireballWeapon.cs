@@ -45,7 +45,7 @@ public class FireballWeapon : SubWeaponBehaviour
         if (prefab == null) return;
         GameObject projectile = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         projectile.transform.position = origin;
-        projectile.GetComponent<FireballProjectile>().Setup(Owner, direction,
+        projectile.GetComponent<FireballProjectile>().Setup(Runtime.Definition, Owner, direction,
             Runtime.Get(StatType.Damage),
             Runtime.Get(StatType.ProjectileSpeed),
             range,

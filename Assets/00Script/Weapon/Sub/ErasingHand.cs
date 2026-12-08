@@ -5,19 +5,21 @@ using UnityEngine;
 // A target that dies before impact cancels the damage; the hand does not pick another target
 public class ErasingHand : MonoBehaviour
 {
+    WeaponDefinition _weapon;
     DamageReceiverControl _target;
     float _damage;
     float _impactTime;
     Vector3 _baseScale;
     bool _hasBaseScale;
 
-    public void Begin(DamageReceiverControl target, float damage, float impactDelay, float scale)
+    public void Begin(WeaponDefinition weapon, DamageReceiverControl target, float damage, float impactDelay, float scale)
     {
         if (!_hasBaseScale)
         {
             _baseScale = transform.localScale;
             _hasBaseScale = true;
         }
+        _weapon = weapon;
         _target = target;
         _damage = damage;
         _impactTime = Time.time + impactDelay;
@@ -36,7 +38,7 @@ public class ErasingHand : MonoBehaviour
         transform.position = _target.transform.position;
         if (Time.time < _impactTime) return;
 
-        WeaponHit.Deal(_target, _damage, _target.transform.position, 0f);
+        WeaponHit.Deal(_target, _damage, _target.transform.position, 0f, _weapon);
         this.Finish();
     }
 
@@ -48,6 +50,7 @@ public class ErasingHand : MonoBehaviour
     void Finish()
     {
         _target = null;
+        _weapon = null;
         gameObject.SetActive(false);
     }
 }

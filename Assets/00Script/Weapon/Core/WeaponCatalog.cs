@@ -117,6 +117,7 @@ public static class WeaponCatalog
             true, new Color(1f, 0.4f, 0.1f), "Explodes on impact, damaging all enemies in the blast.")
             .WithTargetRange(10f)
             .WithStickers(s_StickersAll)
+            .WithDeathStyle(EnemyDeathStyle.EraseAway)
             .WithPowered(
                 new UpgradeAttribute(StatType.Damage, 0.5f, true),
                 new UpgradeAttribute(StatType.Area, 0.5f, true));
@@ -192,6 +193,7 @@ public static class WeaponCatalog
             false, new Color(0.95f, 0.75f, 0.8f), "Hands with erasers rub out random enemies nearby.")
             .WithTargetRange(4f)
             .WithImpactDelay(0.2f)
+            .WithDeathStyle(EnemyDeathStyle.EraseAway)
             .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Area)
             .WithStickerAliases(new StatAlias(StatType.Area, StatType.TargetRange))
             .WithPoweredVisualScale(1.5f)

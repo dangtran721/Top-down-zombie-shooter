@@ -151,6 +151,7 @@ public abstract class GunBase : MonoBehaviour
         sender.GetBulletSpeed(speed);
         sender.SetKnockback(knockback);
         sender.GetFaction(faction);
+        sender.SetSource(_mainWeapon != null ? _mainWeapon.Definition : null);
         bullet.SetActive(true);
     }
 

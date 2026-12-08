@@ -11,6 +11,7 @@ public class BoomerangProjectile : MonoBehaviour
     readonly HashSet<DamageReceiverControl> _hitOutbound = new();
     readonly HashSet<DamageReceiverControl> _hitReturn = new();
     Rigidbody2D _body;
+    WeaponDefinition _weapon;
     Transform _owner;
     Vector2 _direction;
     float _damage, _speed, _distanceLeft, _knockback;
@@ -21,8 +22,9 @@ public class BoomerangProjectile : MonoBehaviour
         _body = this.GetComponent<Rigidbody2D>();
     }
 
-    public void Setup(Transform owner, Vector2 direction, float damage, float speed, float distance, float knockback)
+    public void Setup(WeaponDefinition weapon, Transform owner, Vector2 direction, float damage, float speed, float distance, float knockback)
     {
+        _weapon = weapon;
         _owner = owner;
         _direction = direction.sqrMagnitude > 0f ? direction.normalized : Vector2.right;
         _damage = damage;
@@ -69,6 +71,6 @@ public class BoomerangProjectile : MonoBehaviour
         if (!WeaponHit.IsEnemy(other, out DamageReceiverControl enemy)) return;
         HashSet<DamageReceiverControl> hits = _isReturning ? _hitReturn : _hitOutbound;
         if (!hits.Add(enemy)) return;
-        WeaponHit.Deal(enemy, _damage, _body.position, _knockback);
+        WeaponHit.Deal(enemy, _damage, _body.position, _knockback, _weapon);
     }
 }

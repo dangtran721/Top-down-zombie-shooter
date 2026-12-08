@@ -17,6 +17,7 @@ public class CommonDamageReceiver : DamageReceiverControl
     {
         this.gameObject.TryGetComponent<ZombieDrop>(out var drop);
         drop.ItemDrop();
+        this.NotifyDied(false);
 
         this.gameObject.SetActive(false);
         PlayerLevel.Instance.GainExp(PlayerLevel.Instance.Config.ExpPerEnemyKill);

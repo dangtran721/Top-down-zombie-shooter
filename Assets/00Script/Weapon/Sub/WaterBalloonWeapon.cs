@@ -80,8 +80,8 @@ public class WaterBalloonWeapon : SubWeaponBehaviour
         for (int i = 0; i < _landings.Count; i++)
         {
             GameObject balloon = ObjectPooling.Instant.GetObjects(prefab.gameObject);
-            balloon.GetComponent<WaterBalloon>().Launch(Owner, origin, _landings[i], flight, damage, radius, knockback,
-                scale);
+            balloon.GetComponent<WaterBalloon>().Launch(Runtime.Definition, Owner, origin, _landings[i], flight,
+                damage, radius, knockback, scale);
         }
     }
 

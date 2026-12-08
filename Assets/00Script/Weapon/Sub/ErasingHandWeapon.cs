@@ -61,7 +61,8 @@ public class ErasingHandWeapon : SubWeaponBehaviour
             int pick = Random.Range(i, _candidates.Count);
             (_candidates[i], _candidates[pick]) = (_candidates[pick], _candidates[i]);
             GameObject hand = ObjectPooling.Instant.GetObjects(prefab.gameObject);
-            hand.GetComponent<ErasingHand>().Begin(_candidates[i], damage, Runtime.Definition.ImpactDelay, scale);
+            hand.GetComponent<ErasingHand>().Begin(Runtime.Definition, _candidates[i], damage,
+                Runtime.Definition.ImpactDelay, scale);
         }
     }
 }

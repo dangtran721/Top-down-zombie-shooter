@@ -167,6 +167,7 @@ public static class SmokeTest
         yield return ErasingHandChecks();
         yield return StickerChecks();
         yield return WaterBalloonChecks();
+        yield return DeathEventChecks();
         yield return ContactDamageChecks();
         yield return SpawnChecks();
         yield return BossChecks();
@@ -547,6 +548,61 @@ public static class SmokeTest
         }
         Check(flying == 0, $"W06 balloons burst on landing ({flying} still flying)");
         UnityEngine.Object.Destroy(holder);
+    }
+
+    // E5. k_EnemyDied carries the killing weapon and its death style; one event per death (GDD R11, P60 pending)
+    static IEnumerator DeathEventChecks()
+    {
+        List<EnemyDeathInfo> deaths = new();
+        void OnDied(object[] data) => deaths.Add((EnemyDeathInfo)data[0]);
+        EventBus.Instance.Sub(EventKeys.k_EnemyDied, OnDied);
+        try
+        {
+            WeaponDefinition hand = WeaponCatalog.FindSub(WeaponKind.ErasingHand);
+            WeaponDefinition eraser = WeaponCatalog.FindSub(WeaponKind.Fireball);
+            WeaponDefinition chain = WeaponCatalog.FindSub(WeaponKind.Lightning);
+            Check(hand.DeathStyle == EnemyDeathStyle.EraseAway && eraser.DeathStyle == EnemyDeathStyle.EraseAway
+                && chain.DeathStyle == EnemyDeathStyle.MeltDown && WeaponCatalog.Main.DeathStyle == EnemyDeathStyle.MeltDown,
+                "Only W02 and W05 use Erase Away");
+
+            (WeaponDefinition weapon, string id, EnemyDeathStyle style)[] cases =
+            {
+                (hand, "W05", EnemyDeathStyle.EraseAway),
+                (chain, "W04", EnemyDeathStyle.MeltDown),
+                (null, "", EnemyDeathStyle.MeltDown),
+            };
+            foreach ((WeaponDefinition weapon, string id, EnemyDeathStyle style) in cases)
+            {
+                yield return Until(() => ActiveEnemies().Count >= 1, 15);
+                DamageReceiverControl enemy = ActiveEnemies()[0].GetComponent<DamageReceiverControl>();
+                SetField(enemy, "_currentHeal", 1f);
+                deaths.Clear();
+                if (weapon != null)
+                {
+                    WeaponHit.Deal(enemy, 5f, enemy.transform.position, 0f, weapon);
+                }
+                else
+                {
+                    enemy.takeDamage(5f);
+                }
+                Check(deaths.Count == 1 && deaths[0].SourceId == id && deaths[0].Style == style && !deaths[0].IsBoss,
+                    $"Death by '{id}' sends one k_EnemyDied with {style} ({deaths.Count})");
+            }
+
+            // Two hits in one frame: the first processed one kills and is credited, the second is ignored
+            yield return Until(() => ActiveEnemies().Count >= 1, 15);
+            DamageReceiverControl target = ActiveEnemies()[0].GetComponent<DamageReceiverControl>();
+            SetField(target, "_currentHeal", 1f);
+            deaths.Clear();
+            WeaponHit.Deal(target, 5f, target.transform.position, 0f, chain);
+            WeaponHit.Deal(target, 5f, target.transform.position, 0f, hand);
+            Check(deaths.Count == 1 && deaths[0].SourceId == "W04",
+                $"Same-frame hits: one death credited to the first hit ({deaths.Count})");
+        }
+        finally
+        {
+            EventBus.Instance.Unsub(EventKeys.k_EnemyDied, OnDied);
+        }
     }
 
     // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)

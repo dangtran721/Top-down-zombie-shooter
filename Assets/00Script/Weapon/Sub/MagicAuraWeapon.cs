@@ -25,7 +25,8 @@ public class MagicAuraWeapon : SubWeaponBehaviour
         int ticks = _timer.Consume(interval);
         for (int i = 0; i < ticks; i++)
         {
-            WeaponHit.DealArea(Owner.position, radius, Runtime.Get(StatType.Damage), Runtime.Get(StatType.Knockback));
+            WeaponHit.DealArea(Owner.position, radius, Runtime.Get(StatType.Damage), Runtime.Get(StatType.Knockback),
+                Runtime.Definition);
         }
     }
 }

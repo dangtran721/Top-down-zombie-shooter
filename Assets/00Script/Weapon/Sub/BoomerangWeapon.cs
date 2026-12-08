@@ -44,7 +44,7 @@ public class BoomerangWeapon : SubWeaponBehaviour
         if (prefab == null) return;
         GameObject projectile = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         projectile.transform.position = origin;
-        projectile.GetComponent<BoomerangProjectile>().Setup(Owner, direction,
+        projectile.GetComponent<BoomerangProjectile>().Setup(Runtime.Definition, Owner, direction,
             Runtime.Get(StatType.Damage),
             Runtime.Get(StatType.ProjectileSpeed),
             Runtime.Get(StatType.TravelDistance),

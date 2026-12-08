@@ -51,6 +51,8 @@ public class BossDamageReceiver : DamageReceiverControl
         dropped.DropExtraStars(definition.StarReward - 1);
 
         BossRegistry.NotifyDied(this);
+        // Whether a boss uses the same death style is GDD P61; listeners decide with IsBoss
+        this.NotifyDied(true);
         this.gameObject.SetActive(false);
         PlayerLevel.Instance.GainExp(definition.ExpReward);
         //AudioManager.Instance.GetSound("ZOMBIE_DEATH");

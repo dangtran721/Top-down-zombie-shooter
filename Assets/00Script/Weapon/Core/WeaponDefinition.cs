@@ -42,6 +42,13 @@ public struct UpgradeAttribute
     }
 }
 
+// Death presentation chosen by the weapon that lands the killing hit (GDD R11). Visual only, no gameplay effect
+public enum EnemyDeathStyle
+{
+    MeltDown = 0,
+    EraseAway = 1
+}
+
 // A Sticker stat that feeds a differently named weapon stat (GDD TOM-6; e.g. W04: Area raises Chain Range)
 [Serializable]
 public struct StatAlias
@@ -87,6 +94,8 @@ public class WeaponDefinition : ScriptableObject
     [SerializeField] StatType[] _stickerStats = new StatType[0];
     [Tooltip("Sticker stats that raise a differently named weapon stat (GDD TOM-6, WS01–WS03)")]
     [SerializeField] StatAlias[] _stickerAliases = new StatAlias[0];
+    [Tooltip("Death presentation when this weapon lands the killing hit (GDD R11: erasers use Erase Away)")]
+    [SerializeField] EnemyDeathStyle _deathStyle = EnemyDeathStyle.MeltDown;
     [SerializeField] Color _placeholderColor = Color.white;
     [TextArea]
     [SerializeField] string _description;
@@ -105,6 +114,7 @@ public class WeaponDefinition : ScriptableObject
     public Color PlaceholderColor => _placeholderColor;
     public string Description => _description;
     public float ImpactDelay => _impactDelay;
+    public EnemyDeathStyle DeathStyle => _deathStyle;
 
     public float GetBase(StatType stat)
     {
@@ -187,6 +197,12 @@ public class WeaponDefinition : ScriptableObject
     public WeaponDefinition WithImpactDelay(float seconds)
     {
         _impactDelay = seconds;
+        return this;
+    }
+
+    public WeaponDefinition WithDeathStyle(EnemyDeathStyle style)
+    {
+        _deathStyle = style;
         return this;
     }
 

@@ -14,6 +14,11 @@ public abstract class DamageReceiverControl : MonoBehaviour
     [SerializeField] protected float _currentHeal;
     public float Hp => _currentHeal;
 
+    WeaponDefinition _lastSource;
+    // Weapon of the hit that brought HP to 0 (null: not a weapon). With several hits in one frame the first one
+    // processed wins; which hit should count is still GDD P60
+    public WeaponDefinition KillingSource => _currentHeal <= 0 ? _lastSource : null;
+
     protected virtual Faction DefautFaction() => Faction.Enemy;
 
     protected virtual void Start()
@@ -24,6 +29,7 @@ public abstract class DamageReceiverControl : MonoBehaviour
     protected virtual void OnEnable()
     {
         _currentHeal = _maxHp;
+        _lastSource = null;
         // Vũ khí tự nhắm tìm mục tiêu trong danh sách này (GDD WPN-6)
         if (DefautFaction() == Faction.Enemy) EnemyRegistry.Register(this);
     }
@@ -43,11 +49,34 @@ public abstract class DamageReceiverControl : MonoBehaviour
         }
     }
     // Đã chết thì bỏ qua, để nhiều đòn trong cùng frame không thưởng hai lần (GDD CMB)
-    public void takeDamage(float damage)
+    public void takeDamage(float damage, WeaponDefinition source = null)
     {
         if (_currentHeal <= 0) return;
+        _lastSource = source;
         TakeDamage(damage);
     }
 
+    // Death presentation hook, sent once after the death is confirmed (UI-Contract section 7, GDD R11)
+    protected void NotifyDied(bool isBoss)
+    {
+        WeaponDefinition source = this.KillingSource;
+        EventBus.Instance.Notify(EventKeys.k_EnemyDied, new EnemyDeathInfo
+        {
+            Position = this.transform.position,
+            SourceId = source != null ? source.Id : "",
+            Style = source != null ? source.DeathStyle : EnemyDeathStyle.MeltDown,
+            IsBoss = isBoss,
+        });
+    }
+
     protected abstract void OnDeath();   
+}
+
+// Payload of k_EnemyDied. SourceId is the killing weapon's id (main, W01..W06) or empty when no weapon killed
+public struct EnemyDeathInfo
+{
+    public Vector2 Position;
+    public string SourceId;
+    public EnemyDeathStyle Style;
+    public bool IsBoss;
 }
