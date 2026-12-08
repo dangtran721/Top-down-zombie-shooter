@@ -1021,6 +1021,10 @@ public static class UiSkinBuilder
         image.color = Color.white;
         image.pixelsPerUnitMultiplier = 1f;
         Undo.RecordObject(button, "Button tint");
+        // Old buttons used Sprite Swap with the old pack's hover / pressed sprites; the new skin has one sprite and
+        // tints it per state until hover art and tweens exist (UI-Design C01, U08)
+        button.transition = Selectable.Transition.ColorTint;
+        button.spriteState = default;
         ColorBlock colors = button.colors;
         colors.normalColor = Color.white;
         colors.highlightedColor = new Color(1f, 0.96f, 0.86f);
