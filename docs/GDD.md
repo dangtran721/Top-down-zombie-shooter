@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.7 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.8 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -42,6 +42,7 @@ Nguồn:
 | R6 | Weapon Catalog & Tome (user chốt 2026-12-06): giữ Main Weapon, W01, W04; W02 → Eraser (giữ cơ chế), W03 → Water Zone (chỉ đổi hình ảnh), W05 → Erasing Hand (cơ chế mới, thay Water Blade), W06 → Water Balloon (cơ chế mới, thay Water Bomb); giữ nguyên danh sách và chức năng 12 Tome, hiển thị là Sticker, hình từng Sticker chưa chốt | 2026-12-06 |
 | R7 | Enemy & Boss Catalog (user chốt 2026-12-06): Common Enemy chỉ 3 archetype Normal / Heavy / Phasing dùng chung mọi map, ngoại hình theo map; mỗi map 3 boss (B01–B09); hướng skill boss là Proposed; Dungeon tiếp tục là Future | 2026-12-06 |
 | R8 | Map Environment (user chốt 2026-12-06): phân nhóm đối tượng map Ground / Decoration / Obstacle / Ink River / Ink Stain / Spawn Puddle / Boss Gate; Decoration, Ink Stain chỉ là hình ảnh; Phasing xuyên Obstacle nhưng không vượt biên map; bản sắc từng map; không thêm cơ chế địa hình chỉ vì có asset | 2026-12-06 |
+| R9 | Hero Design (user chốt 2026-12-08): Hero là Water Kid, ngoại hình theo ảnh đã duyệt; Main Weapon luôn là Water Gun, là trang bị hình ảnh tách khỏi thân; Jetpack hai bình nước sau lưng phục vụ dash, lực đẩy nước, không nhiên liệu; Water Bubble hiện đúng lúc Hero bất tử; thua thì ngồi bệt, mắt xoáy, lấm mực, chóng mặt, Jetpack rỉ nước; Jetpack chỉ là trang bị hình ảnh, không có hệ thống trang bị; gameplay không phụ thuộc animation | 2026-12-08 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -63,6 +64,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Không có điều kiện thắng (D02).
 - Không permanent progression giữa các lượt: build, cấp, modifier đều reset khi bắt đầu lượt mới (D09, R2).
 - Không multiplayer, tài khoản, shop, tiền tệ, equipment rarity, permanent upgrade, permanent unlock (R2).
+- Không có hệ thống trang bị: không Equipment System, inventory, ô trang bị, đổi trang bị hay skin progression. Jetpack chỉ là trang bị hình ảnh gắn trên Hero; Water Gun thuộc Main Weapon (`WPN-1`); Sub Weapon và Tome / Sticker giữ hệ thống hiện hành (R9).
 - Không Weapon Evolution, Fusion, Rarity (R2).
 - Không level cap, không stat cap về mặt thiết kế (R2). Giới hạn kỹ thuật nếu cần thì đề xuất cho user, không tự thêm.
 - Không chống gian lận triệt để (D14).
@@ -77,7 +79,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - Mục đích: pillar 1.
 - Di chuyển 8 hướng tự do trong map, tốc độ theo stat Movement Speed (B01). Không vượt biên map, không đi xuyên vật cản (`NAV-1`).
 - `PLY-1` Dash: bấm `E` khi hết hồi chiêu **và đang có input hướng di chuyển**; không có hướng thì không dash, không tốn hồi chiêu (R2.09, P01). Tốc độ tăng thêm (B02) trong một khoảng ngắn (B03) theo hướng đang di chuyển; không xuyên vật cản. Hồi chiêu (stat Dash Cooldown, B04) **bắt đầu khi dash kết thúc** (R2.09, P25).
-- `PLY-2` Trong lúc dash, player không nhận sát thương từ bất kỳ nguồn nào (D07).
+- `PLY-2` Trong lúc dash, player không nhận sát thương từ bất kỳ nguồn nào (D07). Lúc bất tử thực tế được hiển thị bằng Water Bubble quanh Hero: hiện khi bắt đầu bất tử, tắt đúng lúc hết; hình ảnh không quyết định thời gian bất tử (R9). Dash dùng Jetpack nước, không có nhiên liệu (R3, R9).
 - `PLY-3` HP: bắt đầu lượt với HP đầy (B05). Mọi nguồn hồi máu không đưa HP vượt HP tối đa (D01).
 - `PLY-4` HP về 0 thì player chết, lượt chơi kết thúc (`FLW-3`).
 - `PLY-5` HP Regen: hồi HP liên tục theo thời gian với lượng HP/giây bằng stat HP Regen (B32); vẫn hồi khi đang nhận sát thương; theo `PLY-3` (R2).
@@ -327,7 +329,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ## 19. Flow một lượt `FLW`
 - `FLW-1` Main Menu → màn Chọn map (nhập tên, chọn map, xem trước map, trạng thái khóa) → bắt đầu lượt. Map khóa không bắt đầu được (D05). Ô tên điền sẵn tên gần nhất (D12), tên theo `LDB-8`.
 - `FLW-2` Tạm dừng: `Esc` khi đang chơi thì dừng gameplay, `Esc` lần nữa hoặc Resume thì chạy tiếp; từ Pause có thể mở Settings hoặc về Main Menu (bỏ lượt, `RUN-4`). `Esc` không có tác dụng ở popup lên cấp và Game Over. Đổi Quality trong Settings mở từ Pause thì gameplay chỉ chạy tiếp sau khi hình ảnh theo Quality mới đã sẵn sàng (D17). Trên trình duyệt: P15.
-- `FLW-3` Player chết: gameplay dừng, tạo ảnh chụp kết quả (`RUN-1`), hiện Game Over, gửi kết quả (`LDB-1`), hiện trạng thái gửi và hạng nếu có. Retry chơi lại đúng map đó, cùng tên; Main Menu về menu; xem Leaderboard.
+- `FLW-3` Player chết: gameplay dừng ngay khi HP về 0, không chờ animation thua chạy xong (R9); tạo ảnh chụp kết quả (`RUN-1`), hiện Game Over, gửi kết quả (`LDB-1`), hiện trạng thái gửi và hạng nếu có. Retry chơi lại đúng map đó, cùng tên; Main Menu về menu; xem Leaderboard.
 - `FLW-4` Bắt đầu lượt mới (kể cả Retry): reset toàn bộ gameplay state: wave, spawn, cấp, EXP, sao, Star Power, HP, build, run statistics; xóa quái, item, projectile còn lại.
 
 | Từ | Sự kiện | Sang | Hệ quả |
@@ -388,7 +390,7 @@ Layout, component, asset: `docs/UI-Design.md`. UI chỉ hiển thị dữ liệu
 Mục này chỉ giữ định hướng tổng thể. Đặc tả chi tiết (palette, typography, nhân vật, quái, boss, vũ khí, môi trường, VFX, tiêu chuẩn asset) thuộc `docs/Art-Direction.md`; con số và thông số art ở đó không mặc định là luật gameplay.
 
 ### Art Vision
-Childlike Scribble Cartoon (R3): thế giới là tranh trẻ con vẽ bằng bút và sáp màu trên giấy, nét thật sự nguệch ngoạc, không phải vector sạch phủ texture. World: Scribble Ink World; Hero: Water Kid; UI: Scribble Splash UI. Không máu, không xác: quái chết bằng Ink Melt, Hero thua thì sặc mực, ngồi bệt, chóng mặt.
+Childlike Scribble Cartoon (R3): thế giới là tranh trẻ con vẽ bằng bút và sáp màu trên giấy, nét thật sự nguệch ngoạc, không phải vector sạch phủ texture. World: Scribble Ink World; Hero: Water Kid; UI: Scribble Splash UI. Không máu, không xác: quái chết bằng Ink Melt, Hero thua thì ngồi bệt, mắt xoáy, lấm lem mực, chóng mặt, Jetpack rỉ nước (R9). Hero là Water Kid mang Water Gun và Jetpack hai bình nước; ngoại hình chuẩn theo ảnh user đã duyệt (chi tiết ở Art Direction).
 
 ### Mood & Tone
 Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị chân thực. Không dùng pixel art hay realistic làm hướng chính.
@@ -607,6 +609,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.8 Draft | 2026-12-08 | Hero Design (R9): `PLY-2` thêm Water Bubble hiện đúng lúc bất tử, dash dùng Jetpack nước; `FLW-3` gameplay dừng ngay khi chết, không chờ animation; non-goal không có hệ thống trang bị; Art Vision tư thế thua đầy đủ | Bất tử không có chỉ báo → Water Bubble; thua: sặc mực, ngồi bệt, chóng mặt → thêm mắt xoáy, Jetpack rỉ nước | R9 |
 | v2.7 Draft | 2026-12-06 | Map Environment (R8): thêm `MAP-3` nhóm đối tượng map, `MAP-4` không có cơ chế địa hình; sửa `NAV-1`, `NAV-2`, `NAV-4`, bảng Map (Jungle, Desert, Dungeon); mở rộng P17, P31, P34, B40; thêm P56–P59; thuật ngữ | Đối tượng map chỉ có vật cản / sông / vũng / cổng → thêm Ground, Decoration, Ink Stain không cản, không tác dụng; Phasing xuyên vật cản (không nói về biên) → không vượt biên map; Desert "xương" → xương rồng, đá sa thạch | R8 |
 | v2.6 Draft | 2026-12-06 | Enemy & Boss Catalog (R7): `ENM-5` 3 archetype Normal / Heavy / Phasing, thêm `ENM-7` ngoại hình theo map; `BOS-1` pool 3 boss mỗi map, thêm `BOS-4` catalog B01–B09 kèm hướng skill Proposed; `BOS-2` đổi thành boss prototype chỉ để thử; Scope, bảng Map, Future (F02, F03); thu hẹp P29, P30, P34; sửa P31, P32, P42; thêm P49–P55, B56; sửa B11–B14, B17, B41 | Quái thường / quái khó / quái xuyên vật cản chung chung → 3 archetype có ràng buộc tốc độ, HP, Phasing không miễn nhiễm; boss hiện có là baseline của mọi pool → boss prototype không thuộc catalog, catalog 9 boss; Dungeon "có mở ở bản đầu không" (P34) → Future; concept boss Brute, Summoner, Phantom, Destroyer → catalog `BOS-4`; quái Runner, Ranged... chờ P29 → ngoài phạm vi hiện tại | R7 |
 | v2.5 Draft | 2026-12-06 | Weapon Catalog & Tome (R6): W02 Eraser, W03 Water Zone (giữ cơ chế, đổi hình); W05 Erasing Hand, W06 Water Balloon (cơ chế mới); sửa `WPN-6`, bảng `STP-4`, P16, P17, P23, P26, P27, P38; bỏ P20, P21, P40, P41, B45, B46; thêm `TOM-5`, P47, P48, B54, B55; World concept thêm đồ tẩy xóa | Water Orb → Eraser; Bubble Aura → Water Zone; Water Blade (lưỡi xoay quanh player, P20, P40) → Erasing Hand (tay tẩy mục tiêu ngẫu nhiên trong phạm vi, mặc định 1 tay, thêm tay khi nâng số mục tiêu); Water Bomb (thả tại vị trí player, nổ sau Fuse, P21, P41) → Water Balloon (ném vào vị trí ngẫu nhiên trong phạm vi, không khóa mục tiêu, nổ diện rộng); Powered của W05, W06 (số lưỡi, tốc độ quay; số lần nổ) → chưa chốt | R6 |
