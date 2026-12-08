@@ -222,7 +222,8 @@ public static class UiSkinBuilder
 
     #region Screens
     // UI-01: paper background, jungle stage in the HeroStage area, ink border, logo, Play and Settings, controls line.
-    // No Quit on web (GDD D15); the Leaderboard button waits for its UIState (UI-Design §3.2), so no dead button yet.
+    // No Quit on web (GDD D15). Leaderboard has no UIState yet (UI-Design §3.2): its "SCORES" button is shown disabled
+    // with a COMING SOON tag, the rule for every feature that is not open yet.
     static void BuildMainMenu(GameObject hub)
     {
         Transform root = hub.transform;
@@ -263,6 +264,7 @@ public static class UiSkinBuilder
 
         SetButton(start, "button_primary", "PLAY", 160, 420, 640, 112);
         SetButton(settings, "button_secondary", "SETTINGS", 160, 680, 640, 96);
+        EnsureComingSoonButton(root, settings, "Scores", "SCORES", 160, 560, 640, 96);
 
         TMP_Text controls = EnsureText(root, "Controls", start);
         if (controls != null)
@@ -509,6 +511,55 @@ public static class UiSkinBuilder
     }
 
     #region Elements
+    // Disabled button with a taped "COMING SOON" tag: no click handler at all, so it can never open a missing screen
+    static Button EnsureComingSoonButton(Transform root, Button template, string name, string text,
+        float x, float y, float w, float h)
+    {
+        Transform existing = root.Find(name);
+        Button button;
+        if (existing != null)
+        {
+            button = existing.GetComponent<Button>();
+        }
+        else
+        {
+            GameObject copy = Object.Instantiate(template.gameObject, root);
+            copy.name = name;
+            Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
+            button = copy.GetComponent<Button>();
+            for (int i = button.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+            {
+                UnityEditor.Events.UnityEventTools.RemovePersistentListener(button.onClick, i);
+            }
+            foreach (Transform child in copy.transform)
+            {
+                if (child.name == "ComingSoon")
+                {
+                    Object.DestroyImmediate(child.gameObject);
+                }
+            }
+        }
+        SetButton(button, "button_secondary", text, x, y, w, h);
+        Undo.RecordObject(button, "Coming soon");
+        button.interactable = false;
+
+        Image tape = EnsureImage(button.transform, "ComingSoon", button.transform.childCount, "card_tape");
+        RectTransform tapeRect = tape.rectTransform;
+        Undo.RecordObject(tapeRect, "Coming soon tag");
+        tapeRect.anchorMin = tapeRect.anchorMax = new Vector2(1f, 1f);
+        tapeRect.pivot = new Vector2(1f, 0.5f);
+        tapeRect.anchoredPosition = new Vector2(12f, 0f);
+        tapeRect.sizeDelta = new Vector2(240f, 72f);
+        tapeRect.localEulerAngles = new Vector3(0f, 0f, -6f);
+        TMP_Text label = EnsureText(tape.transform, "Label", button);
+        if (label != null)
+        {
+            StyleText(label, "COMING SOON", 24);
+            Stretch((RectTransform)label.transform);
+        }
+        return button;
+    }
+
     // Reuses the child if it exists so the tool can run again without duplicating objects
     static Image EnsureImage(Transform parent, string name, int siblingIndex, string sprite,
         Image.Type type = Image.Type.Simple)

@@ -71,6 +71,9 @@ Quy tắc:
 - Font TMP **phải** có glyph chữ có dấu (tiếng Việt, Latin mở rộng) vì tên người chơi cho phép chữ có dấu (GDD `LDB-8`), dù UI không localization.
 - Không bake text vào ảnh, trừ logo.
 
+### 2.3 Chức năng chưa mở (user chốt 2026-12-08)
+Nút hoặc mục của chức năng chưa có (chưa có màn, UIState hay dữ liệu) vẫn hiện đúng vị trí layout, ở trạng thái disabled, kèm tag **COMING SOON** (băng dính `card_tape` + text, không bake chữ). Không gắn click handler, không để nút chết trông như bấm được. Hiện áp cho nút Scores ở Main Menu (Leaderboard chưa có UIState); áp tiếp cho Scores ở Game Over và các chức năng chưa mở khác. Map Dungeon khóa theo GDD vẫn dùng trạng thái khóa của thẻ map (C05).
+
 ## 3. Coordinate contract (UI Assembly)
 - Reference 1920×1080, landscape 16:9. Mọi rect là **x, y, w, h**, origin **top-left**, đơn vị reference pixel (không phải world unit). Rect là layout bounds, không tính phần VFX tràn ra.
 - Parent mặc định là ScreenRoot. Rect con cũng ghi tọa độ tuyệt đối để dễ kiểm tra.
