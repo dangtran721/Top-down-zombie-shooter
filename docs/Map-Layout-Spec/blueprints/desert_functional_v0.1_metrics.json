@@ -1,0 +1,80 @@
+{
+ "map_outer": [
+  48.63,
+  27.35
+ ],
+ "viewport": [
+  12.16,
+  6.84
+ ],
+ "playable": [
+  43.63,
+  22.35
+ ],
+ "playable_area": 975.3,
+ "obstacle_area": 65.8,
+ "walkable_area": 909.6,
+ "density_pct": 6.7,
+ "hero_r0.35": {
+  "reachable_from_start_pct_of_fit": 100.0,
+  "fit_pct_of_walkable": 93.3
+ },
+ "normal_r0.5": {
+  "reachable_from_start_pct_of_fit": 100.0,
+  "fit_pct_of_walkable": 88.5
+ },
+ "heavy_r0.75": {
+  "reachable_from_start_pct_of_fit": 100.0,
+  "fit_pct_of_walkable": 79.8
+ },
+ "boss_r1.5": {
+  "reachable_from_start_pct_of_fit": 100.0,
+  "fit_pct_of_walkable": 52.3
+ },
+ "clearance_min_between_obstacles_u": null,
+ "closest_island_gaps_u": [
+  [
+   0.1,
+   "W2",
+   "P3"
+  ],
+  [
+   0.2,
+   "W1",
+   "P1"
+  ],
+  [
+   0.6,
+   "B1",
+   "B2"
+  ],
+  [
+   2.1,
+   "P3",
+   "S3"
+  ],
+  [
+   2.1,
+   "S2",
+   "K2"
+  ]
+ ],
+ "island_to_edge_min_u": [
+  [
+   2.8,
+   "B2"
+  ],
+  [
+   2.8,
+   "S3"
+  ],
+  [
+   2.9,
+   "S2"
+  ],
+  [
+   2.9,
+   "T1"
+  ]
+ ]
+}

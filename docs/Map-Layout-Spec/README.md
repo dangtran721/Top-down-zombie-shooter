@@ -1,7 +1,7 @@
 # Map Layout Spec – INK PANIC!
 
 Phiên bản: v0.1 (user giao 2026-12-08) · Cách tổ chức asset môi trường thành map chơi được. Hình asset ở `docs/Map-Art-Spec/` (không chép lại). Theo GDD `MAP-1..6`, `NAV-1..4`, `SPW-5..7`, B40, B49, B53, P34, P57, P59; TDD `6-NAV`, `6-SPAWN`, `6-BOSSGATE`, Decision Log R1 (Ink River là dải ô trong `NavGrid`); code `MapRuntime`, `NavGrid`, `PlaceholderObstacleLayout`, prefab `Assets/01Prefaps/Map/Jungle (new)`, `Desert`.
-Trạng thái: **Active** – Jungle Functional Layout Pilot v0.1 user duyệt 2026-12-08 (số đo vẫn Provisional tới khi kiểm trong Unity). Bước kế: Jungle Art Composition hoặc Desert Functional Layout. Chưa dựng trong Unity, chưa playtest.
+Trạng thái: **Active** – Jungle Functional Layout Pilot v0.1 user duyệt 2026-12-08 (số đo vẫn Provisional tới khi kiểm trong Unity). Desert Functional Layout Pilot v0.1 user duyệt 2026-12-08. Bước kế: Art Composition (cần asset Map-Art-Spec) hoặc dựng thử trong Unity. Chưa dựng trong Unity, chưa playtest.
 
 ## Đã chốt (user, ML01–ML08)
 Jungle J02 Forest Islands · Desert D02 Scattered Ruins · Map pilot 4 × 4 viewport camera · mật độ vật cản Jungle 10–20 %, Desert 5–10 % · map làm tay cố định (không procedural) · boss đánh ở khoảng trống tự nhiên · Hero Start cố định · biên Ink River cố định.
@@ -22,7 +22,7 @@ Công cụ đo và vẽ blueprint: `~/Personal/INK-PANIC-Art/_tools/jungle_layou
 | 01 | Map Scale & Coordinates | Provisional |
 | 02 | Functional Layers L01–L07 | Chốt |
 | 03 | Jungle Layout (Forest Islands) | **Functional v0.1 duyệt** (2026-12-08) |
-| 04 | Desert Layout (Scattered Ruins) | Sẵn sàng làm |
+| 04 | Desert Layout (Scattered Ruins) | **Functional v0.1 duyệt** (2026-12-08) |
 | 05 | Boundary & Ink River | Có dependency MLC1 |
 | 06 | Obstacle & Navigation | Provisional |
 | 07 | Hero Start & Spawning | Provisional |
