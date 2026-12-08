@@ -218,7 +218,7 @@ Không đổi so với v1.0; tất cả Provisional tới khi có số đo. Thê
 | Tải trang → Main Menu | ≤ 10 s | Provisional | Cache trống |
 | Bắt đầu lượt / Retry | ≤ 1 s | Provisional | Gồm dựng lưới điều hướng |
 | Batches | ≤ ~100 | Provisional | Frame Debugger |
-| Dung lượng build | ≤ ~50 MB nén | Provisional | Build Report |
+| Dung lượng build | ≤ ~50 MB nén | Provisional; lần 1 ≈ 31 MB (đạt, `docs/performance/webgl-build.md`) | Build Report |
 | Gửi kết quả / tải top 10 | ≤ 2 s p95 | Provisional | Network tab |
 | Animation Common Monster (gồm LOD evaluation, transition) | ≤ 3 ms p95 | Provisional | High, 300 Common Monster, build WebGL Release |
 
