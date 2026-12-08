@@ -126,4 +126,9 @@ Output one asset.
 ## 5. Theo dõi
 | ID | Đường dẫn Unity | Pivot | 9-slice | Duyệt style | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (chưa có asset nào) | | | | | |
+| A04 `panel_paper` | `Assets/06Art/UI/Common/panel_paper.png` | giữa | 160 mọi cạnh | Đã duyệt (UI Module 01) | Pause, Settings (2026-12-08) |
+| A06 `button_primary` | `Assets/06Art/UI/Common/button_primary.png` | giữa | L/R 48, T/B 40 | Đã duyệt | Pause Resume |
+| A06 `button_secondary` | `Assets/06Art/UI/Common/button_secondary.png` | giữa | L/R 48, T/B 40 | Đã duyệt | Pause, Settings |
+| A09 `slider_track` | `Assets/06Art/UI/Common/slider_track.png` | giữa | L/R 12 | Đã duyệt | Settings |
+| A09 `slider_fill` | `Assets/06Art/UI/Common/slider_fill.png` | giữa | L/R 12 | Đã duyệt | Settings |
+| A09 `slider_thumb` | `Assets/06Art/UI/Common/slider_thumb.png` | giữa | – | Đã duyệt | Settings |

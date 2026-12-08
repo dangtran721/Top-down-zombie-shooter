@@ -40,6 +40,7 @@ Cột Trạng thái: Xong / Provisional (code theo hướng thử của một P)
 | Batch 09: `LeaderboardService` (tự gửi khi chết, Gửi lại cùng `run_id`, bỏ khi rời Game Over, tải top 10), Mock repository, Supabase repository, `docs/supabase/leaderboard.sql` | Xong (code); Supabase chưa chạy thử (chưa có project); hiện dùng Mock | Compile Passed; Play Mode Pending | 2026-12-04 |
 | Batch 09: UI Game Over / màn Leaderboard dùng dữ liệu này | Chưa làm (UI Agent, theo UI-Contract mục 4–5) | — | — |
 | Batch 10: tích hợp, đo WebGL | Chưa làm | — | — |
+| UI-05 Pause, UI-06 Settings đổi skin Scribble Splash bằng tool Editor `Assets/Editor/UiSkinBuilder.cs` (sprite `Assets/06Art/UI/Common/`, 9-slice; thêm nút Settings vào Pause, nối `Paused._settings`) | Xong (scene) | Batch mode chạy tool không lỗi; smoke test 57 / 57 PASS (gồm Pause → Settings → Back); **chưa xem bằng mắt** trong Editor / Play Mode | 2026-12-08 |
 | Batch 11: Spine pilot (Hero + một Common Monster, lớp view animation, bake Sprite từ cùng rig; TDD 6-ANIM-BACKEND) | Chưa làm. Chặn: Spine license / version (Pending, user); asset pilot | — | — |
 | Batch 12: Quality Low / High (GDD D17, TDD 7-QUALITY), culling, Hybrid Animation LOD (6-ANIM-LOD, 6-CULL); benchmark 5 chế độ × 6 mức | Designed, thông số Provisional (enter 100 / exit 80, R0 40% / R1 80%, 30 Hz, 15 FPS, budget 3 ms p95). Chưa làm, chưa có số đo. Phụ thuộc Batch 11, build WebGL, màn Settings (UI) | — | 2026-12-06 |
 | `CMB-2` sát thương chạm theo tầm đánh (P08 đã chốt tạm): mỗi quái đánh một lần mỗi B09 (thử 1 s) khi player trong tầm B10, không cần chạm collider; áp cho cả boss | Xong (code) | Compile Passed (Unity 2026-12-06 02:16); Play Mode Pending | 2026-12-06 |
@@ -112,7 +113,7 @@ Code khác luật GDD v2.4 (implementation gap):
 | Chưa có Spawn Puddle; map chưa đặt Boss Gate nên boss dùng vị trí Off-camera (đã có Warning, Emerging); chưa có VFX / UI cảnh báo cổng và hình trồi lên | Trung bình | `SPW-5`, `SPW-7`, `MAP-1` | Mở, Batch 07b bước 5, 07c (đặt cổng, vũng); VFX / UI chờ art |
 | Settings chưa có Quality; animation là `Animator` frame-by-frame, gameplay gọi thẳng `_anim.SetBool` | Thấp | D17, TDD 6-ANIM-BACKEND | Mở, Batch 11–12 |
 | Hình vẫn là zombie, súng, máu (`FX Blood`); tên hiển thị vũ khí, Sticker đã đổi theo R3 / R6 (2026-12-06), tên riêng từng Sticker chưa chốt (`TOM-5`) | Thấp | GDD R3, R6, Art-Direction | Mở; đổi hình theo `docs/Asset-Manifest.md` |
-| UI hiện tại dùng Pixel UI pack 3, 2D Gore UI, font LiberationSans: khác `docs/UI-Design.md` | Trung bình | UI-Design | Mở, chờ pilot style |
+| UI hiện tại dùng Pixel UI pack 3, 2D Gore UI, font LiberationSans: khác `docs/UI-Design.md` | Trung bình | UI-Design | Đang thay: Pause, Settings đã đổi skin (2026-12-08); còn các màn khác; font chưa chọn (U03) |
 
 Known issues kỹ thuật (chi tiết TDD mục 8):
 

@@ -1,0 +1,367 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Editor-only tool: applies the Scribble Splash skin to the existing Pause and Settings panels of NewScene
+// (docs/UI-Design.md UI-05, UI-06). Runs only from the menu or batch mode; every change is undoable and the
+// old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
+public static class UiSkinBuilder
+{
+    const string k_ScenePath = "Assets/Scenes/NewScene.unity";
+    const string k_SpriteDir = "Assets/06Art/UI/Common/";
+    const float k_RefWidth = 1920f;
+    const float k_RefHeight = 1080f;
+
+    static readonly Color k_Ink = new Color32(0x30, 0x26, 0x30, 0xFF);
+    static readonly Color k_Dim = new Color32(0x30, 0x26, 0x30, 0x8C);
+
+    // Sprite border (left, bottom, right, top) in source pixels; zero means not sliced (docs/Asset-Manifest.md §0)
+    static readonly Dictionary<string, Vector4> k_Borders = new()
+    {
+        { "panel_paper", new Vector4(160, 160, 160, 160) },
+        { "button_primary", new Vector4(48, 40, 48, 40) },
+        { "button_secondary", new Vector4(48, 40, 48, 40) },
+        { "slider_track", new Vector4(12, 0, 12, 0) },
+        { "slider_fill", new Vector4(12, 0, 12, 0) },
+        { "slider_thumb", Vector4.zero },
+    };
+
+    [MenuItem("INK PANIC/UI/Apply Skin to Pause and Settings")]
+    static void BuildFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the Pause and Settings panels in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        Build();
+    }
+
+    public static void BuildPauseAndSettingsBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        Build();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+    }
+
+    static void Build()
+    {
+        ConfigureSprites();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        if (stateMain == null)
+        {
+            Debug.LogError("UiSkinBuilder: UIStateMain not found in the open scene");
+            return;
+        }
+        GameObject pause = FindHub(stateMain, UIState.Paused);
+        GameObject settings = FindHub(stateMain, UIState.Settings);
+        if (pause == null || settings == null)
+        {
+            Debug.LogError("UiSkinBuilder: Pause or Settings hub missing in UIStateMain entries");
+            return;
+        }
+        BuildPause(pause);
+        BuildSettings(settings);
+        EditorSceneManager.MarkSceneDirty(pause.scene);
+        Debug.Log("UiSkinBuilder: Pause and Settings restyled");
+    }
+
+    #region Sprites
+    static void ConfigureSprites()
+    {
+        foreach (KeyValuePair<string, Vector4> pair in k_Borders)
+        {
+            string path = k_SpriteDir + pair.Key + ".png";
+            if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+            {
+                Debug.LogError($"UiSkinBuilder: missing sprite {path}");
+                continue;
+            }
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 100;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.spriteBorder = pair.Value;
+            importer.SaveAndReimport();
+        }
+    }
+
+    static Sprite LoadSprite(string name)
+    {
+        return AssetDatabase.LoadAssetAtPath<Sprite>(k_SpriteDir + name + ".png");
+    }
+    #endregion
+
+    #region Screens
+    // UI-05: Dim, Panel 600,220,720,640, Title, Resume (primary), Settings and Main Menu (secondary)
+    static void BuildPause(GameObject hub)
+    {
+        Transform root = hub.transform;
+        Paused paused = Object.FindFirstObjectByType<Paused>(FindObjectsInactive.Include);
+        SerializedObject pausedData = new SerializedObject(paused);
+        Button resume = (Button)pausedData.FindProperty("_resumed").objectReferenceValue;
+        Button mainMenu = (Button)pausedData.FindProperty("_mainmenu").objectReferenceValue;
+
+        SetDim(Child(root, "UI_BG"));
+        SetPanel(Child(root, "UI_BG (2)"), 600, 220, 720, 640);
+        SetTitle(Child(root, "Paused_text"), "PAUSED", 680, 270, 560, 80);
+
+        Button settings = pausedData.FindProperty("_settings").objectReferenceValue as Button;
+        if (settings == null)
+        {
+            GameObject copy = Object.Instantiate(mainMenu.gameObject, root);
+            copy.name = "Settings";
+            Undo.RegisterCreatedObjectUndo(copy, "Create Pause Settings button");
+            settings = copy.GetComponent<Button>();
+            // Inspector listeners copied from Main Menu would also run on Settings; Paused wires the click in code
+            for (int i = settings.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+            {
+                UnityEditor.Events.UnityEventTools.RemovePersistentListener(settings.onClick, i);
+            }
+            Undo.RecordObject(paused, "Link Pause Settings button");
+            pausedData.FindProperty("_settings").objectReferenceValue = settings;
+            pausedData.ApplyModifiedProperties();
+        }
+        SetButton(resume, "button_primary", "RESUME", 720, 390, 480, 96);
+        SetButton(settings, "button_secondary", "SETTINGS", 720, 510, 480, 96);
+        SetButton(mainMenu, "button_secondary", "MAIN MENU", 720, 630, 480, 96);
+    }
+
+    // UI-06: Panel 480,180,960,720, Title, three slider rows 600,350+132*i,720,104, Back (secondary)
+    static void BuildSettings(GameObject hub)
+    {
+        Transform root = hub.transform;
+        Settings01 settings = Object.FindFirstObjectByType<Settings01>(FindObjectsInactive.Include);
+        SerializedObject data = new SerializedObject(settings);
+
+        SetDim(Child(root, "UI_BG"));
+        Transform panel = Child(root, "UI_BG (1)");
+        SetPanel(panel, 480, 180, 960, 720);
+        Transform oldInner = Child(panel, "UI_BG (2)");
+        if (oldInner != null)
+        {
+            Undo.RecordObject(oldInner.gameObject, "Hide old settings frame");
+            oldInner.gameObject.SetActive(false);
+        }
+        SetTitle(Child(root, "Settings"), "SETTINGS", 600, 224, 720, 80);
+
+        string[] fields = { "_masterSD", "_musicSD", "_sfxSD" };
+        string[] labels = { "MASTER", "MUSIC", "SFX" };
+        for (int i = 0; i < fields.Length; i++)
+        {
+            Slider slider = (Slider)data.FindProperty(fields[i]).objectReferenceValue;
+            SetSliderRow(slider, labels[i], 600, 350 + 132 * i);
+        }
+
+        Button back = (Button)data.FindProperty("_back").objectReferenceValue;
+        SetButton(back, "button_secondary", "BACK", 720, 770, 480, 80);
+    }
+    #endregion
+
+    #region Elements
+    static void SetDim(Transform target)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        Image image = target.GetComponent<Image>();
+        Undo.RecordObject(image, "Dim");
+        image.sprite = null;
+        image.color = k_Dim;
+        image.raycastTarget = true;
+        Stretch((RectTransform)target);
+    }
+
+    static void SetPanel(Transform target, float x, float y, float w, float h)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        Image image = target.GetComponent<Image>();
+        Undo.RecordObject(image, "Panel");
+        image.sprite = LoadSprite("panel_paper");
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.pixelsPerUnitMultiplier = 1f;
+        Place((RectTransform)target, x, y, w, h);
+    }
+
+    static void SetTitle(Transform target, string text, float x, float y, float w, float h)
+    {
+        if (target == null)
+        {
+            return;
+        }
+        TMP_Text label = target.GetComponent<TMP_Text>();
+        StyleText(label, text, 64);
+        Place((RectTransform)target, x, y, w, h);
+    }
+
+    static void SetButton(Button button, string sprite, string text, float x, float y, float w, float h)
+    {
+        if (button == null)
+        {
+            return;
+        }
+        Image image = button.GetComponent<Image>();
+        Undo.RecordObject(image, "Button skin");
+        image.sprite = LoadSprite(sprite);
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.pixelsPerUnitMultiplier = 1f;
+        Undo.RecordObject(button, "Button tint");
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 0.96f, 0.86f);
+        colors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
+        colors.disabledColor = new Color(1f, 1f, 1f, 0.5f);
+        button.colors = colors;
+        Place((RectTransform)button.transform, x, y, w, h);
+
+        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
+        if (label == null)
+        {
+            label = CreateLabelFrom(button.transform);
+        }
+        if (label != null)
+        {
+            StyleText(label, text, 40);
+            Stretch((RectTransform)label.transform);
+        }
+    }
+
+    // Row = label (top 40 px) with the slider as its child (track 52 px below the row top)
+    static void SetSliderRow(Slider slider, string text, float x, float y)
+    {
+        if (slider == null)
+        {
+            return;
+        }
+        Transform labelTransform = slider.transform.parent;
+        TMP_Text label = labelTransform.GetComponent<TMP_Text>();
+        if (label != null)
+        {
+            StyleText(label, text, 36);
+            label.alignment = TextAlignmentOptions.Left;
+        }
+        Place((RectTransform)labelTransform, x, y, 480, 40);
+
+        RectTransform sliderRect = (RectTransform)slider.transform;
+        Undo.RecordObject(sliderRect, "Slider rect");
+        sliderRect.anchorMin = sliderRect.anchorMax = new Vector2(0f, 1f);
+        sliderRect.pivot = new Vector2(0f, 1f);
+        sliderRect.anchoredPosition = new Vector2(0f, -52f);
+        sliderRect.sizeDelta = new Vector2(720f, 24f);
+
+        SetSliderImage(slider.transform.Find("Background"), "slider_track", Image.Type.Sliced);
+        SetSliderImage(slider.fillRect, "slider_fill", Image.Type.Sliced);
+        if (slider.handleRect != null)
+        {
+            Image handle = SetSliderImage(slider.handleRect, "slider_thumb", Image.Type.Simple);
+            handle.preserveAspect = true;
+            Undo.RecordObject(slider.handleRect, "Thumb size");
+            slider.handleRect.sizeDelta = new Vector2(48f, 24f);
+        }
+    }
+
+    static Image SetSliderImage(Transform target, string sprite, Image.Type type)
+    {
+        if (target == null)
+        {
+            return null;
+        }
+        Image image = target.GetComponent<Image>();
+        Undo.RecordObject(image, "Slider skin");
+        image.sprite = LoadSprite(sprite);
+        image.type = type;
+        image.color = Color.white;
+        return image;
+    }
+
+    // Back_settings has no text child: copy the panel title so the label uses the same font asset
+    static TMP_Text CreateLabelFrom(Transform button)
+    {
+        TMP_Text source = button.root.GetComponentInChildren<TMP_Text>(true);
+        if (source == null)
+        {
+            return null;
+        }
+        GameObject copy = Object.Instantiate(source.gameObject, button);
+        copy.name = "Label";
+        Undo.RegisterCreatedObjectUndo(copy, "Create button label");
+        foreach (Transform child in copy.transform)
+        {
+            Object.DestroyImmediate(child.gameObject);
+        }
+        return copy.GetComponent<TMP_Text>();
+    }
+
+    static void StyleText(TMP_Text label, string text, float size)
+    {
+        if (label == null)
+        {
+            return;
+        }
+        Undo.RecordObject(label, "Text style");
+        label.text = text;
+        label.fontSize = size;
+        label.enableAutoSizing = false;
+        label.color = k_Ink;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+    }
+    #endregion
+
+    #region Layout
+    // UI-Design rects are top-left based in a 1920x1080 reference; children of the full-screen hub canvas
+    static void Place(RectTransform rect, float x, float y, float w, float h)
+    {
+        Undo.RecordObject(rect, "Place");
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(x + w * 0.5f - k_RefWidth * 0.5f, k_RefHeight * 0.5f - (y + h * 0.5f));
+        rect.sizeDelta = new Vector2(w, h);
+    }
+
+    static void Stretch(RectTransform rect)
+    {
+        Undo.RecordObject(rect, "Stretch");
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+
+    static Transform Child(Transform parent, string name)
+    {
+        Transform child = parent.Find(name);
+        if (child == null)
+        {
+            Debug.LogWarning($"UiSkinBuilder: '{name}' not found under {parent.name}");
+        }
+        return child;
+    }
+
+    static GameObject FindHub(UIStateMain stateMain, UIState state)
+    {
+        SerializedProperty entries = new SerializedObject(stateMain).FindProperty("_entries");
+        for (int i = 0; i < entries.arraySize; i++)
+        {
+            SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+            if (entry.FindPropertyRelative("state").intValue == (int)state)
+            {
+                return entry.FindPropertyRelative("Hub").objectReferenceValue as GameObject;
+            }
+        }
+        return null;
+    }
+    #endregion
+}
