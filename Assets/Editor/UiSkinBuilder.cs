@@ -6,12 +6,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
-// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-04 Level Up, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
+// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-04 Level Up, UI-05 Pause, UI-06 Settings, UI-07 Game Over). Runs only from the menu or batch mode; every change is undoable and the
 // old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildHudBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildLevelUpBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildGameOverBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
@@ -38,6 +39,7 @@ public static class UiSkinBuilder
         { "star_master", Vector4.zero },
         { "card_upgrade", new Vector4(48, 48, 48, 48) },
         { "card_tape", Vector4.zero },
+        { "GameOver/ink_edge", Vector4.zero },
         { "MainMenu/paper_bg", Vector4.zero },
         { "MainMenu/menu_jungle_stage", Vector4.zero },
         { "MainMenu/ink_border", Vector4.zero },
@@ -108,6 +110,25 @@ public static class UiSkinBuilder
     {
         EditorSceneManager.OpenScene(k_ScenePath);
         BuildLevelUpScreen();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("INK PANIC/UI/Apply Skin to Game Over")]
+    static void BuildGameOverFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the Game Over screen in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildGameOverScreen();
+    }
+
+    public static void BuildGameOverBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        BuildGameOverScreen();
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();
     }
@@ -185,6 +206,22 @@ public static class UiSkinBuilder
         BuildLevelUp(hub, popUp);
         EditorSceneManager.MarkSceneDirty(hub.scene);
         Debug.Log("UiSkinBuilder: Level Up restyled");
+    }
+
+    static void BuildGameOverScreen()
+    {
+        ConfigureSprites();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        GameObject hub = stateMain != null ? FindHub(stateMain, UIState.GameOver) : null;
+        GameOver gameOver = Object.FindFirstObjectByType<GameOver>(FindObjectsInactive.Include);
+        if (hub == null || gameOver == null)
+        {
+            Debug.LogError("UiSkinBuilder: Game Over hub or GameOver not found");
+            return;
+        }
+        BuildGameOver(hub, gameOver);
+        EditorSceneManager.MarkSceneDirty(hub.scene);
+        Debug.Log("UiSkinBuilder: Game Over restyled");
     }
 
     #region Sprites
@@ -340,6 +377,55 @@ public static class UiSkinBuilder
         SetButton(back, "button_secondary", "BACK", 720, 770, 480, 80);
     }
     #endregion
+
+    // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home. HeroStage stays
+    // empty until the defeat Hero exists; the full stats, build row and submit status need new bindings.
+    static void BuildGameOver(GameObject hub, GameOver gameOver)
+    {
+        Transform root = hub.transform;
+        SerializedObject data = new SerializedObject(gameOver);
+        Button retry = (Button)data.FindProperty("_retry").objectReferenceValue;
+        Button home = (Button)data.FindProperty("_mainMenu").objectReferenceValue;
+
+        Transform frame = Child(root, "UI_BG");
+        if (frame != null)
+        {
+            Image image = frame.GetComponent<Image>();
+            Undo.RecordObject(image, "Ink frame");
+            image.sprite = LoadSprite("GameOver/ink_edge");
+            image.type = Image.Type.Simple;
+            image.color = Color.white;
+            image.raycastTarget = true;
+            Stretch((RectTransform)frame);
+            Undo.RecordObject(frame, "Ink frame order");
+            frame.SetSiblingIndex(0);
+        }
+        Image panel = EnsureImage(root, "Panel", 1, "panel_paper", Image.Type.Sliced);
+        Place(panel.rectTransform, 96, 64, 1728, 952);
+        SetTitle(Child(root, "GameOver_text"), "TOO MUCH INK!", 400, 96, 1120, 96);
+
+        SetButton(retry, "button_primary", "RETRY", 240, 880, 448, 96);
+        SetButton(home, "button_secondary", "HOME", 1232, 880, 448, 96);
+        EnsureComingSoonButton(root, home, "Scores", "SCORES", 736, 880, 448, 96);
+
+        // GameOver already writes "Wave {0}" into _waveText; the field was never assigned in the scene
+        TMP_Text wave = data.FindProperty("_waveText").objectReferenceValue as TMP_Text;
+        if (wave == null && retry != null)
+        {
+            wave = EnsureText(root, "WaveStat", retry);
+            Undo.RecordObject(gameOver, "Link wave text");
+            data.FindProperty("_waveText").objectReferenceValue = wave;
+            data.ApplyModifiedProperties();
+        }
+        if (wave != null)
+        {
+            // Empty until GameOver can read the wave: _spawnerStats lives in the runtime map prefab, so the scene
+            // cannot assign it and GameOver returns before writing (needs a code binding)
+            StyleText(wave, "", 48);
+            wave.alignment = TextAlignmentOptions.Left;
+            Place((RectTransform)wave.transform, 840, 224, 880, 70);
+        }
+    }
 
     // UI-04: Dim, Panel 120,100,1680,880, Title, three cards 192+520*i,300,496,580 (C04). The cards still show the
     // text written by UpgradeOption; the level line, category tag and icon need new bindings and come later.
