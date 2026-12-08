@@ -1,0 +1,689 @@
+fileFormatVersion: 2
+guid: 9acfc0307aebdbf0ca718d4c7e45e524
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -148855771032020406
+    second: ink_border_0
+  - first:
+      213: -1005659567022536644
+    second: ink_border_1
+  - first:
+      213: -3383075137761497369
+    second: ink_border_2
+  - first:
+      213: -1440531299240138439
+    second: ink_border_3
+  - first:
+      213: 6902708375677435233
+    second: ink_border_4
+  - first:
+      213: -95073153337484635
+    second: ink_border_5
+  - first:
+      213: -8383054527091474430
+    second: ink_border_6
+  - first:
+      213: -5476881517088807786
+    second: ink_border_7
+  - first:
+      213: 5617719995689586261
+    second: ink_border_8
+  - first:
+      213: -2477236256995688284
+    second: ink_border_9
+  - first:
+      213: -528051958842557561
+    second: ink_border_10
+  - first:
+      213: -1170069217609757664
+    second: ink_border_11
+  - first:
+      213: 7085530889370647488
+    second: ink_border_12
+  - first:
+      213: -8862951092945854534
+    second: ink_border_13
+  - first:
+      213: 1865668236961841201
+    second: ink_border_14
+  - first:
+      213: 3756976907597956215
+    second: ink_border_15
+  - first:
+      213: 6295056782898884392
+    second: ink_border_16
+  - first:
+      213: -2979426243614538238
+    second: ink_border_17
+  - first:
+      213: 6718881423904787517
+    second: ink_border_18
+  - first:
+      213: 6939716818951825300
+    second: ink_border_19
+  - first:
+      213: 2207400726712705744
+    second: ink_border_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ink_border_0
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 973
+        width: 172
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4a9ed407782fedf0800000000000000
+      internalID: -148855771032020406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_1
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 1002
+        width: 660
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3806a6b3fd2b02f0800000000000000
+      internalID: -1005659567022536644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_2
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 1028
+        width: 36
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ee25452617ec01d0800000000000000
+      internalID: -3383075137761497369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_3
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 1012
+        width: 41
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 939a5f46a64320ce0800000000000000
+      internalID: -1440531299240138439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_4
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 440
+        width: 929
+        height: 640
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16dfd5012b85bcf50800000000000000
+      internalID: 6902708375677435233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_5
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 935
+        width: 30
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aa94a3887b3eaef0800000000000000
+      internalID: -95073153337484635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_6
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 916
+        width: 24
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2008bfba25869ab80800000000000000
+      internalID: -8383054527091474430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_7
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 838
+        width: 21
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694e40927453ef3b0800000000000000
+      internalID: -5476881517088807786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_8
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 641
+        width: 34
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55ecfa6729626fd40800000000000000
+      internalID: 5617719995689586261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_9
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 486
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a0cd0dcfb61f9dd0800000000000000
+      internalID: -2477236256995688284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_10
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 420
+        width: 36
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78b7d3a8a8bfba8f0800000000000000
+      internalID: -528051958842557561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_11
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 372
+        width: 20
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02c40c1fe3413cfe0800000000000000
+      internalID: -1170069217609757664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_12
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 2
+        width: 1130
+        height: 434
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cbbef99dccd45260800000000000000
+      internalID: 7085530889370647488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_13
+      rect:
+        serializedVersion: 2
+        x: 1834
+        y: 415
+        width: 32
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abf5d4b50f8700580800000000000000
+      internalID: -8862951092945854534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_14
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 144
+        width: 36
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13007d4706f24e910800000000000000
+      internalID: 1865668236961841201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_15
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 192
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 774c8b69796732430800000000000000
+      internalID: 3756976907597956215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 170
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82fe9999ac88c5750800000000000000
+      internalID: 6295056782898884392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_17
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 28
+        width: 25
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20601eafd93f6a6d0800000000000000
+      internalID: -2979426243614538238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_18
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 13
+        width: 544
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3cc0df8e034e3d50800000000000000
+      internalID: 6718881423904787517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_19
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 39
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4976d6bbda3de4060800000000000000
+      internalID: 6939716818951825300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ink_border_20
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 23
+        width: 25
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d266a0044342ae10800000000000000
+      internalID: 2207400726712705744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ink_border_0: -148855771032020406
+      ink_border_1: -1005659567022536644
+      ink_border_10: -528051958842557561
+      ink_border_11: -1170069217609757664
+      ink_border_12: 7085530889370647488
+      ink_border_13: -8862951092945854534
+      ink_border_14: 1865668236961841201
+      ink_border_15: 3756976907597956215
+      ink_border_16: 6295056782898884392
+      ink_border_17: -2979426243614538238
+      ink_border_18: 6718881423904787517
+      ink_border_19: 6939716818951825300
+      ink_border_2: -3383075137761497369
+      ink_border_20: 2207400726712705744
+      ink_border_3: -1440531299240138439
+      ink_border_4: 6902708375677435233
+      ink_border_5: -95073153337484635
+      ink_border_6: -8383054527091474430
+      ink_border_7: -5476881517088807786
+      ink_border_8: 5617719995689586261
+      ink_border_9: -2477236256995688284
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -132,3 +132,7 @@ Output one asset.
 | A09 `slider_track` | `Assets/06Art/UI/Common/slider_track.png` | giữa | L/R 12 | Đã duyệt | Settings |
 | A09 `slider_fill` | `Assets/06Art/UI/Common/slider_fill.png` | giữa | L/R 12 | Đã duyệt | Settings |
 | A09 `slider_thumb` | `Assets/06Art/UI/Common/slider_thumb.png` | giữa | – | Đã duyệt | Settings |
+| A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
+| A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
+| A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |
+| A03 `logo_ink_panic` | `Assets/06Art/UI/MainMenu/logo_ink_panic.png` | giữa | – | Đã duyệt | Main Menu |

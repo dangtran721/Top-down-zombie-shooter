@@ -5,14 +5,15 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Editor-only tool: applies the Scribble Splash skin to the existing Pause and Settings panels of NewScene
-// (docs/UI-Design.md UI-05, UI-06). Runs only from the menu or batch mode; every change is undoable and the
+// Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
+// (docs/UI-Design.md UI-01 Main Menu, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
 // old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
-    const string k_SpriteDir = "Assets/06Art/UI/Common/";
+    const string k_SpriteDir = "Assets/06Art/UI/";
     const float k_RefWidth = 1920f;
     const float k_RefHeight = 1080f;
 
@@ -28,6 +29,10 @@ public static class UiSkinBuilder
         { "slider_track", new Vector4(12, 0, 12, 0) },
         { "slider_fill", new Vector4(12, 0, 12, 0) },
         { "slider_thumb", Vector4.zero },
+        { "MainMenu/paper_bg", Vector4.zero },
+        { "MainMenu/menu_jungle_stage", Vector4.zero },
+        { "MainMenu/ink_border", Vector4.zero },
+        { "MainMenu/logo_ink_panic", Vector4.zero },
     };
 
     [MenuItem("INK PANIC/UI/Apply Skin to Pause and Settings")]
@@ -39,6 +44,25 @@ public static class UiSkinBuilder
             return;
         }
         Build();
+    }
+
+    [MenuItem("INK PANIC/UI/Apply Skin to Main Menu")]
+    static void BuildMainMenuFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the Main Menu in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildMainMenuScreen();
+    }
+
+    public static void BuildMainMenuBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        BuildMainMenuScreen();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
     }
 
     public static void BuildPauseAndSettingsBatch()
@@ -71,12 +95,27 @@ public static class UiSkinBuilder
         Debug.Log("UiSkinBuilder: Pause and Settings restyled");
     }
 
+    static void BuildMainMenuScreen()
+    {
+        ConfigureSprites();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        GameObject hub = stateMain != null ? FindHub(stateMain, UIState.MainMenu) : null;
+        if (hub == null)
+        {
+            Debug.LogError("UiSkinBuilder: Main Menu hub not found in UIStateMain entries");
+            return;
+        }
+        BuildMainMenu(hub);
+        EditorSceneManager.MarkSceneDirty(hub.scene);
+        Debug.Log("UiSkinBuilder: Main Menu restyled");
+    }
+
     #region Sprites
     static void ConfigureSprites()
     {
         foreach (KeyValuePair<string, Vector4> pair in k_Borders)
         {
-            string path = k_SpriteDir + pair.Key + ".png";
+            string path = SpritePath(pair.Key);
             if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
             {
                 Debug.LogError($"UiSkinBuilder: missing sprite {path}");
@@ -94,11 +133,70 @@ public static class UiSkinBuilder
 
     static Sprite LoadSprite(string name)
     {
-        return AssetDatabase.LoadAssetAtPath<Sprite>(k_SpriteDir + name + ".png");
+        return AssetDatabase.LoadAssetAtPath<Sprite>(SpritePath(name));
+    }
+
+    // Names without a folder are the shared components in Common
+    static string SpritePath(string name)
+    {
+        return k_SpriteDir + (name.Contains("/") ? name : "Common/" + name) + ".png";
     }
     #endregion
 
     #region Screens
+    // UI-01: paper background, jungle stage in the HeroStage area, ink border, logo, Play and Settings, controls line.
+    // No Quit on web (GDD D15); the Leaderboard button waits for its UIState (UI-Design §3.2), so no dead button yet.
+    static void BuildMainMenu(GameObject hub)
+    {
+        Transform root = hub.transform;
+        MainMenu menu = Object.FindFirstObjectByType<MainMenu>(FindObjectsInactive.Include);
+        SerializedObject menuData = new SerializedObject(menu);
+        Button start = (Button)menuData.FindProperty("_start").objectReferenceValue;
+        Button settings = (Button)menuData.FindProperty("_settings").objectReferenceValue;
+
+        Transform background = Child(root, "UI_BG");
+        if (background != null)
+        {
+            Image image = background.GetComponent<Image>();
+            Undo.RecordObject(image, "Menu background");
+            image.sprite = LoadSprite("MainMenu/paper_bg");
+            image.type = Image.Type.Simple;
+            image.color = Color.white;
+            Stretch((RectTransform)background);
+        }
+        foreach (string old in new[] { "LEFT", "TOP_LEFT", "BOTTOM_RIGHT", "TOP", "Quit" })
+        {
+            Transform target = Child(root, old);
+            if (target != null)
+            {
+                Undo.RecordObject(target.gameObject, "Hide old menu object");
+                target.gameObject.SetActive(false);
+            }
+        }
+
+        // Square jungle art centered in the HeroStage rect 920,120,900,810
+        Image stage = EnsureImage(root, "JungleStage", 1, "MainMenu/menu_jungle_stage");
+        Place(stage.rectTransform, 965, 120, 810, 810);
+        Image border = EnsureImage(root, "InkBorder", 2, "MainMenu/ink_border");
+        Stretch(border.rectTransform);
+        border.raycastTarget = false;
+        Image logo = EnsureImage(root, "Logo", 3, "MainMenu/logo_ink_panic");
+        logo.preserveAspect = true;
+        Place(logo.rectTransform, 96, 100, 780, 260);
+
+        SetButton(start, "button_primary", "PLAY", 160, 420, 640, 112);
+        SetButton(settings, "button_secondary", "SETTINGS", 160, 680, 640, 96);
+
+        TMP_Text controls = EnsureText(root, "Controls", start);
+        if (controls != null)
+        {
+            StyleText(controls, "WASD move  ·  Mouse aim, hold left click to shoot  ·  E dash  ·  Esc pause", 28);
+            controls.alignment = TextAlignmentOptions.Left;
+            Place((RectTransform)controls.transform, 96, 950, 800, 64);
+        }
+    }
+
+
     // UI-05: Dim, Panel 600,220,720,640, Title, Resume (primary), Settings and Main Menu (secondary)
     static void BuildPause(GameObject hub)
     {
@@ -165,6 +263,53 @@ public static class UiSkinBuilder
     #endregion
 
     #region Elements
+    // Reuses the child if it exists so the tool can run again without duplicating objects
+    static Image EnsureImage(Transform parent, string name, int siblingIndex, string sprite)
+    {
+        Transform existing = parent.Find(name);
+        GameObject target;
+        if (existing != null)
+        {
+            target = existing.gameObject;
+        }
+        else
+        {
+            target = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            Undo.RegisterCreatedObjectUndo(target, "Create " + name);
+            target.transform.SetParent(parent, false);
+            target.layer = parent.gameObject.layer;
+        }
+        Undo.RecordObject(target.transform, "Order " + name);
+        target.transform.SetSiblingIndex(siblingIndex);
+        Image image = target.GetComponent<Image>();
+        Undo.RecordObject(image, "Image " + name);
+        image.sprite = LoadSprite(sprite);
+        image.type = Image.Type.Simple;
+        image.color = Color.white;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    // New text objects copy an existing label so they use the scene's TMP font asset
+    static TMP_Text EnsureText(Transform parent, string name, Button labelSource)
+    {
+        Transform existing = parent.Find(name);
+        if (existing != null)
+        {
+            return existing.GetComponent<TMP_Text>();
+        }
+        TMP_Text source = labelSource.GetComponentInChildren<TMP_Text>(true);
+        if (source == null)
+        {
+            return null;
+        }
+        GameObject copy = Object.Instantiate(source.gameObject, parent);
+        copy.name = name;
+        Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
+        copy.transform.SetAsLastSibling();
+        return copy.GetComponent<TMP_Text>();
+    }
+
     static void SetDim(Transform target)
     {
         if (target == null)
