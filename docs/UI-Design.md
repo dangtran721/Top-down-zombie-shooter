@@ -255,7 +255,7 @@ Rect con là local, origin top-left của component. Scale theo bounds của com
 | C08 | Input | khung, TMP input padding 16, caret, viền lỗi | normal / focus / invalid |
 | C09 | Star panel 376×144 | star icon 0,8,96,96; progress bar 108,16,252,48; số sao ở giữa thanh; active timer 108,80,252,48 | accumulating / active / refreshed / ended; fill + tween |
 | C10 | Dash 176×200 | radial ring 0,0,176,176; icon hai bình 32,32,112,112; label 0,176,176,24 | ready / cooldown; radial + fill nước có mask; không có nhiên liệu |
-| C11 | Slider row 720×104 | label 0,0,480,40; value 560,0,160,40; track 0,52,720,24; thumb 48×48 | normal / drag / focus; procedural |
+| C11 | Slider row 720×104 | label 0,0,480,40; value 560,0,160,40; track 0,52,720,24; thumb 48×48 | normal / drag / focus; sprite + tween |
 | C12 | Status | icon 48×48 bên trái, text phần còn lại; nút Retry riêng | loading / success / error / rejected / empty |
 | C13 | Tab | nhãn giấy ở giữa, gạch chân nguệch ngoạc khi chọn | selected / normal / disabled |
 | C14 | Leaderboard row 1568×52 | rank x0 w120; name x144 w600; wave x768 w200; time x992 w240; build x1256 w312; text canh giữa theo chiều dọc | normal / recent / hover; top 3 có huy chương |

@@ -11,6 +11,8 @@ Nguồn dùng chung cho Asset Production Agent (sinh asset) và UI Assembly Agen
 - Không bake text động, số, bóng (nếu bóng animate riêng), hay object không liên quan.
 - Dùng ảnh scribble đã có làm reference hình, không chỉ mô tả bằng chữ.
 - Không sinh file rig bằng model ảnh; sinh từng phần rời rồi rig tay.
+- Art là asset tĩnh đã import (Base Technical Design v1.5, `ARCH-UI` 7.2): game không tạo art lúc chạy, kể cả fallback khi thiếu asset. Hậu xử lý ảnh (crop, resize, alpha, padding, căn 9-slice) không cần hỏi; tạo artwork bằng code, kể cả bake offline, phải được user duyệt trước. Chuyển động, particle, shader effect trên sprite theo Base Animation Design (`ANIM-*`); dùng shader hoặc procedural thay artwork tĩnh phải xin duyệt.
+- Prompt gen ghi đủ: tên file, đường dẫn đích, kích thước px, nền trong suốt, border 9-slice nếu có, style.
 - Đích trong Unity (đề xuất): `Assets/06Art/UI/`, `Assets/06Art/Characters/`, `Assets/06Art/World/`, `Assets/06Art/VFX/`. Thư mục chưa tạo.
 
 Trạng thái:
@@ -37,7 +39,7 @@ Nguồn có sẵn:
 | A06 | `button_primary`, `button_secondary`, `card_upgrade`, `card_map`, `tab`, `selected_circle`, `lock` | nút 512×128; thẻ 512×640; tab 512×128; vòng 512²; khóa 128² | static + tween | New | Thay nút Pixel UI, `2D Gore UI/Button_*` (Obsolete) |
 | A07 | `slot_weapon`, `slot_sticker`, `slot_empty`, `badge_level`, `powered_outline` | 256² mỗi cái; badge 128² | static + tween | New | |
 | A08 | `bar_frame`, `bar_fill_hp`, `bar_fill_exp`, `bar_fill_star`, `radial_frame`, `jetpack_empty`, `jetpack_fill`, `star_icon` | bar 512×64; radial / jetpack / star 256² | static + mask / fill | New | Thay `2D Gore UI/Gauge_*`, `ZombieShooter/Sprites/Objects&Tiles/UI.png` (Obsolete) |
-| A09 | `input_frame`, `slider_track`, `slider_fill`, `slider_thumb` | input 512×96; track / fill 512×32; thumb 128² | static + procedural | New | |
+| A09 | `input_frame`, `slider_track`, `slider_fill`, `slider_thumb` | input 512×96; track / fill 512×32; thumb 128² | static + tween | New | |
 | A10 | `crosshair`, `back`, `close`, `rank_gold`, `rank_silver`, `rank_bronze`, `row_bg`, `separator` | icon 128²; row / separator 512×64 | static | New | Crosshair thay `ZombieShooter/Sprites/Character/crosshair.png` (Obsolete) |
 | A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
 | A12 | `water_splash`, `ink_splash`, `starburst`, `ink_edge`, `banner_ink`, `banner_water`, `scribble_stamp` | hiệu ứng 512²; edge 1920×1080; banner 1024×256 | sprite / particle | New | Particle có thể mượn hệ thống của `JMO Assets/Cartoon FX Remaster` với texture mới (audit trước) |
@@ -91,10 +93,10 @@ Chưa có trong đặc tả UI v1.1; thêm để Asset Production Agent có mộ
 | G06 | Đạn nước, hiệu ứng từng Sub Weapon | Sprite / particle | New | Thay đạn `Bullets_20x30_v1`, `Sprites - Lasers Bullets` (Obsolete khi thay) |
 | G07 | Vật cản theo theme (cây, đá, tàn tích, tường) | Static | Modify | Từ concept trong Art Atlas |
 | G08 | Item: sao, hồi máu | Static + tween | New | |
-| G09 | Water Jet (dash), giọt rỉ khi thua | Particle / procedural | New | |
+| G09 | Water Jet (dash), giọt rỉ khi thua | Particle dùng sprite giọt nước tĩnh | New | |
 | G10 | Boss Gate: base, swirl, warning, emergence | Sprite / animation | New (đề xuất) | GDD `SPW-7`; `docs/Map-Art-Spec/03` |
 | G11 | VFX quái trồi lên (Emerging) | Sprite / particle | New (đề xuất) | GDD `SPW-6`; `docs/Enemy-Art-Spec/06` |
-| G12 | Telegraph skill boss (tròn, đường, quạt, tròn nhắm) | Shape / mask, gen hoặc procedural | Pending | Chờ skill boss (P30) |
+| G12 | Telegraph skill boss (tròn, đường, quạt, tròn nhắm) | Shape / mask tĩnh: gen AI; tạo bằng code (kể cả bake offline) phải xin duyệt | Pending | Chờ skill boss (P30) |
 | G13 | Bóng quái, boss | Static | New (đề xuất) | |
 | G14 | Ink Stain (nhỏ, vừa, lớn) | Static | New (đề xuất) | `docs/Map-Art-Spec/02` |
 | G15 | Ground tile, patch theo map | Static, tileable | New (đề xuất) | `docs/Map-Art-Spec/04`, `05` |
@@ -116,6 +118,7 @@ Palette [tokens]. Silhouette readable at [display size]. [layers/state/pivot req
 No text/numbers unless logo, no clean vector, no glossy/3D, no extra objects, no baked UI layout.
 Output one asset.
 ```
+- Kèm theo prompt: đường dẫn đích trong Unity và border 9-slice (px) nếu asset co giãn.
 - Sprite sheet animation: ghi số frame / lưới, ô bằng nhau, pivot cố định, không nhãn, mô tả từng pose.
 - Hero modular: tư thế trung tính, tỉ lệ nhất quán, khớp chồng lên nhau, biểu cảm và vòi jetpack tách riêng; không bake tia nước.
 - Agent sinh prompt không tự quyết rig cuối, không ghi đã kiểm chứng runtime.

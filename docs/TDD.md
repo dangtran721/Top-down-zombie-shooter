@@ -1,6 +1,6 @@
 # TDD – INK PANIC! (Top-down Zombie Shooter)
 
-Viết theo: Base Technical Design – Unity v1.4 và Base Performance – Unity v1.1 (mốc tham chiếu, không phải khóa).
+Viết theo: Base Technical Design – Unity v1.5, Base Performance – Unity v1.1 và Base Animation Design v0.1 (Draft) (mốc tham chiếu, không phải khóa).
 Đọc theo: `docs/GDD.md` **v2.4 Draft** (R4: Hybrid Spawning `SPW-5..7`; R5: Quality D17). Luật gameplay nằm ở GDD; TDD chỉ trỏ ID. Hợp đồng dữ liệu cho UI: `docs/UI-Contract.md`. Layout UI: `docs/UI-Design.md`; hình ảnh: `docs/Art-Direction.md`.
 Quyết định riêng đã chốt ở đây ưu tiên hơn base; mọi quy tắc không ghi ở đây là theo base mới nhất.
 Số đo, kết quả test và build ghi ở `docs/Project Status.md`, không ghi ở đây.
@@ -317,6 +317,7 @@ Smoke test tự động (có từ 2026-12-07): `Assets/Editor/SmokeTest.cs`, ch�
 | 2026-12-05 | Common Monster authoring bằng Spine, chạy Spine runtime hoặc baked Sprite từ cùng rig; Hero, Boss luôn Spine | `PERF-*`, `ANIM-LOD` (Base Animation Draft) | Một nguồn asset, hai mức chi phí cho 300 quái trên WebGL | Sau benchmark Batch 12 |
 | 2026-12-05 | Quality Low / High do người chơi chọn, không tự đổi theo FPS | — | Hành vi dễ đoán; tránh đổi backend giữa trận | Khi benchmark cho thấy máy thấp không chơi được ở mặc định |
 | 2026-12-06 | Upgrade Pool đọc thuộc tính từ `WeaponDefinition.Upgrades`, không phụ thuộc cách chiến đấu của từng vũ khí; cả 6 Sub Weapon vào pool, W05 / W06 tạm chạy cơ chế cũ (Orbiting Blade, Bomb) | `ARCH-DATA` | User duyệt Batch 05: pool tách khỏi implementation chiến đấu; W05 / W06 đổi theo GDD v2.5 ở batch Weapon riêng | Khi chốt P47, P48 |
+| 2026-12-08 | Hình placeholder tạo lúc chạy (`Placeholder`: `Sprite.Create`, `new Texture2D` cho Sub Weapon, vụ nổ, tia sét, vật cản của `MapRuntime`) là nợ, không còn là quyết định chấp nhận (dòng 2026-12-04 về Build) | `ARCH-UI` 7.2 (C-004) | Base v1.5: game không tạo art lúc chạy, kể cả fallback khi thiếu asset; giữ code cũ tới khi có asset để gameplay vẫn chạy | Chạm vũ khí hoặc map nào thì chuyển phần đó sang prefab + sprite tĩnh trước |
 | 2026-12-06 | Chống chọn hai lần đặt ở `LevelUpController` (áp một lần mỗi lượt hiện, khóa click 0,4 s sau khi hiện), không ở view | `ARCH-UI` | UI chỉ hiển thị và gửi lựa chọn; mọi view sau này được bảo vệ như nhau | Khi popup mới có animation dài hơn 0,4 s |
 | 2026-12-06 | Thẻ Tome hiện tổng mức tăng của chính Tome (ví dụ +10% → +20%), không hiện stat cuối | — | Tome áp lên nhiều vũ khí hoặc lên player; một con số chung dễ đọc, không cần biết vũ khí nào tương thích | Khi UI Design cần hiện stat cuối |
 | 2026-12-06 | Sát thương chạm theo hồi nhịp riêng của từng quái, kiểm tra khoảng cách trong `Update`, không dùng `OnTriggerStay2D` | `PERF-HOTPATH` | Đúng P08 (a): không cần chồng collider; một phép so bình phương khoảng cách mỗi quái mỗi frame, không cấp phát; vào ra tầm liên tục không được đánh thêm | Khi số đo 300 quái cho thấy cần gom kiểm tra |

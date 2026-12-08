@@ -128,6 +128,7 @@ Known issues kỹ thuật (chi tiết TDD mục 8):
 | Vũ khí phụ gọi FX `Blood` mỗi lần trúng (Aura trúng nhiều địch mỗi nhịp) | Thấp | Mở, chưa đo |
 | Nhịp đánh dưới 1/(8 × FPS) bị giới hạn kỹ thuật (TDD 5-TICK) | Thấp | Ghi nhận; log cảnh báo khi chạm |
 | Rủi ro bất tử gần liên tục khi Dash Tome cấp cao (P25, user chấp nhận tạm) | Thấp | Theo dõi khi playtest |
+| Hình Sub Weapon, vụ nổ, tia sét, vật cản tạo lúc chạy trong `Placeholder` (`Sprite.Create`, `new Texture2D`): nợ theo luật art C-004 (TDD Decision Log 2026-12-08) | Trung bình | Mở; chuyển sang prefab + sprite tĩnh khi chạm từng vũ khí, map. Asset Module 10 đã cắt ở `~/Personal/INK-PANIC-Art/_cut/`, chưa import |
 
 ## 4. Bàn giao và việc tiếp theo
 Không còn Pending thiết kế chặn phần lõi (P46 Provisional không chặn code). Ownership đã giải quyết (2026-12-06): user giao 17 file sửa dở cho Gameplay vì là logic; đã review, Compile Passed, đã commit. `CMB-2`, Batch 06, Batch 07b bước 4 và 6 không còn bị chặn. Blocker còn lại: Play Mode cần user chạy Unity; scene cần user sửa trong Inspector (xóa nút Quit ở Main Menu; xóa dòng `_entries` state 6 của `UIStateMain`; thêm nút Settings cho Pause và text wave cho Game Over nếu muốn dùng ngay, code đã bỏ qua khi ô trống).

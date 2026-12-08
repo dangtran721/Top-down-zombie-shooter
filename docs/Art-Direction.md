@@ -69,15 +69,16 @@ Sticker (Tome) là sticker dán trong vở; hình icon ở `docs/Asset-Manifest.
 
 ## 7. VFX và animation
 Không mặc định Spine cho mọi thứ. Gameplay state và timing không phụ thuộc animation backend (GDD Constraints).
+Chọn cách làm chuyển động và VFX theo Base Animation Design v0.1 (`ANIM-USAGE`, Draft). Particle, procedural, shader chỉ là chuyển động / hiệu ứng trên sprite tĩnh; không thay artwork tĩnh khi chưa được duyệt (`ARCH-UI` 7.2).
 
 | Đối tượng | Cách làm | Ghi chú |
 | --- | --- | --- |
 | Hero body | Spine candidate | Pilot một Hero trước, theo cổng quyết định ở `docs/Spine-Standard.md`; Main Menu, gameplay, Game Over dùng chung rig nếu tương thích |
 | Water Gun | Sprite attachment | |
 | Water Jetpack | Sprite attachment + bone | |
-| Water Jet (dash) | Particle / procedural | |
+| Water Jet (dash) | Particle (sprite giọt nước tĩnh) | |
 | Ink Stain trên Hero | Sprite attachment | |
-| Dizzy Stars | Procedural | |
+| Dizzy Stars | Sprite tĩnh + procedural animation | |
 | UI component | Sprite + tween | Không Spine |
 | Ink Melt | Sprite animation / shader / hybrid candidate | Độc lập lifecycle gameplay (pool) |
 | Ink River | Layered sprite + shader | |
