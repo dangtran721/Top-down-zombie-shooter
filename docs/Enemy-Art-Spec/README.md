@@ -1,7 +1,7 @@
 # Enemy & Boss Art Spec – INK PANIC!
 
 Phiên bản: v0.1 (user giao 2026-12-06) · Phụ lục của UI Production Spec v0.4, không thay thế. Theo GDD v2.5 (R7: `ENM-5`, `ENM-7`, `BOS-1`, `BOS-4`), `docs/Art-Direction.md` v1.0, `docs/Asset-Manifest.md` v1.0.
-Trạng thái: **Queued** (tài liệu đã chuẩn bị, chưa viết prompt, chưa gen). Làm sau khi xong các module UI hoặc khi user yêu cầu.
+Trạng thái: **Active** – Module 01 Archetype Pilot có prompt (2026-12-08), chưa gen.
 
 ## Phạm vi
 - Soạn prompt gen asset production cho quái thường, boss, animation và VFX của quái. Không làm gameplay logic, không code.
@@ -50,15 +50,15 @@ Gói ngoài repo `~/Personal/JustSurvive_Art/02_Characters/`:
 | `Boss/Crayon Worm Enemy Sprite Sheet-2.png` | B06 Sand Worm |
 | `Boss/Eye Lord Animation Sprite Sheet-5.png` | B08 The Watcher (Future) |
 | `Boss/King Slime Crayon Animation Sheet-3.png`, `Lime Slime Animation Sprite Sheet-2.png` | Dungeon Ink Slime / B09 (Future) |
-| `Hero/Chibi Worker Animation Sprite Sheet.png` | So tỉ lệ với Hero (Hero Water Kid chưa duyệt, A14 Pending) |
+| `Hero/Chibi Worker Animation Sprite Sheet.png` | Reference Hero chính thức (Character Lock); dùng để so tỉ lệ |
 
 Trong Unity: prefab `Assets/01Prefaps/Enemy/Zombie(new)`, `ZombieHard`, `BossZombie` dùng sprite zombie cũ (Obsolete khi G03, G04 thay, `docs/Asset-Manifest.md` mục 3).
 
 ## Mâu thuẫn với tài liệu hiện hành
 | ID | Vấn đề | Đề xuất (chưa duyệt) | Chặn |
 | --- | --- | --- | --- |
-| EA1 | Spec 00 dùng outline nâu đậm và palette pack (#302c28, #f5edd9…); UI dùng token `outline` #302630 (`docs/UI-Design.md` 2.1, U04 chưa khóa) | Chốt một màu outline chung khi duyệt pilot quái, áp cho cả UI | Pilot 01 |
-| EA2 | So tỉ lệ với Hero nhưng Hero Water Kid chưa có bản duyệt (A14 Pending) | Pilot so với sheet Hero cũ (chỉ lấy tỉ lệ chibi); so lại khi Hero chốt | Pilot 01 |
+| EA1 | Spec 00 dùng outline nâu đậm và palette pack (#302c28, #f5edd9…); UI dùng token `outline` #302630 (`docs/UI-Design.md` 2.1, U04 chưa khóa) | Đề xuất (chờ duyệt ở pilot): quái dùng `#302630` như UI, VFX, Pickup; Hero giữ nâu `#2F1F0F` theo Character Lock để tách Hero khỏi quái | Pilot 01 |
+| EA2 | (Đã xử lý 2026-12-08) Hero khóa theo reference Chibi Worker (`docs/Hero-Art-Spec/00`) | So tỉ lệ quái với sheet Chibi Worker; Hero dùng Hero-Art-Spec, không dùng sheet này làm sprite | – |
 | EA3 | Spawn Puddle, Boss Gate có ở cả module 06 và `docs/Map-Art-Spec/03` | Hình vũng, cổng (base, swirl, warning) thuộc Map spec; module 06 chỉ làm VFX trồi lên, Ink Melt, hit, telegraph | 06 |
 | EA4 | Thanh HP quái compact 64×8 (module 06) và component C07 của UI | Dùng lại C07 và asset bar của UI Module 01, không gen riêng | 06 |
 | EA5 | Hook Emerging, banner boss chết ở UI-Contract mục 7 vẫn là "Kế hoạch"; `BossGateWarning` đã có | Asset gen được, gắn vào game chờ contract | 06 |
@@ -66,4 +66,4 @@ Trong Unity: prefab `Assets/01Prefaps/Enemy/Zombie(new)`, `ZombieHard`, `BossZom
 ## Theo dõi
 | Batch | Trạng thái | Ghi chú |
 | --- | --- | --- |
-| 01 Pilot | Chưa làm | |
+| 01 Pilot | Prompt xong, chưa gen | Audit: 3 sheet cũ là Modify (thiếu chất mực sống, Heavy thấp hơn Normal) |
