@@ -45,6 +45,7 @@ Nguồn:
 | R9 | Hero Design (user chốt 2026-12-08): Hero là Water Kid, ngoại hình theo ảnh đã duyệt; Main Weapon luôn là Water Gun, là trang bị hình ảnh tách khỏi thân; Jetpack hai bình nước sau lưng phục vụ dash, lực đẩy nước, không nhiên liệu; Water Bubble hiện đúng lúc Hero bất tử; thua thì ngồi bệt, mắt xoáy, lấm mực, chóng mặt, Jetpack rỉ nước; Jetpack chỉ là trang bị hình ảnh, không có hệ thống trang bị; gameplay không phụ thuộc animation | 2026-12-08 |
 | R10 | Pickup Visual Identity (user chốt 2026-12-08): Sao dùng hình S02 Star Sticker, item hồi máu dùng hình H03 Bandage; chỉ đổi hình ảnh, mọi luật Pickup giữ nguyên; S02, H03 là mã thiết kế hình ảnh, không phải ID gameplay | 2026-12-08 |
 | R11 | Combat VFX & Enemy Death Presentation (user chốt 2026-12-08): hướng Combat VFX là Playful Scribble Splash, vẫn trong Childlike Scribble Cartoon; quái chết mặc định Melt Down + Ink Pop, bị hạ bởi vũ khí gôm tẩy (W02 Eraser, W05 Erasing Hand) thì Erase Away; chỉ là hình ảnh, không đổi luật chiến đấu | 2026-12-08 |
+| R12 | Game Feel Direction (user chốt 2026-12-08): GF01 Bouncy & Punchy, GF02 Responsive Movement, GF03 Selective Camera Shake, GF04 Selective Local Visual Hitstop, GF05 Destruction Satisfaction, GF06 Dash Feedback, GF07 Feedback Stacking; chỉ là presentation, không đổi luật gameplay | 2026-12-08 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -417,7 +418,15 @@ Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị 
 - Cách chạy animation (Spine runtime hay baked Sprite), LOD, culling và Quality không đổi di chuyển, va chạm, sát thương, Warning, Emerging (R5). Chi tiết kỹ thuật ở TDD.
 - Không suy ra mechanic từ concept art.
 - Không đánh đổi khả năng đọc gameplay để thêm chi tiết hình ảnh.
-- Game feel đề xuất (chưa chốt, chuyển sang `docs/Art-Direction.md` khi tạo): muzzle flash nét vẽ, comic hit, squash & stretch, vệt tốc độ khi knockback, afterimage khi dash, bụi scribble, mực khi quái chết, highlight Star Power, banner cảnh báo boss, sticker lên cấp.
+- Game feel (R12, GF01 Bouncy & Punchy): Hero nhẹ, linh hoạt, có độ nảy; đòn đánh phản hồi dứt khoát; trong Childlike Scribble Cartoon và Playful Scribble Splash. Luật presentation, áp cho mọi feedback:
+  - Điều khiển phản hồi tức thì theo luật hiện hành; không thêm tăng tốc / giảm tốc thật chỉ để tạo cảm giác. Anticipation, follow-through, bounce, quán tính chỉ là hình ảnh và không làm chậm hành động gameplay (GF02).
+  - Camera rung chỉ cho sự kiện đủ mạnh, có giới hạn cường độ và cộng dồn; không rung theo từng viên đạn hay mỗi quái chết (GF03).
+  - Hitstop chỉ giữ hoặc làm chậm phản ứng hình ảnh của đối tượng được chọn; không dừng mô phỏng, AI, va chạm, xử lý sát thương, hồi chiêu, đồng hồ wave, input; không đổi `Time.timeScale` cho hitstop thông thường (GF04, P62).
+  - Quái chết theo hiệu ứng đã chốt (R11); không rung hay zoom camera cho mọi lần quái chết (GF05).
+  - Dash có hai tia nước từ Jetpack, kéo giãn hình, nét tốc độ nguệch ngoạc, afterimage nhẹ; luật dash giữ nguyên (`PLY-1`, `PLY-2`) (GF06).
+  - Feedback cộng dồn có giới hạn, ưu tiên sự kiện quan trọng; feedback trang trí không được che thông tin gameplay quan trọng (ví dụ HP, cảnh báo boss, Water Bubble) (GF07).
+  - Squash & stretch, giật súng chỉ là hình ảnh: không đổi collider, không đẩy Hero lùi. Rung, zoom camera, biến dạng hình không đổi việc nhắm mục tiêu hay phát hiện trúng.
+  - Thông số (biên độ, thời lượng, độ ưu tiên) thuộc Game-Feel-Spec / TDD, không ghi ở GDD.
 
 ### Related Specifications
 | Tài liệu | Nội dung | Trạng thái |
@@ -493,6 +502,7 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P59 | Trung bình | MAP, SPW | Khoảng cách tối thiểu giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero khi đặt layout (khác khoảng cách lúc spawn B49) | Hiện code placeholder chừa bán kính 4 unit quanh điểm xuất phát, không có vật cản trong sông; cổng phải ở ô tự do, tới được. Chưa duyệt | `MAP-2`, `SPW-5`, `SPW-7` | 2026-12-06 | |
 | P60 | Thấp | CMB, VFX | Nhiều đòn từ nhiều vũ khí trúng cùng lúc làm địch chết: vũ khí nào là "kết liễu" để chọn hiệu ứng chết (Erase Away hay mặc định) | Chưa có hướng thử. Hiện code: đòn được xử lý trước làm HP về 0 gây chết, các đòn sau bị bỏ qua (`CMB`, chết một lần); thứ tự xử lý trong cùng frame không được quy định; đòn chưa mang thông tin vũ khí | Hiệu ứng chết theo vũ khí (R11) | 2026-12-08 | |
 | P61 | Thấp | BOS, VFX | Boss chết dùng chung hiệu ứng Melt Down + Ink Pop / Erase Away như quái thường hay có hiệu ứng riêng | Chưa có hướng thử | Hiệu ứng chết boss | 2026-12-08 | |
+| P62 | Thấp | VFX, FLW | Có sự kiện nào được phép dừng toàn bộ gameplay ngắn (hitstop toàn cục) không, ví dụ boss chết, Star Power bắt đầu; GF04 chỉ nói không dừng mặc định | Chưa có hướng thử; hiện không có hitstop toàn cục | GF04 (R12) | 2026-12-08 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
