@@ -141,6 +141,10 @@ Output one asset.
 | A06 `card_upgrade` | `Assets/06Art/UI/Common/card_upgrade.png` | giữa | 48 mọi cạnh | Đã duyệt | Level Up thẻ (2026-12-08) |
 | A06 `card_tape` | `Assets/06Art/UI/Common/card_tape.png` | giữa | – | Đã duyệt | Level Up, băng dính trên thẻ |
 | A12 `ink_edge` | `Assets/06Art/UI/GameOver/ink_edge.png` | giữa | – | Đã duyệt | Game Over khung mực (2026-12-09) |
+| A06, A07, A08, A09, A10, A11 (phần còn lại) | `Assets/06Art/UI/Common/*.png` (slot, badge, viền Powered, radial, jetpack, wave_wax, input, tab, vòng khoanh, check, row, separator, huy chương, status, back, close, lock, card_map, lock_overlay, tooltip, panel_shadow, crosshair) | giữa | Theo `k_Borders` trong `Assets/Editor/UiSkinBuilder.cs` (input 24/20, tab 48/40, row và separator L/R 24, card_map và tooltip 48, panel_shadow 160) | Đã duyệt | Import 2026-12-09, chờ binding |
+| A15, A16 | `Assets/06Art/UI/Icons/Weapon/weapon_icon_W00..W06.png`, `Icons/Sticker/sticker_icon_T01..T12.png` | giữa | – | Đã duyệt | Import 2026-12-09, chờ binding slot |
+| Atlas UI | `Assets/06Art/UI/UI_Common.spriteatlasv2` (Common + Icons; không gồm ảnh toàn màn) | – | Không xoay, không tight packing, padding 4; sprite nguồn trong Common, Icons để không nén | – | Sprite Atlas V2 (project đã bật sẵn); chưa đo draw call |
+| Material chữ tạm | `Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat` | – | – | Tạm tới khi có font Mali (U03) | Bản sao material LiberationSans bỏ viền xanh của UI cũ |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |
