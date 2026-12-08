@@ -164,6 +164,7 @@ public static class SmokeTest
         yield return SlotFullChecks();
         yield return PauseChecks(ui);
         yield return StarPowerChecks();
+        yield return ErasingHandChecks();
         yield return ContactDamageChecks();
         yield return SpawnChecks();
         yield return BossChecks();
@@ -296,6 +297,90 @@ public static class SmokeTest
             "A refill does not stack the boost");
         yield return Game(star.DurationSeconds + 0.5f);
         Check(!star.IsPowered && !main.IsPowered, "Star Power ends after its duration");
+    }
+
+    // E2. W05 Erasing Hand: data, sticker links, powered values, unique targets, hands on targets (GDD R14)
+    static IEnumerator ErasingHandChecks()
+    {
+        WeaponDefinition definition = WeaponCatalog.FindSub(WeaponKind.ErasingHand);
+        HashSet<StatType> upgrades = new();
+        foreach (UpgradeAttribute upgrade in definition.Upgrades) upgrades.Add(upgrade.Stat);
+        StatType[] expectedUpgrades =
+        {
+            StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.TargetRange,
+        };
+        Check(upgrades.SetEquals(expectedUpgrades),
+            "W05 upgrades are Damage, Attack Speed, Projectile Count, Targeting Range");
+        Check(definition.IsCompatible(StatType.Damage) && definition.IsCompatible(StatType.AttackSpeed)
+            && definition.IsCompatible(StatType.ProjectileCount) && definition.IsCompatible(StatType.Area)
+            && !definition.IsCompatible(StatType.Knockback) && !definition.IsCompatible(StatType.ProjectileSpeed),
+            "W05 takes stickers T01, T02, T03, T05 but not T04, T06");
+
+        WeaponRuntime bare = new(definition, null);
+        Check(bare.GetProjectileCount() == 1 && Mathf.Approximately(bare.Get(StatType.Damage), 25f)
+            && Mathf.Approximately(bare.Get(StatType.TargetRange), 4f) && Mathf.Approximately(bare.GetInterval(), 2f),
+            "W05 base values: 1 hand, 25 damage, 4 range, 2 s");
+        bare.SetPowered(true);
+        Check(bare.GetProjectileCount() == 3 && Mathf.Approximately(bare.Get(StatType.Damage), 37.5f),
+            $"Super Erasing Hand: +2 hands, damage x1.5 ({bare.GetProjectileCount()}, {bare.Get(StatType.Damage)})");
+
+        PlayerStats stats = PlayerStats.Active;
+        WeaponRuntime withTomes = new(definition, stats);
+        float rangeBefore = withTomes.Get(StatType.TargetRange);
+        stats.AddPercent(StatType.Area, 0.5f);
+        float rangeAfter = withTomes.Get(StatType.TargetRange);
+        stats.AddPercent(StatType.Area, -0.5f);
+        Check(rangeAfter > rangeBefore + 0.01f,
+            $"The Area sticker raises W05 Targeting Range ({rangeBefore} -> {rangeAfter})");
+
+        Transform hero = PlayerBuild.Active.transform;
+        yield return Until(() => ActiveEnemies().Count >= 2, 15);
+        List<EnemyController> held = ActiveEnemies().GetRange(0, Math.Min(2, ActiveEnemies().Count));
+        foreach (EnemyController enemy in held)
+        {
+            if (enemy.TryGetComponent(out DamageReceiverControl health)) SetField(health, "_currentHeal", 1e9f);
+        }
+        WeaponRuntime runtime = new(definition, null);
+        runtime.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+        runtime.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+        GameObject holder = new("SmokeErasingHand");
+        ErasingHandWeapon weapon = holder.AddComponent<ErasingHandWeapon>();
+        for (int i = 0; i < held.Count; i++)
+        {
+            held[i].transform.position = hero.position + new Vector3(1.2f * (i + 1), 0.5f, 0f);
+        }
+        weapon.Init(runtime, hero);
+        yield return null;
+        List<DamageReceiverControl> inRange = new();
+        EnemyRegistry.CollectInRange(hero.position, runtime.Get(StatType.TargetRange), inRange);
+        List<ErasingHand> hands = new();
+        foreach (ErasingHand hand in UnityEngine.Object.FindObjectsByType<ErasingHand>(FindObjectsSortMode.None))
+        {
+            if (hand.isActiveAndEnabled) hands.Add(hand);
+        }
+        HashSet<DamageReceiverControl> targets = new();
+        bool onTarget = true;
+        foreach (ErasingHand hand in hands)
+        {
+            DamageReceiverControl target = GetField<DamageReceiverControl>(hand, "_target");
+            if (target != null) targets.Add(target);
+            if (target == null || Vector2.Distance(hand.transform.position, target.transform.position) > 0.05f)
+            {
+                onTarget = false;
+            }
+        }
+        int expected = Mathf.Min(3, inRange.Count);
+        Check(hands.Count == expected, $"W05 sends min(hands, targets in range) hands ({hands.Count} / {expected})");
+        Check(targets.Count == hands.Count, $"W05 hands pick different targets ({targets.Count} targets)");
+        Check(onTarget, "W05 hands sit on their targets");
+        yield return Game(definition.ImpactDelay + 0.15f);
+        int stillActive = 0;
+        foreach (ErasingHand hand in hands)
+        {
+            if (hand.isActiveAndEnabled) stillActive++;
+        }
+        Check(stillActive == 0, $"W05 hands disappear after impact ({stillActive} left)");
+        UnityEngine.Object.Destroy(holder);
     }
 
     // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)

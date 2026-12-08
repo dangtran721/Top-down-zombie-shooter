@@ -106,8 +106,8 @@ public class PlayerBuild : MonoBehaviour
                 return typeof(MagicAuraWeapon);
             case WeaponKind.Lightning:
                 return typeof(LightningWeapon);
-            case WeaponKind.OrbitingBlade:
-                return typeof(OrbitingBladeWeapon);
+            case WeaponKind.ErasingHand:
+                return typeof(ErasingHandWeapon);
             case WeaponKind.Bomb:
                 return typeof(BombWeapon);
             default:
@@ -117,14 +117,14 @@ public class PlayerBuild : MonoBehaviour
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     // Test keys that skip the level-up popup and the star count:
-    // F1–F3 add Boomerang / Fireball / Aura, Shift + F1–F3 add Lightning / Orbiting Blade / Bomb,
+    // F1–F3 add Boomerang / Fireball / Aura, Shift + F1–F3 add Lightning / Erasing Hand / Bomb,
     // F4 upgrades a random attribute of a random weapon, F5 adds or upgrades a random Tome,
     // F6 triggers Star Power as if enough stars were picked up (again while powered refills the time)
     void Update()
     {
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         if (Input.GetKeyDown(KeyCode.F1)) this.DebugAddSub(shift ? WeaponKind.Lightning : WeaponKind.Boomerang);
-        if (Input.GetKeyDown(KeyCode.F2)) this.DebugAddSub(shift ? WeaponKind.OrbitingBlade : WeaponKind.Fireball);
+        if (Input.GetKeyDown(KeyCode.F2)) this.DebugAddSub(shift ? WeaponKind.ErasingHand : WeaponKind.Fireball);
         if (Input.GetKeyDown(KeyCode.F3)) this.DebugAddSub(shift ? WeaponKind.Bomb : WeaponKind.MagicAura);
         if (Input.GetKeyDown(KeyCode.F4)) this.DebugUpgradeWeapon();
         if (Input.GetKeyDown(KeyCode.F5)) this.DebugTome();

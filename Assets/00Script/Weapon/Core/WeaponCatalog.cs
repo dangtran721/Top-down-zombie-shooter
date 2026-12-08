@@ -145,32 +145,30 @@ public static class WeaponCatalog
             .WithTargetRange(7f)
             .WithPowered(new UpgradeAttribute(StatType.ChainCount, 2f, false));
 
-        // Nhịp gốc là Hit Cooldown của mỗi địch; Attack Speed rút ngắn nó (GDD P40 Provisional).
-        // Area là bán kính quỹ đạo, Projectile Count là số lưỡi
-        // Display name follows GDD R6; behaviour stays Orbiting Blade until the weapon batch (P47)
-        WeaponDefinition blade = WeaponDefinition.Create("W05", "Erasing Hand", WeaponKind.OrbitingBlade, 0.5f,
+        // W05 Erasing Hand (GDD R14, B54 trial values): Projectile Count is the number of hands, Targeting Range is
+        // an upgradable stat and the Area tome (T05) raises it; no knockback, damage once at impact
+        WeaponDefinition hand = WeaponDefinition.Create("W05", "Erasing Hand", WeaponKind.ErasingHand, 2f,
             StatType.AttackSpeed,
             new[]
             {
-                new StatValue(StatType.Damage, 15f),
-                new StatValue(StatType.ProjectileCount, 2f),
-                new StatValue(StatType.Area, 1.6f),
-                new StatValue(StatType.RotationSpeed, 180f),
-                new StatValue(StatType.Knockback, 1f),
+                new StatValue(StatType.Damage, 25f),
+                new StatValue(StatType.ProjectileCount, 1f),
             },
             new[]
             {
-                new UpgradeAttribute(StatType.Damage, 5f, false),
+                new UpgradeAttribute(StatType.Damage, 10f, false),
                 new UpgradeAttribute(StatType.AttackSpeed, 0.1f, true),
                 new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
-                new UpgradeAttribute(StatType.Area, 0.1f, true),
-                new UpgradeAttribute(StatType.RotationSpeed, 0.1f, true),
-                new UpgradeAttribute(StatType.Knockback, 0.5f, false),
+                new UpgradeAttribute(StatType.TargetRange, 0.1f, true),
             },
-            false, new Color(0.85f, 0.85f, 0.9f), "Blades circle around you.")
+            false, new Color(0.95f, 0.75f, 0.8f), "Hands with erasers rub out random enemies nearby.")
+            .WithTargetRange(4f)
+            .WithImpactDelay(0.2f)
+            .WithAreaTomeStat(StatType.TargetRange)
+            .WithPoweredVisualScale(1.5f)
             .WithPowered(
-                new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
-                new UpgradeAttribute(StatType.RotationSpeed, 0.5f, true));
+                new UpgradeAttribute(StatType.ProjectileCount, 2f, false),
+                new UpgradeAttribute(StatType.Damage, 0.5f, true));
 
         // Projectile Count là số bom mỗi lượt, Area là bán kính nổ
         // Display name follows GDD R6; behaviour stays Bomb until the weapon batch (P48)
@@ -196,6 +194,6 @@ public static class WeaponCatalog
             false, new Color(0.25f, 0.25f, 0.25f), "Drops bombs that explode after a short fuse.")
             .WithPowered(new UpgradeAttribute(StatType.ExplosionCount, 1f, false));
 
-        _subWeapons = new[] { boomerang, fireball, aura, lightning, blade, bomb };
+        _subWeapons = new[] { boomerang, fireball, aura, lightning, hand, bomb };
     }
 }

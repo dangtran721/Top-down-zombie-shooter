@@ -9,7 +9,7 @@ public enum WeaponKind
     Fireball = 2,
     MagicAura = 3,
     Lightning = 4,
-    OrbitingBlade = 5,
+    ErasingHand = 5,
     Bomb = 6
 }
 
@@ -66,6 +66,11 @@ public class WeaponDefinition : ScriptableObject
     [SerializeField] float _poweredVisualScale = 1f;
     [Tooltip("Main Weapon: nhịp giữa hai viên trong một lượt (GDD WPN-9, B47)")]
     [SerializeField] float _shotInterval = 0.05f;
+    [Tooltip("Seconds from a hit appearing to its damage (W05 wind-up, GDD B54)")]
+    [Min(0f)]
+    [SerializeField] float _impactDelay;
+    [Tooltip("Weapon stat that the Area tome (T05) raises; Area unless the weapon says otherwise (W05: TargetRange)")]
+    [SerializeField] StatType _areaTomeStat = StatType.Area;
     [SerializeField] Color _placeholderColor = Color.white;
     [TextArea]
     [SerializeField] string _description;
@@ -83,6 +88,7 @@ public class WeaponDefinition : ScriptableObject
     public bool BlockedByObstacles => _blockedByObstacles;
     public Color PlaceholderColor => _placeholderColor;
     public string Description => _description;
+    public float ImpactDelay => _impactDelay;
 
     public float GetBase(StatType stat)
     {
@@ -90,13 +96,20 @@ public class WeaponDefinition : ScriptableObject
         {
             if (_baseStats[i].Stat == stat) return _baseStats[i].Value;
         }
-        return 0f;
+        return stat == StatType.TargetRange ? _targetRange : 0f;
+    }
+
+    // Player stat whose tome modifiers feed this weapon stat (GDD TOM-3; W05: T05 Area raises Targeting Range)
+    public StatType GetTomeSource(StatType stat)
+    {
+        return _areaTomeStat != StatType.Area && stat == _areaTomeStat ? StatType.Area : stat;
     }
 
     // Vũ khí chịu Tome của stat này khi có stat gốc hoặc thuộc tính nâng cấp đó (GDD P23 Provisional)
     public bool IsCompatible(StatType stat)
     {
         if (stat == _rateStat) return true;
+        if (stat == StatType.Area && _areaTomeStat != StatType.Area) return true;
         for (int i = 0; i < _baseStats.Length; i++)
         {
             if (_baseStats[i].Stat == stat) return true;
@@ -149,6 +162,18 @@ public class WeaponDefinition : ScriptableObject
     public WeaponDefinition WithShotInterval(float seconds)
     {
         _shotInterval = seconds;
+        return this;
+    }
+
+    public WeaponDefinition WithImpactDelay(float seconds)
+    {
+        _impactDelay = seconds;
+        return this;
+    }
+
+    public WeaponDefinition WithAreaTomeStat(StatType stat)
+    {
+        _areaTomeStat = stat;
         return this;
     }
 }

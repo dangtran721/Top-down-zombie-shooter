@@ -19,6 +19,19 @@ public static class EnemyRegistry
         _enemies.Remove(enemy);
     }
 
+    // Every living enemy within range, in registry order (W05 picks random targets from it)
+    public static void CollectInRange(Vector2 origin, float range, List<DamageReceiverControl> results)
+    {
+        results.Clear();
+        float rangeSqr = range * range;
+        for (int i = 0; i < _enemies.Count; i++)
+        {
+            DamageReceiverControl enemy = _enemies[i];
+            if (enemy == null || enemy.Hp <= 0) continue;
+            if (((Vector2)enemy.transform.position - origin).sqrMagnitude <= rangeSqr) results.Add(enemy);
+        }
+    }
+
     public static DamageReceiverControl FindNearest(Vector2 origin, float range)
     {
         DamageReceiverControl nearest = null;

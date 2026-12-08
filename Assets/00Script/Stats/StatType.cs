@@ -21,5 +21,7 @@ public enum StatType
     ChainRange = 16,
     ExplosionCount = 17,
     RotationSpeed = 18,
-    FuseDuration = 19
+    FuseDuration = 19,
+    // Targeting Range as an upgradable stat (W05 Erasing Hand, GDD R14); base from WeaponDefinition.TargetRange
+    TargetRange = 20
 }
