@@ -99,13 +99,13 @@ Giữ `UIStateMain` và scene hiện có. Tên hierarchy là baseline, không b�
 ### 3.2 Ánh xạ màn ↔ `UIState` hiện có
 | Màn | `UIState` | Ghi chú |
 | --- | --- | --- |
-| UI-01 Main Menu | `MainMenu` (0) | |
-| UI-02 Map Selection | `Start01` (1) | |
-| UI-03 HUD | `InGameHub` (3) | HUD hiện theo `UIManager._hudStates` |
-| UI-04 Level Up | `LevelPopUp` (8) | |
-| UI-05 Pause | `Paused` (2) | |
-| UI-06 Settings | `Settings` (4) | Back = `UIStateMain.Back()` (D16) |
-| UI-07 Game Over | `GameOver` (7) | |
+| UI-01 Main Menu | `MainMenu` (0) | Skin mới (2026-12-08); Scores = Coming soon tới khi có UI-08 |
+| UI-02 Map Selection | `Start01` (1) | Skin tạm (2026-12-09): nền giấy, tiêu đề, dropdown, Start, Back; chờ `book_open`, thẻ map, ô tên |
+| UI-03 HUD | `InGameHub` (3) | HUD hiện theo `UIManager._hudStates`; skin mới cho EXP, HP, wave, sao (2026-12-08) |
+| UI-04 Level Up | `LevelPopUp` (8) | Skin mới (2026-12-08) |
+| UI-05 Pause | `Paused` (2) | Skin mới (2026-12-08) |
+| UI-06 Settings | `Settings` (4) | Back = `UIStateMain.Back()` (D16); skin mới, Quality = Coming soon |
+| UI-07 Game Over | `GameOver` (7) | Skin mới (2026-12-09); Scores = Coming soon |
 | UI-08 Leaderboard | chưa có | Cần thêm state; số 5, 6 đang bỏ trống |
 | UI-09 Build Detail | chưa có | Modal trên Leaderboard; Back một cấp cần stack hoặc state riêng (mục 10, U07) |
 
@@ -164,7 +164,7 @@ Modal; gameplay dừng theo `LVL-2`, `FLW`. 3 thẻ (1–3 theo P36), chọn đ�
 |---|---|---|---|
 | Dim | 0,0,1920,1080 | S | A04 dim |
 | Panel | 120,100,1680,880 | C | C03 paper |
-| Title | 480,132,960,88 | TC | TMP |
+| Title | 480,150,960,88 | C | TMP (dời 18 px khỏi mép giấy của sprite panel; neo C cùng panel) |
 | Level | 720,224,480,48 | TC | TMP |
 | Card[i] | 192+520*i,300,496,580 (i=0..2) | C | C04 upgrade card |
 
@@ -181,14 +181,15 @@ Modal dạng giấy nhớ. Resume, Settings, Main Menu (bỏ lượt, không g�
 | MainMenu | 720,630,480,96 | C | C02 |
 
 ### UI-06 Settings
-Back về màn đã mở Settings; mở từ Pause thì gameplay vẫn dừng (D16). Chỉ Master, Music, SFX theo GDD, không thêm cài đặt khác.
+Back về màn đã mở Settings; mở từ Pause thì gameplay vẫn dừng (D16). Master, Music, SFX; Quality (GDD D17) hiện ở trạng thái Coming soon (§2.3) tới khi code Batch 12 có, không thêm cài đặt khác.
 
 | ID | Rect x,y,w,h | Anchor | Asset / content |
 |---|---|---|---|
-| Panel | 480,180,960,720 | C | C03 |
-| Title | 600,224,720,80 | C | TMP |
-| SliderRow[i] | 600,350+132*i,720,104 (i=0..2) | C | C11 slider |
-| Back | 720,770,480,80 | C | C02 |
+| Panel | 480,150,960,780 | C | C03 |
+| Title | 600,205,720,80 | C | TMP |
+| SliderRow[i] | 600,300+120*i,720,104 (i=0..2) | C | C11 slider |
+| Quality | 720,670,480,80 | C | C02 disabled + tag COMING SOON (§2.3) |
+| Back | 720,790,480,80 | C | C02 |
 
 ### UI-07 Game Over (Run Summary)
 Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nước. Gameplay kết thúc, chụp kết quả và gửi ngay theo `FLW-3`; animation không quyết định gì. Tiêu đề "TOO MUCH INK!" là copy baseline. Hiện hạng nếu có; trạng thái gửi: đang gửi / đã gửi / lỗi + Gửi lại / Rejected (Rejected không có Gửi lại, `LDB-7`). Retry: cùng map, cùng tên. Scores: giữ kết quả khi quay lại. Home: bỏ kết quả chưa gửi (`LDB-6`).
@@ -197,7 +198,7 @@ Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nư�
 |---|---|---|---|
 | InkFrame | 0,0,1920,1080 | S | A12 ink overlay |
 | Panel | 96,64,1728,952 | C | C03 |
-| Title | 400,96,1120,96 | TC | TMP |
+| Title | 400,120,1120,96 | C | TMP (dời 24 px khỏi mép giấy của sprite panel; neo C cùng panel) |
 | HeroStage | 144,224,640,480 | C | A14 Hero defeat |
 | Stats | 840,224,880,280 | C | 4 dòng Wave / Time / Kills / Level, cao 70 |
 | Rank | 840,520,880,64 | C | TMP, tùy có |
@@ -205,9 +206,9 @@ Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nư�
 | BuildRow | 840,656,880,88 | C | 7 C06 slot rộng 88, gap 16; thêm 16 giữa hai nhóm |
 | SubmitStatus | 840,764,560,72 | C | C12 status |
 | Resubmit | 1424,764,296,72 | C | C02, chỉ khi `NetworkError` |
-| Retry | 240,880,448,96 | BC | C01 |
-| Scores | 736,880,448,96 | BC | C02 |
-| Home | 1232,880,448,96 | BC | C02 |
+| Retry | 240,880,448,96 | C | C01 (neo C cùng panel) |
+| Scores | 736,880,448,96 | C | C02 Coming soon (neo C cùng panel) |
+| Home | 1232,880,448,96 | C | C02 (neo C cùng panel) |
 
 ### UI-08 Leaderboard
 Top 10 theo map: hạng, tên, wave, thời gian, build. Không tự sắp xếp hay xếp hạng; dữ liệu từ contract. Hạng của lượt vừa rồi nếu có. Loading / Empty / NetworkError + Retry thay phần thân bảng. Back về màn đã mở (bảng `FLW`).
@@ -358,7 +359,7 @@ Mức: Cao chặn dựng màn; Trung bình cần chốt trước khi dựng màn
 
 | ID | Mức | Vấn đề | Đề xuất (chưa duyệt) | Chặn |
 | --- | --- | --- | --- | --- |
-| U01 | Trung bình | GDD "UI chức năng" ghi minimap "đề xuất, không bắt buộc" (F04); scene hiện có minimap; layout HUD v1.1 không có ô minimap | Bỏ minimap ở HUD mới, giữ F04 là Future | UI-03 |
+| U01 | Trung bình | (Đã xử lý 2026-12-08) Minimap UI đã tắt ở HUD mới; F04 giữ là Future | – | – |
 | U02 | Thấp | EXP đặt y = 24, nằm trong safe margin 48 | Giữ (thanh mỏng, mép trên); hoặc dời xuống 48 và đẩy HUD trái xuống 24 | UI-03 |
 | U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | TMP Font Asset và tích hợp Unity: Pending Validation | Mọi màn |
 | U04 | Trung bình | Palette chưa so với art reference (pack v1.0 dùng ink #302c28, paper #f5edd9...) | So trong pilot rồi khóa | Mọi màn |
@@ -367,5 +368,5 @@ Mức: Cao chặn dựng màn; Trung bình cần chốt trước khi dựng màn
 | U07 | Trung bình | `UIStateMain.Back()` chỉ nhớ một cấp; Leaderboard mở từ Game Over rồi Build Detail rồi Back cần hai cấp | Build Detail là modal con của Leaderboard, không phải state | UI-08, UI-09 |
 | U08 | Trung bình | Dự án chưa có thư viện tween; tween phải chạy unscaled | Tween nhỏ tự viết hoặc DOTween (cần user duyệt package) | Motion |
 | U09 | Thấp | `DisplayName` trong `WeaponCatalog`, `TomeCatalog` còn tên cũ (Pistol, Fireball...) | Đổi chuỗi hiển thị trong code ở batch UI sau (Gameplay Agent sở hữu file) | Thẻ, slot, tooltip |
-| U10 | Trung bình | 9-slice border chưa có | Ghi vào manifest sau khi xem asset | C03, C01 |
-| U11 | Thấp | Safe frame 16:9 + match 0.5: khi đã có safe frame thì match ít tác dụng | Chốt khi thử 4 tỉ lệ | Responsive |
+| U10 | Trung bình | (Đã xử lý 2026-12-09) Border 9-slice đã ghi ở `docs/Asset-Manifest.md` §5 và trong `UiSkinBuilder` | – | – |
+| U11 | Thấp | (Confirmed 2026-12-09) CanvasScaler mọi canvas UI: Scale With Screen Size 1920×1080, **Expand** (layout luôn nằm trong màn, màn rộng / cao chỉ thêm khoảng trống); phần tử neo theo cột Anchor. Kiểm bằng `UiScreenshots` ở 16:9, 16:10, 4:3, 21:9 | Safe area thiết bị riêng: xét khi có nền tảng cần | – |

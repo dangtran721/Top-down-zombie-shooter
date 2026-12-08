@@ -2,28 +2,37 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.U2D;
 using UnityEngine.UI;
 
 // Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
-// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-04 Level Up, UI-05 Pause, UI-06 Settings, UI-07 Game Over). Runs only from the menu or batch mode; every change is undoable and the
+// (docs/UI-Design.md UI-01 Main Menu, UI-02 Map Selection, UI-03 HUD, UI-04 Level Up, UI-05 Pause,
+// UI-06 Settings, UI-07 Game Over). Runs only from the menu or batch mode; every change is undoable and the
 // old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildHudBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildLevelUpBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildGameOverBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildAllBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
     const string k_SpriteDir = "Assets/06Art/UI/";
+    const string k_AtlasPath = "Assets/06Art/UI/UI_Common.spriteatlasv2";
+    // Interim text material until the Mali font assets exist (U03): the default LiberationSans material carries a
+    // thick green outline from the old UI, which turns ink-colored text green
+    const string k_InkMaterialPath = "Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat";
     const float k_RefWidth = 1920f;
     const float k_RefHeight = 1080f;
 
     static readonly Color k_Ink = new Color32(0x30, 0x26, 0x30, 0xFF);
     static readonly Color k_Dim = new Color32(0x30, 0x26, 0x30, 0x8C);
 
-    // Sprite border (left, bottom, right, top) in source pixels; zero means not sliced (docs/Asset-Manifest.md §0)
+    // Sprite border (left, bottom, right, top) in source pixels for sliced sprites (docs/Asset-Manifest.md §0).
+    // Every other texture under k_SpriteDir is imported as a plain sprite with no border.
     static readonly Dictionary<string, Vector4> k_Borders = new()
     {
         { "panel_paper", new Vector4(160, 160, 160, 160) },
@@ -39,6 +48,14 @@ public static class UiSkinBuilder
         { "star_master", Vector4.zero },
         { "card_upgrade", new Vector4(48, 48, 48, 48) },
         { "card_tape", Vector4.zero },
+        { "input_frame", new Vector4(24, 20, 24, 20) },
+        { "tab", new Vector4(48, 40, 48, 40) },
+        { "row_bg", new Vector4(24, 0, 24, 0) },
+        { "row_highlight", new Vector4(24, 0, 24, 0) },
+        { "separator", new Vector4(24, 0, 24, 0) },
+        { "card_map", new Vector4(48, 48, 48, 48) },
+        { "tooltip_paper", new Vector4(48, 48, 48, 48) },
+        { "panel_shadow", new Vector4(160, 160, 160, 160) },
         { "GameOver/ink_edge", Vector4.zero },
         { "MainMenu/paper_bg", Vector4.zero },
         { "MainMenu/menu_jungle_stage", Vector4.zero },
@@ -163,6 +180,89 @@ public static class UiSkinBuilder
         Debug.Log("UiSkinBuilder: Pause and Settings restyled");
     }
 
+    [MenuItem("INK PANIC/UI/Apply Skin to Map Selection")]
+    static void BuildMapSelectionFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the Map Selection screen in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildMapSelectionScreen();
+    }
+
+    // Runs every screen in order; each step reuses what earlier runs created
+    public static void BuildAllBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        Build();
+        ConfigureScalers();
+        BuildMainMenuScreen();
+        BuildMapSelectionScreen();
+        BuildHudScreen();
+        BuildLevelUpScreen();
+        BuildGameOverScreen();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+    }
+
+    // U11 (user 2026-12-09): every UI canvas scales with the screen in Expand mode, so the 1920x1080 layout always
+    // fits; wider or taller screens only add empty margin instead of cropping (21:9 was cut at match = 0)
+    static void ConfigureScalers()
+    {
+        List<GameObject> roots = new List<GameObject>();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        if (stateMain != null)
+        {
+            SerializedProperty entries = new SerializedObject(stateMain).FindProperty("_entries");
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                GameObject hub = entries.GetArrayElementAtIndex(i).FindPropertyRelative("Hub").objectReferenceValue as GameObject;
+                if (hub != null && !roots.Contains(hub))
+                {
+                    roots.Add(hub);
+                }
+            }
+        }
+        UIManager manager = Object.FindFirstObjectByType<UIManager>(FindObjectsInactive.Include);
+        GameObject hud = manager != null
+            ? new SerializedObject(manager).FindProperty("_canVasHUB").objectReferenceValue as GameObject
+            : null;
+        if (hud != null && !roots.Contains(hud))
+        {
+            roots.Add(hud);
+        }
+        foreach (GameObject root in roots)
+        {
+            CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+            if (scaler == null)
+            {
+                continue;
+            }
+            Undo.RecordObject(scaler, "Canvas scaler");
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(k_RefWidth, k_RefHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+        }
+        Debug.Log($"UiSkinBuilder: {roots.Count} canvases set to Expand");
+    }
+
+    static void BuildMapSelectionScreen()
+    {
+        ConfigureSprites();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        GameObject hub = stateMain != null ? FindHub(stateMain, UIState.Start01) : null;
+        Start01 start01 = Object.FindFirstObjectByType<Start01>(FindObjectsInactive.Include);
+        if (hub == null || start01 == null)
+        {
+            Debug.LogError("UiSkinBuilder: Map Selection hub or Start01 not found");
+            return;
+        }
+        BuildMapSelection(hub, start01);
+        EditorSceneManager.MarkSceneDirty(hub.scene);
+        Debug.Log("UiSkinBuilder: Map Selection restyled");
+    }
+
     static void BuildMainMenuScreen()
     {
         ConfigureSprites();
@@ -227,12 +327,33 @@ public static class UiSkinBuilder
     #region Sprites
     static void ConfigureSprites()
     {
-        foreach (KeyValuePair<string, Vector4> pair in k_Borders)
+        foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { k_SpriteDir.TrimEnd('/') }))
         {
-            string path = SpritePath(pair.Key);
+            string path = AssetDatabase.GUIDToAssetPath(guid);
             if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
             {
-                Debug.LogError($"UiSkinBuilder: missing sprite {path}");
+                continue;
+            }
+            string key = path.Substring(k_SpriteDir.Length, path.Length - k_SpriteDir.Length - 4);
+            if (key.StartsWith("Common/"))
+            {
+                key = key.Substring("Common/".Length);
+            }
+            Vector4 border = k_Borders.TryGetValue(key, out Vector4 value) ? value : Vector4.zero;
+            // Sprites packed into the atlas stay uncompressed; the atlas applies its own compression
+            bool isPacked = path.StartsWith(k_SpriteDir + "Common/") || path.StartsWith(k_SpriteDir + "Icons/");
+            TextureImporterCompression compression = isPacked
+                ? TextureImporterCompression.Uncompressed
+                : TextureImporterCompression.Compressed;
+            bool isConfigured = importer.textureType == TextureImporterType.Sprite
+                && importer.spriteImportMode == SpriteImportMode.Single
+                && Mathf.Approximately(importer.spritePixelsPerUnit, 100f)
+                && !importer.mipmapEnabled
+                && importer.alphaIsTransparency
+                && importer.spriteBorder == border
+                && importer.textureCompression == compression;
+            if (isConfigured)
+            {
                 continue;
             }
             importer.textureType = TextureImporterType.Sprite;
@@ -240,7 +361,38 @@ public static class UiSkinBuilder
             importer.spritePixelsPerUnit = 100;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
-            importer.spriteBorder = pair.Value;
+            importer.spriteBorder = border;
+            importer.textureCompression = compression;
+            importer.SaveAndReimport();
+        }
+        EnsureAtlas();
+    }
+
+    // One atlas for the small shared UI sprites and icons (PERF-ATLAS). Full-screen art (MainMenu, GameOver
+    // folders) stays out so the atlas does not grow to fit 1920x1080 images. No rotation or tight packing, so
+    // 9-slice borders keep working.
+    static void EnsureAtlas()
+    {
+        if (AssetDatabase.LoadAssetAtPath<Object>(k_AtlasPath) != null)
+        {
+            return;
+        }
+        SpriteAtlasAsset atlas = new SpriteAtlasAsset();
+        atlas.Add(new[]
+        {
+            AssetDatabase.LoadAssetAtPath<Object>(k_SpriteDir + "Common"),
+            AssetDatabase.LoadAssetAtPath<Object>(k_SpriteDir + "Icons"),
+        });
+        SpriteAtlasAsset.Save(atlas, k_AtlasPath);
+        AssetDatabase.ImportAsset(k_AtlasPath);
+        if (AssetImporter.GetAtPath(k_AtlasPath) is SpriteAtlasImporter importer)
+        {
+            importer.packingSettings = new SpriteAtlasPackingSettings
+            {
+                enableRotation = false,
+                enableTightPacking = false,
+                padding = 4,
+            };
             importer.SaveAndReimport();
         }
     }
@@ -291,24 +443,25 @@ public static class UiSkinBuilder
 
         // Square jungle art centered in the HeroStage rect 920,120,900,810
         Image stage = EnsureImage(root, "JungleStage", 1, "MainMenu/menu_jungle_stage");
-        Place(stage.rectTransform, 965, 120, 810, 810);
+        Place(stage.rectTransform, 965, 120, 810, 810, "TR");
         Image border = EnsureImage(root, "InkBorder", 2, "MainMenu/ink_border");
         Stretch(border.rectTransform);
         border.raycastTarget = false;
         Image logo = EnsureImage(root, "Logo", 3, "MainMenu/logo_ink_panic");
         logo.preserveAspect = true;
-        Place(logo.rectTransform, 96, 100, 780, 260);
+        Place(logo.rectTransform, 96, 100, 780, 260, "TL");
 
-        SetButton(start, "button_primary", "PLAY", 160, 420, 640, 112);
-        SetButton(settings, "button_secondary", "SETTINGS", 160, 680, 640, 96);
-        EnsureComingSoonButton(root, settings, "Scores", "SCORES", 160, 560, 640, 96);
+        SetButton(start, "button_primary", "PLAY", 160, 420, 640, 112, "TL");
+        SetButton(settings, "button_secondary", "SETTINGS", 160, 680, 640, 96, "TL");
+        EnsureComingSoonButton(root, settings, "Scores", "SCORES", 160, 560, 640, 96, "TL");
 
         TMP_Text controls = EnsureText(root, "Controls", start);
         if (controls != null)
         {
-            StyleText(controls, "WASD move  ·  Mouse aim, hold left click to shoot  ·  E dash  ·  Esc pause", 28);
+            StyleText(controls, "WASD move  ·  Mouse aim, hold left click to shoot  ·  E dash  ·  Esc pause", 22);
             controls.alignment = TextAlignmentOptions.Left;
-            Place((RectTransform)controls.transform, 96, 950, 800, 64);
+            controls.enableWordWrapping = false;
+            Place((RectTransform)controls.transform, 96, 950, 800, 64, "BL");
         }
     }
 
@@ -347,7 +500,8 @@ public static class UiSkinBuilder
         SetButton(mainMenu, "button_secondary", "MAIN MENU", 720, 630, 480, 96);
     }
 
-    // UI-06: Panel 480,180,960,720, Title, three slider rows 600,350+132*i,720,104, Back (secondary)
+    // UI-06 with the Quality row of GDD D17 (code planned, Batch 12) shown as Coming soon: Panel 480,150,960,780,
+    // Title, three slider rows 600,300+120*i,720,104, Quality 720,670,480,80, Back 720,790,480,80
     static void BuildSettings(GameObject hub)
     {
         Transform root = hub.transform;
@@ -356,27 +510,139 @@ public static class UiSkinBuilder
 
         SetDim(Child(root, "UI_BG"));
         Transform panel = Child(root, "UI_BG (1)");
-        SetPanel(panel, 480, 180, 960, 720);
+        SetPanel(panel, 480, 150, 960, 780);
         Transform oldInner = Child(panel, "UI_BG (2)");
         if (oldInner != null)
         {
             Undo.RecordObject(oldInner.gameObject, "Hide old settings frame");
             oldInner.gameObject.SetActive(false);
         }
-        SetTitle(Child(root, "Settings"), "SETTINGS", 600, 224, 720, 80);
+        SetTitle(Child(root, "Settings"), "SETTINGS", 600, 205, 720, 80);
 
         string[] fields = { "_masterSD", "_musicSD", "_sfxSD" };
         string[] labels = { "MASTER", "MUSIC", "SFX" };
         for (int i = 0; i < fields.Length; i++)
         {
             Slider slider = (Slider)data.FindProperty(fields[i]).objectReferenceValue;
-            SetSliderRow(slider, labels[i], 600, 350 + 132 * i);
+            SetSliderRow(slider, labels[i], 600, 300 + 120 * i);
         }
 
         Button back = (Button)data.FindProperty("_back").objectReferenceValue;
-        SetButton(back, "button_secondary", "BACK", 720, 770, 480, 80);
+        SetButton(back, "button_secondary", "BACK", 720, 790, 480, 80);
+        EnsureComingSoonButton(root, back, "Quality", "QUALITY", 720, 670, 480, 80);
     }
     #endregion
+
+    // UI-02 without the new art: paper background, title, map dropdown (Start01 logic unchanged; Dungeon keeps its
+    // "(Coming soon)" suffix), Start, Back. The notebook (book_open), map cards and name input come later.
+    static void BuildMapSelection(GameObject hub, Start01 start01)
+    {
+        Transform root = hub.transform;
+        SerializedObject data = new SerializedObject(start01);
+        Button start = (Button)data.FindProperty("_start").objectReferenceValue;
+        Button back = (Button)data.FindProperty("_back").objectReferenceValue;
+        TMP_Dropdown dropdown = (TMP_Dropdown)data.FindProperty("_dropdown").objectReferenceValue;
+
+        Transform background = Child(root, "UI_BG");
+        if (background != null)
+        {
+            Image image = background.GetComponent<Image>();
+            Undo.RecordObject(image, "Map background");
+            image.sprite = LoadSprite("MainMenu/paper_bg");
+            image.type = Image.Type.Simple;
+            image.color = Color.white;
+            Stretch((RectTransform)background);
+        }
+        Transform oldFrame = Child(root, "UI_BG (1)");
+        if (oldFrame != null)
+        {
+            Undo.RecordObject(oldFrame.gameObject, "Hide old map frame");
+            oldFrame.gameObject.SetActive(false);
+        }
+
+        // "MAPS:" is a button-shaped label; keep the object, drop its frame and use it as the screen title
+        Transform maps = Child(root, "MAPS");
+        if (maps != null)
+        {
+            Image frame = maps.GetComponent<Image>();
+            Undo.RecordObject(frame, "Title frame");
+            frame.enabled = false;
+            Button mapsButton = maps.GetComponent<Button>();
+            if (mapsButton != null)
+            {
+                Undo.RecordObject(mapsButton, "Title button");
+                mapsButton.interactable = false;
+            }
+            Place((RectTransform)maps, 480, 80, 960, 88, "TC");
+            TMP_Text title = maps.GetComponentInChildren<TMP_Text>(true);
+            if (title != null)
+            {
+                StyleText(title, "CHOOSE A MAP", 64);
+                Stretch((RectTransform)title.transform);
+            }
+        }
+
+        if (dropdown != null)
+        {
+            SetDropdown(dropdown, 720, 420, 480, 96);
+        }
+        SetButton(start, "button_primary", "START", 720, 868, 480, 104, "BC");
+        SetButton(back, "button_secondary", "BACK", 80, 80, 180, 72, "TL");
+    }
+
+    static void SetDropdown(TMP_Dropdown dropdown, float x, float y, float w, float h)
+    {
+        Image frame = dropdown.GetComponent<Image>();
+        Undo.RecordObject(frame, "Dropdown frame");
+        frame.sprite = LoadSprite("input_frame");
+        frame.type = Image.Type.Sliced;
+        frame.color = Color.white;
+        Place((RectTransform)dropdown.transform, x, y, w, h);
+
+        if (dropdown.captionText != null)
+        {
+            StyleText(dropdown.captionText, dropdown.captionText.text, 40);
+        }
+        if (dropdown.itemText != null)
+        {
+            StyleText(dropdown.itemText, dropdown.itemText.text, 32);
+            dropdown.itemText.alignment = TextAlignmentOptions.Left;
+        }
+        Transform arrow = dropdown.transform.Find("Arrow");
+        if (arrow != null)
+        {
+            Image arrowImage = arrow.GetComponent<Image>();
+            Undo.RecordObject(arrowImage, "Dropdown arrow");
+            arrowImage.color = k_Ink;
+        }
+        if (dropdown.template != null)
+        {
+            Image list = dropdown.template.GetComponent<Image>();
+            Undo.RecordObject(list, "Dropdown list");
+            list.sprite = LoadSprite("tooltip_paper");
+            list.type = Image.Type.Sliced;
+            list.color = Color.white;
+            Transform item = dropdown.template.Find("Viewport/Content/Item");
+            Transform itemBack = item != null ? item.Find("Item Background") : null;
+            if (itemBack != null)
+            {
+                Image highlight = itemBack.GetComponent<Image>();
+                Undo.RecordObject(highlight, "Dropdown item");
+                highlight.sprite = LoadSprite("row_highlight");
+                highlight.type = Image.Type.Sliced;
+                highlight.color = Color.white;
+            }
+            Transform check = item != null ? item.Find("Item Checkmark") : null;
+            if (check != null)
+            {
+                Image checkImage = check.GetComponent<Image>();
+                Undo.RecordObject(checkImage, "Dropdown check");
+                checkImage.sprite = LoadSprite("check");
+                checkImage.preserveAspect = true;
+                checkImage.color = Color.white;
+            }
+        }
+    }
 
     // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home. HeroStage stays
     // empty until the defeat Hero exists; the full stats, build row and submit status need new bindings.
@@ -402,7 +668,10 @@ public static class UiSkinBuilder
         }
         Image panel = EnsureImage(root, "Panel", 1, "panel_paper", Image.Type.Sliced);
         Place(panel.rectTransform, 96, 64, 1728, 952);
-        SetTitle(Child(root, "GameOver_text"), "TOO MUCH INK!", 400, 96, 1120, 96);
+        // 24 px lower than UI-07 so the title clears the torn paper edge of the panel sprite
+        // Title and buttons sit inside the centered panel, so they anchor to the center with it (a TC / BC anchor
+        // separates them from the panel on 4:3)
+        SetTitle(Child(root, "GameOver_text"), "TOO MUCH INK!", 400, 120, 1120, 96);
 
         SetButton(retry, "button_primary", "RETRY", 240, 880, 448, 96);
         SetButton(home, "button_secondary", "HOME", 1232, 880, 448, 96);
@@ -464,7 +733,9 @@ public static class UiSkinBuilder
         if (title != null)
         {
             StyleText(title, "LEVEL UP!", 72);
-            Place((RectTransform)title.transform, 480, 132, 960, 88);
+            // 18 px lower than UI-04 so the title clears the torn paper edge of the panel sprite
+            // Inside the centered panel: center anchor keeps it on the panel on every aspect ratio
+            Place((RectTransform)title.transform, 480, 150, 960, 88);
         }
     }
 
@@ -509,8 +780,8 @@ public static class UiSkinBuilder
         TMP_Text hpText = (TMP_Text)data.FindProperty("_hpBarText").objectReferenceValue;
         TMP_Text waveText = (TMP_Text)data.FindProperty("_waveCoutingText").objectReferenceValue;
 
-        SetBar(expFill, "bar_fill_exp", 48, 24, 1824, 28);
-        SetBar(hpFill, "bar_fill_hp", 48, 76, 400, 52);
+        SetBar(expFill, "bar_fill_exp", 48, 24, 1824, 28, "TC");
+        SetBar(hpFill, "bar_fill_hp", 48, 76, 400, 52, "TL");
         if (hpText != null)
         {
             StyleText(hpText, hpText.text, 28);
@@ -522,7 +793,7 @@ public static class UiSkinBuilder
         {
             // UIManager writes only the wave number here (a "WAVE" prefix needs a code change)
             StyleText(waveText, waveText.text, 48);
-            Place((RectTransform)waveText.transform, 760, 76, 400, 64);
+            Place((RectTransform)waveText.transform, 760, 76, 400, 64, "TC");
         }
 
         StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
@@ -532,7 +803,7 @@ public static class UiSkinBuilder
             StyleText(count, count.text, 56);
             count.alignment = TextAlignmentOptions.Left;
             // C09 star panel 1496,76,376,144: icon 96x96 on the left, count beside it
-            Place((RectTransform)star.transform, 1604, 100, 252, 96);
+            Place((RectTransform)star.transform, 1604, 100, 252, 96, "TR");
             Image icon = star.GetComponentInChildren<Image>(true);
             if (icon != null)
             {
@@ -563,7 +834,7 @@ public static class UiSkinBuilder
     }
 
     // Bar = back (bar_empty, sibling behind) + fill (horizontal Filled, driven by UIManager) + frame on top
-    static void SetBar(Image fill, string fillSprite, float x, float y, float w, float h)
+    static void SetBar(Image fill, string fillSprite, float x, float y, float w, float h, string anchor)
     {
         if (fill == null)
         {
@@ -571,7 +842,7 @@ public static class UiSkinBuilder
         }
         Transform parent = fill.transform.parent;
         Image back = EnsureImage(parent, fill.name + "Back", fill.transform.GetSiblingIndex(), "bar_empty", Image.Type.Sliced);
-        Place(back.rectTransform, x, y, w, h);
+        Place(back.rectTransform, x, y, w, h, anchor);
         // Keep the fill right after its back, also when the tool runs again
         Undo.RecordObject(fill.transform, "Bar order");
         fill.transform.SetSiblingIndex(back.transform.GetSiblingIndex() + 1);
@@ -582,7 +853,7 @@ public static class UiSkinBuilder
         fill.fillMethod = Image.FillMethod.Horizontal;
         fill.fillOrigin = (int)Image.OriginHorizontal.Left;
         fill.color = Color.white;
-        Place((RectTransform)fill.transform, x, y, w, h);
+        Place((RectTransform)fill.transform, x, y, w, h, anchor);
 
         foreach (Transform child in fill.transform)
         {
@@ -599,7 +870,7 @@ public static class UiSkinBuilder
     #region Elements
     // Disabled button with a taped "COMING SOON" tag: no click handler at all, so it can never open a missing screen
     static Button EnsureComingSoonButton(Transform root, Button template, string name, string text,
-        float x, float y, float w, float h)
+        float x, float y, float w, float h, string anchor = "C")
     {
         Transform existing = root.Find(name);
         Button button;
@@ -625,7 +896,7 @@ public static class UiSkinBuilder
                 }
             }
         }
-        SetButton(button, "button_secondary", text, x, y, w, h);
+        SetButton(button, "button_secondary", text, x, y, w, h, anchor);
         Undo.RecordObject(button, "Coming soon");
         button.interactable = false;
 
@@ -640,8 +911,10 @@ public static class UiSkinBuilder
         TMP_Text label = EnsureText(tape.transform, "Label", button);
         if (label != null)
         {
-            StyleText(label, "COMING SOON", 24);
+            StyleText(label, "COMING SOON", 20);
             Stretch((RectTransform)label.transform);
+            label.enableWordWrapping = false;
+            label.overflowMode = TextOverflowModes.Overflow;
         }
         return button;
     }
@@ -723,7 +996,7 @@ public static class UiSkinBuilder
         Place((RectTransform)target, x, y, w, h);
     }
 
-    static void SetTitle(Transform target, string text, float x, float y, float w, float h)
+    static void SetTitle(Transform target, string text, float x, float y, float w, float h, string anchor = "C")
     {
         if (target == null)
         {
@@ -731,10 +1004,11 @@ public static class UiSkinBuilder
         }
         TMP_Text label = target.GetComponent<TMP_Text>();
         StyleText(label, text, 64);
-        Place((RectTransform)target, x, y, w, h);
+        Place((RectTransform)target, x, y, w, h, anchor);
     }
 
-    static void SetButton(Button button, string sprite, string text, float x, float y, float w, float h)
+    static void SetButton(Button button, string sprite, string text, float x, float y, float w, float h,
+        string anchor = "C")
     {
         if (button == null)
         {
@@ -753,7 +1027,7 @@ public static class UiSkinBuilder
         colors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
         colors.disabledColor = new Color(1f, 1f, 1f, 0.5f);
         button.colors = colors;
-        Place((RectTransform)button.transform, x, y, w, h);
+        Place((RectTransform)button.transform, x, y, w, h, anchor);
 
         TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
         if (label == null)
@@ -762,7 +1036,7 @@ public static class UiSkinBuilder
         }
         if (label != null)
         {
-            StyleText(label, text, 40);
+            StyleText(label, text, Mathf.Min(40f, h * 0.45f));
             Stretch((RectTransform)label.transform);
         }
     }
@@ -833,6 +1107,27 @@ public static class UiSkinBuilder
         return copy.GetComponent<TMP_Text>();
     }
 
+    static Material s_InkMaterial;
+
+    static Material InkMaterial(TMP_FontAsset font)
+    {
+        if (s_InkMaterial != null)
+        {
+            return s_InkMaterial;
+        }
+        s_InkMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_InkMaterialPath);
+        if (s_InkMaterial == null && font != null)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(k_InkMaterialPath));
+            s_InkMaterial = new Material(font.material);
+            s_InkMaterial.SetFloat("_OutlineWidth", 0f);
+            s_InkMaterial.SetFloat("_FaceDilate", 0f);
+            s_InkMaterial.SetFloat("_UnderlayDilate", 0f);
+            AssetDatabase.CreateAsset(s_InkMaterial, k_InkMaterialPath);
+        }
+        return s_InkMaterial;
+    }
+
     static void StyleText(TMP_Text label, string text, float size)
     {
         if (label == null)
@@ -846,18 +1141,49 @@ public static class UiSkinBuilder
         label.color = k_Ink;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
+        // Old texts carry large negative margins and colored styles from the default style sheet, which push the
+        // text off its rect (the Pause title ended up behind the buttons) and recolor it
+        label.margin = Vector4.zero;
+        label.textStyle = TMP_Style.NormalStyle;
+        Material ink = InkMaterial(label.font);
+        if (ink != null && label.font != null && ink.mainTexture == label.font.material.mainTexture)
+        {
+            label.fontSharedMaterial = ink;
+        }
     }
     #endregion
 
     #region Layout
     // UI-Design rects are top-left based in a 1920x1080 reference; children of the full-screen hub canvas
-    static void Place(RectTransform rect, float x, float y, float w, float h)
+    // anchor is the UI-Design anchor column (TL, TC, TR, BL, BC, BR, C): the element keeps its distance to that
+    // screen point on other aspect ratios instead of drifting with the center
+    static void Place(RectTransform rect, float x, float y, float w, float h, string anchor = "C")
     {
+        Vector2 point = AnchorPoint(anchor);
         Undo.RecordObject(rect, "Place");
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.anchoredPosition = new Vector2(x + w * 0.5f - k_RefWidth * 0.5f, k_RefHeight * 0.5f - (y + h * 0.5f));
+        rect.anchorMin = rect.anchorMax = point;
+        rect.pivot = point;
+        float pivotX = x + point.x * w;
+        float pivotY = k_RefHeight - y - h + point.y * h;
+        rect.anchoredPosition = new Vector2(pivotX - point.x * k_RefWidth, pivotY - point.y * k_RefHeight);
         rect.sizeDelta = new Vector2(w, h);
+    }
+
+    static Vector2 AnchorPoint(string anchor)
+    {
+        switch (anchor)
+        {
+            case "TL": return new Vector2(0f, 1f);
+            case "TC": return new Vector2(0.5f, 1f);
+            case "TR": return new Vector2(1f, 1f);
+            case "BL": return new Vector2(0f, 0f);
+            case "BC": return new Vector2(0.5f, 0f);
+            case "BR": return new Vector2(1f, 0f);
+            case "C": return new Vector2(0.5f, 0.5f);
+            default:
+                Debug.LogWarning($"UiSkinBuilder: unknown anchor '{anchor}', using center");
+                return new Vector2(0.5f, 0.5f);
+        }
     }
 
     static void Stretch(RectTransform rect)
