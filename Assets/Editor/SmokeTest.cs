@@ -173,6 +173,7 @@ public static class SmokeTest
         yield return WaterBalloonChecks();
         yield return DeathEventChecks();
         yield return WeaponRuleChecks();
+        yield return ObstacleRuleChecks();
         yield return ContactDamageChecks();
         SetHeroSubWeapons(true);
         yield return SpawnChecks();
@@ -710,6 +711,99 @@ public static class SmokeTest
         {
             weapon.enabled = isEnabled;
         }
+    }
+
+    // E7. Obstacles (GDD WPN-8, R18): W01 bounces back from a wall on the way out; W04 does not see through a wall
+    // thicker than its limit but does through a thin one
+    static IEnumerator ObstacleRuleChecks()
+    {
+        Transform hero = PlayerBuild.Active.transform;
+        Vector2 origin = hero.position;
+
+        GameObject wall = CreateTestWall(origin + new Vector2(1.5f, 0f), new Vector2(0.5f, 3f));
+        GameObject owner = new("SmokeBoomerangOwner");
+        owner.transform.position = origin;
+        BoomerangProjectile prefab = CombatPrefabLibrary.Instance.Boomerang;
+        GameObject boomerang = ObjectPooling.Instant.GetObjects(prefab.gameObject);
+        boomerang.transform.position = origin;
+        WeaponDefinition boomerangDefinition = WeaponCatalog.FindSub(WeaponKind.Boomerang);
+        boomerang.GetComponent<BoomerangProjectile>().Setup(boomerangDefinition, owner.transform, Vector2.right, 0f, 8f,
+            10f, 0f);
+        boomerang.SetActive(true);
+        yield return Game(0.4f);
+        bool returning = GetField<bool>(boomerang.GetComponent<BoomerangProjectile>(), "_isReturning");
+        float distanceLeft = GetField<float>(boomerang.GetComponent<BoomerangProjectile>(), "_distanceLeft");
+        Check(returning && distanceLeft > 5f,
+            $"W01 bounces back from a wall on the way out (returning {returning}, {distanceLeft:0.0} of 10 left)");
+        boomerang.SetActive(false);
+        UnityEngine.Object.Destroy(owner);
+        UnityEngine.Object.Destroy(wall);
+        yield return null;
+
+        // Measure against the map's own obstacles first so the test wall is isolated
+        Vector2 far = origin + new Vector2(5f, 0f);
+        Physics2D.SyncTransforms();
+        float baseline = ObstacleSight.ThicknessBetween(origin, far);
+        GameObject thick = CreateTestWall(origin + new Vector2(2.5f, 0f), new Vector2(2f, 4f));
+        float thickWall = ObstacleSight.ThicknessBetween(origin, far) - baseline;
+        UnityEngine.Object.Destroy(thick);
+        yield return null;
+        GameObject thin = CreateTestWall(origin + new Vector2(2.5f, 0f), new Vector2(0.5f, 4f));
+        float thinWall = ObstacleSight.ThicknessBetween(origin, far) - baseline;
+        Check(Mathf.Abs(thickWall - 2f) < 0.05f && Mathf.Abs(thinWall - 0.5f) < 0.05f,
+            $"Wall thickness along a line is measured ({thickWall:0.00}, {thinWall:0.00})");
+        UnityEngine.Object.Destroy(thin);
+        yield return null;
+
+        WeaponDefinition chain = WeaponCatalog.FindSub(WeaponKind.Lightning);
+        yield return Until(() => ActiveEnemies().Count >= 1, 15);
+        DamageReceiverControl hidden = ActiveEnemies()[0].GetComponent<DamageReceiverControl>();
+        SetField(hidden, "_currentHeal", 1e5f);
+        hidden.transform.position = far;
+        GameObject blocker = CreateTestWall(origin + new Vector2(2.5f, 0f), new Vector2(2f, 4f));
+        GameObject holder = new("SmokeChainSight");
+        LightningWeapon weapon = holder.AddComponent<LightningWeapon>();
+        weapon.Init(new WeaponRuntime(chain, null), holder.transform);
+        weapon.enabled = false;
+        MethodInfo find = typeof(LightningWeapon).GetMethod("FindNearestInSight", k_AnyInstance);
+        bool hiddenPicked = false;
+        bool seenWhenOpen = false;
+        Physics2D.SyncTransforms();
+        foreach (DamageReceiverControl enemy in CollectEnemiesInRange(origin, chain.TargetRange))
+        {
+            if (enemy == hidden) continue;
+            // Others closer than the hidden one would hide the result; push them out of range
+            if (Vector2.Distance(enemy.transform.position, origin) <= 5.5f)
+            {
+                enemy.transform.position = origin + new Vector2(0f, -30f);
+            }
+        }
+        Physics2D.SyncTransforms();
+        hiddenPicked = (DamageReceiverControl)find.Invoke(weapon, new object[] { origin, 5.5f }) == hidden;
+        UnityEngine.Object.Destroy(blocker);
+        yield return null;
+        Physics2D.SyncTransforms();
+        seenWhenOpen = (DamageReceiverControl)find.Invoke(weapon, new object[] { origin, 5.5f }) == hidden;
+        Check(Mathf.Approximately(chain.MaxWallThickness, 1f) && !hiddenPicked && seenWhenOpen,
+            $"W04 skips a target behind a thick wall and sees it without the wall ({hiddenPicked}, {seenWhenOpen})");
+        UnityEngine.Object.Destroy(holder);
+    }
+
+    static List<DamageReceiverControl> CollectEnemiesInRange(Vector2 origin, float range)
+    {
+        List<DamageReceiverControl> result = new();
+        EnemyRegistry.CollectInRange(origin, range, result);
+        return result;
+    }
+
+    static GameObject CreateTestWall(Vector2 center, Vector2 size)
+    {
+        GameObject wall = new("SmokeWall");
+        wall.transform.position = center;
+        wall.AddComponent<BoxCollider2D>().size = size;
+        wall.AddComponent<Obstacle>();
+        Physics2D.SyncTransforms();
+        return wall;
     }
 
     static HashSet<Component> ActiveProjectiles(WeaponKind kind)

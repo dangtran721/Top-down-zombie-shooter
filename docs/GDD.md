@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.13 Draft | **Ngày:** 2026-12-08 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.14 Draft | **Ngày:** 2026-12-08 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -51,6 +51,7 @@ Nguồn:
 | R15 | Weapon Interaction WS01–WS08 (user chốt 2026-12-08, tất cả phương án A) và bảng Sticker × Weapon baseline: T02 tăng Tick Rate của Water Zone; T05 tăng Chain Range, T03 tăng số mục tiêu trong một chuỗi của Splash Chain; Splash Chain không giảm sát thương qua mỗi lần truyền; hướng Powered của từng vũ khí; snapshot modifier lúc tạo đòn (Water Zone cập nhật liên tục); Water Gun bắn tuần tự cố định hướng đầu lượt; Water Balloon cho bóng dư ném trùng khi thiếu cụm riêng | 2026-12-08 |
 | R16 | W06 Water Balloon WB01–WB12 (user chốt P48, 2026-12-08): ném vào cụm quái đông nhất trong Targeting Range (điểm rơi ứng viên là vị trí từng quái hợp lệ, đếm quái trong Explosion Radius thực tế, hòa thì tâm gần Hero hơn); nhiều bóng ưu tiên cụm riêng, hạn chế chồng vùng nổ (bóng dư ném trùng khi thiếu cụm riêng theo WS08); điểm rơi cố định lúc ném, bay vòng cung qua vật cản, chạm đất nổ ngay; sát thương đồng đều, xuyên vật cản, mỗi quả một lần trên mỗi quái, nhiều quả cộng dồn; Radial Knockback; không có mục tiêu thì chờ; thuộc tính và Sticker cả 6 (Area tăng Explosion Radius, không tăng Targeting Range; Projectile Speed giảm thời gian bay); Giant Balloon; nổ trong Ink River vẫn gây sát thương, quái vào sau impact không nhận, nước đọng chỉ là VFX, chết dùng Death VFX mặc định | 2026-12-08 |
 | R17 | Weapon Final Rules WR01–WR08 (user chốt 2026-12-08), tổng hợp cùng EH01–EH10 (R14), WB01–WB12 (R16), WS01–WS08 (R15) thành Weapon System: duyệt ma trận Weapon × Obstacle (`WPN-8`); nổ của Eraser xuyên vật cản; Knockback của Water Zone có cooldown riêng trên từng quái, độc lập nhịp sát thương, không theo Attack Speed, chỉ kích hoạt ở nhịp sát thương hợp lệ (đề xuất thử 0,5 s); Splash Boomerang và Eraser dồn toàn bộ projectile vào quái gần nhất (thay hướng N quái gần nhất); targeting chỉ xét phạm vi, không phụ thuộc camera / LOD; Ink River không chặn vũ khí; Splash Chain chọn quái chưa trúng gần nhất từ mục tiêu trước, hết mục tiêu thì dừng; Projectile Count = Base + Weapon Upgrade + Sticker + Powered Bonus, cộng số nguyên | 2026-12-08 |
+| R18 | Sửa ma trận Weapon × Obstacle (user 2026-12-09): W01 Splash Boomerang đập vật cản thì dội ngược lại; W04 Splash Chain bị vật cản chặn: không nhận ra mục tiêu ở sau tường quá dày | 2026-12-09 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -124,10 +125,10 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 | Vũ khí | Vật cản | Ink River |
 | --- | --- | --- |
 | W00 Water Gun | Đạn bị chặn, biến mất | Không chặn |
-| W01 Splash Boomerang | Xuyên | Không chặn |
+| W01 Splash Boomerang | Lượt đi đập vật cản thì dội ngược lại: quay về player ngay (R18). Lượt về với vật cản: P64 | Không chặn |
 | W02 Eraser | Cục tẩy bị chặn và nổ tại chỗ; vụ nổ gây sát thương xuyên vật cản | Không chặn |
 | W03 Water Zone | Không bị ảnh hưởng; sát thương xuyên vật cản | Không chặn |
-| W04 Splash Chain | Không bị chặn (chọn mục tiêu theo khoảng cách) | Không chặn |
+| W04 Splash Chain | Bị chặn: không nhận ra mục tiêu nếu đoạn thẳng tới nó đi qua vật cản dày quá ngưỡng (B58); tường mỏng hơn ngưỡng không chặn. Áp cho cả mục tiêu đầu (từ player) và mỗi lần truyền (R18) | Không chặn |
 | W05 Erasing Hand | Bỏ qua vật cản | Không chặn |
 | W06 Water Balloon | Bay vòng cung qua vật cản; vụ nổ xuyên vật cản | Không chặn |
 - Star Power cường hóa mọi vũ khí, mỗi vũ khí theo cách riêng (`STP-4`).
@@ -135,14 +136,14 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 ### Catalog Sub Weapon
 | ID | Tên | Luật đã chốt | Chưa chốt |
 | --- | --- | --- | --- |
-| W01 | Splash Boomerang | Mọi boomerang của một lượt bay về phía một địch gần player nhất (R17); bay ra rồi quay về **vị trí hiện tại** của player; xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
+| W01 | Splash Boomerang | Mọi boomerang của một lượt bay về phía một địch gần player nhất (R17); bay ra rồi quay về **vị trí hiện tại** của player, đập vật cản ở lượt đi thì quay về ngay (R18); xuyên địch; mỗi boomerang gây sát thương tối đa một lần lên cùng một địch ở lượt đi và một lần ở lượt về | Thuộc tính chính thức (P16); số liệu B35 |
 | W02 | Eraser | Cục tẩy chì (R6). Mọi cục tẩy của một lượt bay về phía một địch gần player nhất (R17); bay tới, nổ khi chạm địch hoặc vật cản; vụ nổ xuyên vật cản (R17); sát thương nổ đồng đều trong vùng nổ; không có sát thương trúng trực tiếp riêng. Cơ chế giữ như trước v2.5; chỉ đổi hình ảnh: hiệu ứng tẩy xóa và vụn gôm thay hiệu ứng nước | P16; B36 |
 | W03 | Water Zone | Vùng nước làm tan mực của quái (R6, chỉ đổi hình ảnh). Luôn bao quanh player khi sở hữu, đi theo player; gây sát thương định kỳ lên địch trong vùng; không chọn mục tiêu. Sticker T02 Attack Speed tăng Tick Rate (WS01). Knockback chỉ kích hoạt ở nhịp sát thương hợp lệ và có cooldown riêng trên từng địch, độc lập nhịp sát thương, không theo Attack Speed (R17) | Cooldown knockback (B57); P16; B37 |
-| W04 | Splash Chain | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch chưa trúng gần mục tiêu trước nhất trong Chain Range (R17); không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19). Không giảm sát thương qua mỗi lần truyền (WS04). Sticker T05 Area tăng Chain Range, không tăng Targeting Range của mục tiêu đầu (WS02); Sticker T03 Projectile Count tăng số mục tiêu trong một chuỗi (Chain Count), không tạo thêm chuỗi (WS03) | Thuộc tính Knockback của W04 (P63); B44 |
+| W04 | Splash Chain | Tự đánh theo Attack Interval; đánh địch gần player nhất trong Targeting Range, rồi truyền sang địch chưa trúng gần mục tiêu trước nhất trong Chain Range (R17); địch ở sau vật cản dày quá ngưỡng không được tính là mục tiêu (R18, `WPN-8`); không đánh trùng địch trong một chuỗi; dừng khi đủ Chain Count hoặc hết mục tiêu; không có mục tiêu đầu thì không tốn lượt (R2.10, chốt tạm P19). Không giảm sát thương qua mỗi lần truyền (WS04). Sticker T05 Area tăng Chain Range, không tăng Targeting Range của mục tiêu đầu (WS02); Sticker T03 Projectile Count tăng số mục tiêu trong một chuỗi (Chain Count), không tạo thêm chuỗi (WS03) | Thuộc tính Knockback của W04 (P63); B44 |
 | W05 | Erasing Hand | Thay hoàn toàn Water Blade (R6, R14). Tự tấn công theo Attack Interval: chọn ngẫu nhiên các địch trong Targeting Range quanh player, không trùng trong cùng một lượt; số tay = Projectile Count (mặc định 1), thiếu mục tiêu thì ít tay hơn; mỗi lượt chọn lại. Tay xuất hiện ngay tại mục tiêu, bám theo mục tiêu, bỏ qua vật cản, không khóa di chuyển của địch. Gây sát thương đúng một lần lúc impact (sau Wind-up); không knockback, không AoE, không sát thương theo nhịp; không phải đòn tiêu diệt tức thì. Tầm chỉ kiểm lúc chọn: mục tiêu ra khỏi tầm sau đó vẫn bị bám và tẩy; mục tiêu chết trước impact thì bỏ sát thương, không chọn mục tiêu khác. Không có mục tiêu thì chờ, không tốn lượt (`WPN-6`). Hạ địch bằng W05 dùng hiệu ứng Erase Away (R11) | Số liệu B54 (Provisional) |
 | W06 | Water Balloon | Thay Water Bomb (R6, R16). Tự đánh theo Attack Interval; chọn cụm quái đông nhất trong Targeting Range: mỗi vị trí quái hợp lệ là một điểm rơi ứng viên, đếm số quái trong Explosion Radius thực tế quanh nó, hòa thì chọn điểm gần Hero hơn. Projectile Count là số bóng mỗi lượt: các bóng ưu tiên cụm riêng, hạn chế chồng vùng nổ; thiếu cụm riêng thì bóng dư ném trùng, sát thương cộng dồn (WS08). Điểm rơi cố định lúc ném; Hero di chuyển, Dash hay mục tiêu chết không đổi điểm rơi. Bóng bay vòng cung qua vật cản, chạm đất nổ ngay: sát thương đồng đều trong Explosion Radius, xuyên vật cản, mỗi quả một lần trên mỗi quái; Radial Knockback hướng ra xa tâm nổ theo luật va chạm và kháng knockback hiện hành. Nổ trong Ink River vẫn gây sát thương; quái vào vùng nổ sau impact không nhận sát thương; nước đọng chỉ là VFX; quái chết dùng Death VFX mặc định. Area tăng Explosion Radius, không tăng Targeting Range; Projectile Speed giảm thời gian bay | Bóng dư ném trùng vào cụm nào (Provisional: cụm đông nhất); lực knockback (B55); số liệu B55 |
 
-- Chưa chốt: P16, P63, B06, B08, B33, B35–B37, B43, B44, B47, B54, B55.
+- Chưa chốt: P16, P63, P64, B06, B08, B33, B35–B37, B43, B44, B47, B54, B55.
 
 ## 7. Tome (hiển thị: Sticker) `TOM`
 - Mục đích: pillar 3. Tome là nâng cấp thuộc tính dùng chung cho build (R2). Tên hiển thị cho người chơi là **Sticker** (R3); tài liệu và code giữ thuật ngữ Tome, ID T01–T12.
@@ -536,6 +537,7 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P61 | Thấp | BOS, VFX | Boss chết dùng chung hiệu ứng Melt Down + Ink Pop / Erase Away như quái thường hay có hiệu ứng riêng | Chưa có hướng thử | Hiệu ứng chết boss | 2026-12-08 | |
 | P62 | Thấp | VFX, FLW | Có sự kiện nào được phép dừng toàn bộ gameplay ngắn (hitstop toàn cục) không, ví dụ boss chết, Star Power bắt đầu; GF04 chỉ nói không dừng mặc định | Chưa có hướng thử; hiện không có hitstop toàn cục | GF04 (R12) | 2026-12-08 | |
 | P63 | Thấp | WPN, TOM | W04 Splash Chain có thuộc tính nâng cấp Knockback (P16 Provisional, code) nhưng baseline `TOM-6` ghi T04 Knockback Sticker không áp lên W04. Giữ thuộc tính Knockback trong Upgrade Pool của W04 hay bỏ | Chưa có hướng thử; code giữ thuộc tính, Sticker T04 không áp theo baseline | P16, `TOM-6` | 2026-12-08 | |
+| P64 | Thấp | WPN | W01 Splash Boomerang ở lượt về gặp vật cản: xuyên qua, dội lại hay biến mất; dội ngược ở lượt đi có tính là đã hết quãng bay không | Code giữ như trước: lượt về xuyên vật cản; dội ở lượt đi thì về ngay, quãng bay còn lại bỏ | `WPN-8`, W01 | 2026-12-09 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -599,6 +601,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B55 | WPN | Water Balloon (W06) gốc (thử, R16): Damage 30, nhịp 3 s, Explosion Radius 1,5 unit, Targeting Range 5 unit, thời gian bay 0,8 s ở Projectile Speed gốc, 1 bóng; Powered Damage ×1,5 và Radius ×1,5 (đề xuất thử). Lực knockback chưa chốt (code tạm dùng 3); mức tăng mỗi lần nâng cấp theo B33 | s, unit, unit, HP, cái, lực | Có | Tỉ lệ bóng trúng ít nhất một địch |
 | B56 | BOS | Chỉ số từng boss catalog (Boss ID B01–B09): HP, tốc độ, sát thương chạm, kháng knockback; thông số từng skill sau khi chốt P30, P49. Chưa có giá trị thử | HP, unit/s, HP, 0–1 | Có (boss mới, chưa có code) | Thời gian hạ boss; tỉ lệ né được |
 | B57 | WPN | Cooldown knockback của Water Zone (W03) trên từng địch (thử 0,5 s; không theo Attack Speed, R17) | s | Có | Quái có bị khóa trong vùng không |
+| B58 | WPN | Ngưỡng độ dày vật cản chặn tầm nhìn của W04 Splash Chain: tổng chiều dài đoạn thẳng (từ điểm đánh tới mục tiêu) nằm trong vật cản (thử: 1 unit, bằng một ô lưới; dày hơn thì chặn) | unit | Có | Chuỗi có bị đứt quá nhiều trên map nhiều vật cản không |
 
 ### Số đã chốt
 | Tham số | Giá trị | Từ phiên bản |
@@ -661,6 +664,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.14 Draft | 2026-12-09 | Sửa ma trận `WPN-8` (R18): W01 dội ngược khi đập vật cản ở lượt đi; W04 bị tường dày chặn tầm nhìn; thêm P64, B58 | W01 xuyên vật cản → dội ngược; W04 không bị chặn → bị tường dày chặn | R18 |
 | v2.13 Draft | 2026-12-08 | Weapon Final Rules (R17, WR01–WR08): `WPN-6` targeting chỉ theo phạm vi, W01 / W02 dồn vào một địch; `WPN-8` thành ma trận vật cản / Ink River; W01–W04 cập nhật; thêm `TOM-7`, B57; đóng P17, P27, P37; ghi chú P26, P56 (phần vũ khí); P16 thêm W04 | W01 / W02 nhắm N địch gần nhất (Provisional P27) → dồn vào một địch; vật cản theo từng vũ khí (P17 Provisional) → ma trận chốt; Water Zone knockback mỗi nhịp → có cooldown riêng | R17 |
 | v2.12 Draft | 2026-12-08 | W06 Water Balloon (R16, WB01–WB12, WS08): viết lại W06, `WPN-6`; P16, P17, P27 thêm W06; `STP-4` Giant Balloon; đóng P48; B55 có giá trị thử | Water Balloon ném ngẫu nhiên trong phạm vi (R6) → ném vào cụm quái đông nhất; cơ chế chờ P48 → chốt | R16 |
 | v2.11 Draft | 2026-12-08 | Weapon Interaction (R15, WS01–WS07; WS08 ghi cùng W06): thêm `TOM-6` bảng Sticker × Weapon; W03, W04 thêm luật Sticker; bảng `STP-4` theo WS05; `STP-5` snapshot; đóng P23, P38, P39, P43; thêm P63 | Tương thích suy từ thuộc tính (P23 Provisional) → bảng baseline; Powered một thuộc tính mỗi vũ khí → Damage + một thuộc tính; Splash Chain giảm sát thương (chưa chốt) → không giảm | R15 |

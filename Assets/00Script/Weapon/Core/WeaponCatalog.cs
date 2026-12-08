@@ -166,6 +166,8 @@ public static class WeaponCatalog
             },
             false, new Color(0.5f, 0.9f, 1f), "Strikes the nearest enemy and chains to others.")
             .WithTargetRange(7f)
+            // Does not reach targets behind more than 1 unit of wall along the line (GDD WPN-8, R18; trial B58)
+            .WithMaxWallThickness(1f)
             // Area raises Chain Range only, Projectile Count raises targets per chain (GDD WS02, WS03). The Knockback
             // sticker does not apply even though Knockback is an upgrade attribute (GDD P63)
             .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Area)

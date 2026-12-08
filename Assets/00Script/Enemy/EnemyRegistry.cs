@@ -49,24 +49,4 @@ public static class EnemyRegistry
         }
         return nearest;
     }
-
-    // Địch gần nhất không nằm trong exclude (Lightning chọn mục tiêu truyền kế tiếp, GDD W04)
-    public static DamageReceiverControl FindNearest(Vector2 origin, float range,
-        HashSet<DamageReceiverControl> exclude)
-    {
-        DamageReceiverControl nearest = null;
-        float bestSqr = range * range;
-        for (int i = 0; i < _enemies.Count; i++)
-        {
-            DamageReceiverControl enemy = _enemies[i];
-            if (enemy == null || enemy.Hp <= 0 || exclude.Contains(enemy)) continue;
-            float sqr = ((Vector2)enemy.transform.position - origin).sqrMagnitude;
-            if (sqr <= bestSqr)
-            {
-                bestSqr = sqr;
-                nearest = enemy;
-            }
-        }
-        return nearest;
-    }
 }

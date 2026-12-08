@@ -97,6 +97,10 @@ public class WeaponDefinition : ScriptableObject
     [Tooltip("Seconds before the same enemy can be knocked back by this weapon again; 0 = every hit (W03, GDD WR03)")]
     [Min(0f)]
     [SerializeField] float _knockbackCooldown;
+    [Tooltip("Targets behind more obstacle than this along the line (units) are out of sight; " +
+        "infinity = walls never block (W04, GDD WPN-8)")]
+    [Min(0f)]
+    [SerializeField] float _maxWallThickness = Mathf.Infinity;
     [Tooltip("Death presentation when this weapon lands the killing hit (GDD R11: erasers use Erase Away)")]
     [SerializeField] EnemyDeathStyle _deathStyle = EnemyDeathStyle.MeltDown;
     [SerializeField] Color _placeholderColor = Color.white;
@@ -119,6 +123,7 @@ public class WeaponDefinition : ScriptableObject
     public float ImpactDelay => _impactDelay;
     public EnemyDeathStyle DeathStyle => _deathStyle;
     public float KnockbackCooldown => _knockbackCooldown;
+    public float MaxWallThickness => _maxWallThickness;
 
     public float GetBase(StatType stat)
     {
@@ -207,6 +212,12 @@ public class WeaponDefinition : ScriptableObject
     public WeaponDefinition WithKnockbackCooldown(float seconds)
     {
         _knockbackCooldown = seconds;
+        return this;
+    }
+
+    public WeaponDefinition WithMaxWallThickness(float units)
+    {
+        _maxWallThickness = units;
         return this;
     }
 

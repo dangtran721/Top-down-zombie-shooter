@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Bay thẳng một quãng rồi quay về vị trí hiện tại của player; xuyên địch, xuyên vật cản (P17 Provisional).
+// Bay thẳng một quãng rồi quay về vị trí hiện tại của player; xuyên địch. Hitting an obstacle on the way out bounces
+// it back: the return starts at once (GDD WPN-8, R18); on the way back it passes obstacles (GDD P64 pending).
 // Mỗi địch nhận sát thương tối đa một lần ở lượt đi và một lần ở lượt về (GDD W01)
 public class BoomerangProjectile : MonoBehaviour
 {
@@ -68,6 +69,11 @@ public class BoomerangProjectile : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        if (!_isReturning && other.TryGetComponent<Obstacle>(out _))
+        {
+            _isReturning = true;
+            return;
+        }
         if (!WeaponHit.IsEnemy(other, out DamageReceiverControl enemy)) return;
         HashSet<DamageReceiverControl> hits = _isReturning ? _hitReturn : _hitOutbound;
         if (!hits.Add(enemy)) return;
