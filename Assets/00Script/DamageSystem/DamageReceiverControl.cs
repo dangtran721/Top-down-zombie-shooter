@@ -15,6 +15,8 @@ public abstract class DamageReceiverControl : MonoBehaviour
     public float Hp => _currentHeal;
 
     WeaponDefinition _lastSource;
+    // World-space HP bar bound at spawn; updated directly instead of broadcasting to every bar (TDD known issue)
+    HpBar _hpBar;
     // Weapon of the hit that brought HP to 0 (null: not a weapon). With several hits in one frame the first one
     // processed wins; which hit should count is still GDD P60
     public WeaponDefinition KillingSource => _currentHeal <= 0 ? _lastSource : null;
@@ -54,6 +56,17 @@ public abstract class DamageReceiverControl : MonoBehaviour
         if (_currentHeal <= 0) return;
         _lastSource = source;
         TakeDamage(damage);
+    }
+
+    // The spawner binds the pooled bar each time this enemy spawns, so a reused bar never points at a stale enemy
+    public void BindHpBar(HpBar bar)
+    {
+        _hpBar = bar;
+    }
+
+    protected void UpdateHpBar()
+    {
+        if (_hpBar != null && _hpBar.isActiveAndEnabled) _hpBar.EnemyHpBar(_currentHeal, _maxHp);
     }
 
     // Death presentation hook, sent once after the death is confirmed (UI-Contract section 7, GDD R11)

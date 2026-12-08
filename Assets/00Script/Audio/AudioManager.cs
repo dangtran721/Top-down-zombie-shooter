@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -29,6 +30,11 @@ public class AudioManager : MonoBehaviour
     [SerializeField] AudioSource _audioSource;
     [SerializeField] AudioSource _musicSource;
 
+    // Pooled one-shot sources still playing; Update returns them to the pool when done (no coroutine per sound)
+    readonly List<AudioSource> _playing = new();
+    // Music group playing now; when a clip ends the next one is drawn from the same group
+    string _musicGroup;
+
     public AudioSource MusicSource => _musicSource;
     public AudioSource AudioSource => _audioSource;
 
@@ -39,7 +45,7 @@ public class AudioManager : MonoBehaviour
         a.clip = _soundLibrary.GetClips(name);
         a.PlayOneShot(a.clip);
         a.transform.parent = Spawner;
-        StartCoroutine(DeactiveAudio(a));
+        _playing.Add(a);
         return a;
     }
 
@@ -55,8 +61,8 @@ public class AudioManager : MonoBehaviour
     public void PlayMusic(string trackName, float fadeDuration)
     {
         // StartCoroutine(FadeMusic2(_musicLibrary.MusicClips(trackName), fadeDuration));
+        _musicGroup = trackName;
         this.GetMusic(trackName);
-        StartCoroutine(LoopMusic(_musicSource, trackName));
     }
     // IEnumerator FadeMusic(AudioClip nextTrack, float fadeDuration)
     // {
@@ -118,16 +124,18 @@ public class AudioManager : MonoBehaviour
 
     }
 
-    IEnumerator DeactiveAudio(AudioSource a)
+    void Update()
     {
-        yield return new WaitUntil(() => !a.isPlaying);
-        a.gameObject.SetActive(false);
-    }
+        for (int i = _playing.Count - 1; i >= 0; i--)
+        {
+            AudioSource source = _playing[i];
+            if (source != null && source.isPlaying) continue;
+            if (source != null) source.gameObject.SetActive(false);
+            _playing.RemoveAt(i);
+        }
 
-    IEnumerator LoopMusic(AudioSource Music,string trackName)
-    {
-        yield return new WaitUntil(() => !Music.isPlaying);
-        _musicLibrary.MusicClips(trackName);
+        // The old LoopMusic only looked the clip up and never played it, so music stopped after one track
+        if (_musicGroup != null && _musicSource.clip != null && !_musicSource.isPlaying) this.GetMusic(_musicGroup);
     }
   
 }

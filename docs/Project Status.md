@@ -117,6 +117,7 @@ Cách chạy và phạm vi: TDD mục 10. Chỉ kiểm logic; hình ảnh và th
 | 2026-12-08 | Boss Pool: thêm nhóm F0 (pool từng map, map lạ, boss chưa có prefab dùng prototype) | **109 / 109 PASS**, 47 s; không có error / exception |
 | 2026-12-09 | Ma trận vật cản R18: thêm nhóm E7 (W01 dội ngược, đo độ dày tường, W04 bỏ mục tiêu sau tường dày) | **112 / 112 PASS**, 48 s; không có error / exception |
 | 2026-12-09 | P64: W01 lượt về đập tường thì biến mất; thêm bước kiểm tra trong E7 | **113 / 113 PASS**, 51 s; không có error / exception |
+| 2026-12-09 | Dọn kỹ thuật: thêm nhóm F1 (config nạp từ asset `Resources/Config`, trúng đòn cập nhật đúng thanh máu của quái, âm thanh one-shot không dùng coroutine và trả về pool) | **117 / 117 PASS**, 52 s; không có error / exception |
 
 ## 3. Lỗi và chênh lệch còn mở
 Code khác luật GDD v2.4 (implementation gap):
@@ -140,13 +141,13 @@ Known issues kỹ thuật (chi tiết TDD mục 8):
 | Vấn đề | Mức | Trạng thái |
 | --- | --- | --- |
 | `PlayerLevel` singleton trong map prefab, Retry dựa vào Destroy trễ | Trung bình | Đã sửa 2026-12-07 (bản mới nhất thắng); smoke test PASS |
-| `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | Trung bình | Mở, chưa đo |
-| `AudioManager.GetSound` tạo coroutine mỗi phát bắn | Trung bình | Mở, chưa đo |
-| `AudioManager.LoopMusic` không phát bài kế | Thấp | Mở |
+| `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | Trung bình | Đã sửa 2026-12-09: gọi thẳng thanh của quái đó |
+| `AudioManager.GetSound` tạo coroutine mỗi phát bắn | Trung bình | Đã sửa 2026-12-09: không còn coroutine |
+| `AudioManager.LoopMusic` không phát bài kế | Thấp | Đã sửa 2026-12-09: hết bài thì phát bài kế cùng nhóm |
 | Chưa có trần quái (P05); tăng trưởng không giới hạn (`BLD-4`) chưa đo | Trung bình | Mở |
-| `SpawnConfig`, `ProgressionConfig` chưa gán asset | Thấp | Mở |
+| `SpawnConfig`, `ProgressionConfig` chưa gán asset | Thấp | Đã sửa 2026-12-09: asset trong `Resources/Config`, chỉnh trong Inspector |
 | `PlayerStats`, `PlayerBuild`, `KnockbackReceiver` được `AddComponent` lúc chạy (prefab chưa có); muốn chỉnh B32 trong Inspector thì user thêm `PlayerStats` vào Player trong 4 map prefab | Thấp | Mở |
-| Vũ khí phụ gọi FX `Blood` mỗi lần trúng (Aura trúng nhiều địch mỗi nhịp) | Thấp | Mở, chưa đo |
+| Vũ khí phụ gọi FX `Blood` mỗi lần trúng (Aura trúng nhiều địch mỗi nhịp) | Thấp | Mở; giữ nguyên (giới hạn hiệu ứng là quyết định Game Feel `09`), đo trong bản WebGL |
 | Nhịp đánh dưới 1/(8 × FPS) bị giới hạn kỹ thuật (TDD 5-TICK) | Thấp | Ghi nhận; log cảnh báo khi chạm |
 | Rủi ro bất tử gần liên tục khi Dash Tome cấp cao (P25, user chấp nhận tạm) | Thấp | Theo dõi khi playtest |
 | Hình Sub Weapon, vụ nổ, tia sét, vật cản tạo lúc chạy trong `Placeholder` (`Sprite.Create`, `new Texture2D`): nợ theo luật art C-004 (TDD Decision Log 2026-12-08) | Trung bình | Đã sửa (Batch B, 2026-12-08): prefab tĩnh qua `CombatPrefabLibrary`, đã dựng, smoke test Passed; còn kiểm hình bằng mắt. Asset Module 10 đã cắt ở `~/Personal/INK-PANIC-Art/_cut/`, chưa import |

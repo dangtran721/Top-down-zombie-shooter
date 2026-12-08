@@ -34,11 +34,15 @@ public class ProgressionConfig : ScriptableObject
     public int StarsPerPower => _starsPerPower;
     public float StarPowerSeconds => _starPowerSeconds;
 
-    // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
+    const string k_ResourcePath = "Config/ProgressionConfig";
+
+    // The tunable asset in Resources (one small asset, loaded once; TDD Decision Log), used wherever no asset is
+    // assigned in the Inspector so every reader shares the same numbers. Without the asset, the old hard-coded values
     public static ProgressionConfig Default
     {
         get
         {
+            if (_default == null) _default = Resources.Load<ProgressionConfig>(k_ResourcePath);
             if (_default == null)
             {
                 _default = CreateInstance<ProgressionConfig>();

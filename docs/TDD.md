@@ -119,7 +119,7 @@ Cột "v2.0": Giữ / Mở rộng / Refactor / Thay / Mới.
 | `TomeDefinition` (T01–T12) | `TomeRuntime` (ID, cấp) trong `BuildState` | — |
 | `MapDefinition` (component trên map prefab); `SpawnPuddle`, `BossGate` (marker, dự kiến) | `MapRuntime` (ô sông, cổng / vũng hợp lệ) | — |
 | `BossDefinition` | `BossController` | — |
-| `SpawnConfig`, `ProgressionConfig` (chưa gán asset, chạy `Default`) | `SpawnerStats`, `PlayerLevel`, `StarPowerController` | — |
+| `SpawnConfig`, `ProgressionConfig`: asset trong `Assets/Resources/Config/` (tạo bằng `ConfigAssetBuilder`, không ghi đè số đã chỉnh), nạp qua `Default` khi Inspector không gán (2026-12-09) | `SpawnerStats`, `PlayerLevel`, `StarPowerController` | — |
 | Prefab player (stat gốc B01–B05), quái, đạn | `PlayerStats` lấy stat gốc từ prefab | — |
 | — | `RunStats`, `RunResult` | Supabase `scores` (mục 5a) |
 | — | — | PlayerPrefs `Master`, `Music`, `SFX`, `PlayerName`; dự kiến `GraphicsQuality` (7-QUALITY) |
@@ -238,8 +238,8 @@ Benchmark animation (Batch 12, kết quả ghi ở `docs/performance/animation-l
 | Knockback đẩy quái vào vật cản / ra khỏi lưới | Quái kẹt | Knockback qua Rigidbody2D (physics chặn vật cản); hết knockback quay lại đọc flow field |
 | `EnemyRegistry` duyệt tuyến tính | O(N) mỗi lần tìm | N ≤ 300, vài lần/giây: chấp nhận; đo trước khi đổi |
 | `PlayerLevel` singleton trong map prefab; Retry tạo map mới cùng frame với `Destroy` map cũ | Trước 2026-12-07: `PlayerLevel` mới tự hủy, lượt sau Retry không lên cấp được | Đã sửa: bản mới nhất thắng, bản cũ tự xóa tham chiếu ở `OnDestroy`; smoke test kiểm Retry |
-| `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | O(N) × số phát (nhiều hơn với Sub Weapon) | Đổi sang gọi thẳng thanh máu của quái đó (việc UI Agent) |
-| `AudioManager.GetSound` tạo coroutine mỗi phát | GC Alloc trên hot path, tăng theo vũ khí phụ | Profiler |
+| (Đã sửa 2026-12-09) `EnemyHpBar` Notify tới mọi thanh máu mỗi phát trúng | O(N) × số phát | `EnemyHPBarSpawner` gắn thanh vào `DamageReceiverControl.BindHpBar` lúc spawn; trúng đòn gọi thẳng `HpBar.EnemyHpBar`, không Notify. `HpBar` vẫn đăng ký `k_EnemyHpBar` nhưng không ai gửi (file UI, để UI Agent gỡ) |
+| (Đã sửa 2026-12-09) `AudioManager.GetSound` tạo coroutine mỗi phát | GC Alloc trên hot path | Danh sách nguồn đang phát, `Update` trả về pool khi xong; nhạc nền: hết bài thì rút bài kế trong cùng nhóm (`LoopMusic` cũ không phát) |
 | Payload EventBus `object[]` | Cấp phát mỗi Notify có tham số | Không Notify mỗi frame; UI đọc property |
 | Đăng ký event của object trong map prefab | Rò rỉ / gọi trùng sau Retry | Mọi `Sub` trong map có `Unsub` đối xứng; test Retry 5 lần |
 | Zombie không có trần (P05) | Vượt Profile | Đếm entity wave muộn |
@@ -298,6 +298,7 @@ Smoke test tự động (có từ 2026-12-07): `Assets/Editor/SmokeTest.cs`, ch�
 | 2026-12-04 | Không asmdef, không DI, singleton cho dịch vụ | `ARCH-RULES` | Team 1 người | Khi cần EditMode test cho `StatFormula`, `UpgradePool` (v2.0 làm việc này đáng giá hơn) |
 | 2026-12-04 | Input Manager cũ | `ARCH-INPUT` | As-built | Khi cần rebind |
 | 2026-12-04 | Tuning trong `SpawnConfig`, `ProgressionConfig`, có `Default` | `ARCH-DATA` | Chỉnh không sửa code | Khi gán asset thật |
+| 2026-12-09 | `SpawnConfig`, `ProgressionConfig` là asset trong `Resources/Config`, `Default` nạp asset này (ngoại lệ `PERF-NO-RESOURCES` thứ hai, cùng lý do `CombatPrefabLibrary`) thay vì gán vào scene / 4 map prefab | `ARCH-DATA`, `PERF-NO-RESOURCES` | `LeaderboardRules` cũng đọc `SpawnConfig.Default`: một nguồn số cho mọi nơi đọc; không sửa scene đang có thay đổi của session UI; 2 asset nhỏ nạp một lần | Khi chuyển sang Addressables hoặc cần config riêng theo map |
 | 2026-12-04 | Leaderboard Supabase REST | `ARCH-START-QUESTIONS` | Bảng chung, mỗi lượt một dòng, xếp hai tiêu chí | Khi cần tài khoản |
 | 2026-12-04 | WebGL | Profile | itch.io | Khi số đo không đạt |
 | 2026-12-04 | Dừng gameplay bằng `Time.timeScale = 0` | 7-UI | Đơn giản | Khi UI animation phải chạy lúc dừng |

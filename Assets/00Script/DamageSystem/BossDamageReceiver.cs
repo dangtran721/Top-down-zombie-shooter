@@ -37,8 +37,7 @@ public class BossDamageReceiver : DamageReceiverControl
      protected override void TakeDamage(float damage)
     {
         base.TakeDamage(damage);
-        EventBus.Instance.Notify(EventKeys.k_EnemyHpBar,
-        _currentHeal, _maxHp, this.gameObject.transform);
+        this.UpdateHpBar();
         BossRegistry.NotifyHpChanged(this);
     }
 

@@ -69,7 +69,7 @@ Chủ tài liệu: Gameplay Agent. UI Agent đọc, góp ý vào mục "Câu h�
 
 Từ Batch 07b (có code), `BossSpawned` phát lúc boss bắt đầu Emerging tại cổng (đứng yên, nhận sát thương, chưa gây sát thương), không phải lúc Active. Gameplay chỉ phát event; VFX / UI cảnh báo không quyết định thời điểm, không có VFX thì luồng vẫn đúng giờ.
 
-Thanh máu world-space qua `k_EnemyHpBar` vẫn chạy song song (gửi tới mọi thanh, xem TDD rủi ro).
+Thanh máu world-space: từ 2026-12-09 gameplay gọi thẳng `HpBar.EnemyHpBar(hp, max)` của thanh gắn với quái lúc spawn, không gửi `k_EnemyHpBar` nữa. `HpBar` vẫn đăng ký key này; UI Agent có thể gỡ phần đăng ký.
 
 ## 4. Game Over / Run Summary
 | Mục | Nội dung |

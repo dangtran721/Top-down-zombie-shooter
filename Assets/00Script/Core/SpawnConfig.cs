@@ -79,11 +79,15 @@ public class SpawnConfig : ScriptableObject
     public float BossWarningSeconds => _bossWarningSeconds;
     public float BossEmergingSeconds => _bossEmergingSeconds;
 
-    // Dùng khi chưa gán asset trong Inspector, để game chạy y như số cũ
+    const string k_ResourcePath = "Config/SpawnConfig";
+
+    // The tunable asset in Resources (one small asset, loaded once; TDD Decision Log), used wherever no asset is
+    // assigned in the Inspector so every reader shares the same numbers. Without the asset, the old hard-coded values
     public static SpawnConfig Default
     {
         get
         {
+            if (_default == null) _default = Resources.Load<SpawnConfig>(k_ResourcePath);
             if (_default == null)
             {
                 _default = CreateInstance<SpawnConfig>();

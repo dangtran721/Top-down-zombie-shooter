@@ -177,6 +177,7 @@ public static class SmokeTest
         yield return ContactDamageChecks();
         SetHeroSubWeapons(true);
         yield return SpawnChecks();
+        yield return TechChecks();
         yield return BossPoolChecks();
         yield return BossChecks();
         yield return PhasingChecks();
@@ -905,6 +906,31 @@ public static class SmokeTest
             Check(emergingEnemy == null || !emergingEnemy.IsEmerging, "Emerging ends after about 0.5 s");
         }
         hero.position = map.Bounds.center;
+    }
+
+    // F1. Known tech issues (TDD section 8): HP bar bound per enemy, one-shot audio without a coroutine, configs
+    // loaded from their Resources asset
+    static IEnumerator TechChecks()
+    {
+        Check(AssetDatabase.GetAssetPath(SpawnConfig.Default) == "Assets/Resources/Config/SpawnConfig.asset"
+            && AssetDatabase.GetAssetPath(ProgressionConfig.Default) == "Assets/Resources/Config/ProgressionConfig.asset",
+            "SpawnConfig and ProgressionConfig defaults come from their Resources assets");
+
+        yield return Until(() => ActiveEnemies().Count >= 1, 15);
+        DamageReceiverControl enemy = ActiveEnemies()[0].GetComponent<DamageReceiverControl>();
+        // Private field of the base class: look it up there, not on the concrete receiver type
+        HpBar bar = (HpBar)typeof(DamageReceiverControl).GetField("_hpBar", k_AnyInstance).GetValue(enemy);
+        SetField(enemy, "_currentHeal", enemy.MaxHp);
+        enemy.takeDamage(enemy.MaxHp * 0.5f);
+        float fill = bar != null ? GetField<UnityEngine.UI.Image>(bar, "_fill").fillAmount : -1f;
+        Check(bar != null && Mathf.Abs(fill - enemy.Hp / enemy.MaxHp) < 0.01f,
+            $"A hit updates the enemy's own HP bar directly ({fill:0.00})");
+
+        AudioSource sound = AudioManager.Instance.GetSound("ZombieDealDamage");
+        List<AudioSource> playing = GetField<List<AudioSource>>(AudioManager.Instance, "_playing");
+        Check(playing.Contains(sound), "A one-shot sound is tracked without a coroutine");
+        yield return Until(() => !sound.gameObject.activeSelf, 5);
+        Check(!sound.gameObject.activeSelf && !playing.Contains(sound), "The sound returns to the pool when it ends");
     }
 
     // F0. Boss Pool per map (GDD BOS-1, BOS-4): three Boss IDs each; a catalog boss with no prefab yet falls back to

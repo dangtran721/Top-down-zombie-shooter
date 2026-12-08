@@ -18,6 +18,7 @@ public class EnemyHPBarSpawner : MonoBehaviour
         //lấy component để dùng hàm
         FollowTarget follow = a.GetComponent<FollowTarget>();
         follow.SetTarget(enemy.transform);
+        BindBar(enemy, a);
         //Debug.Log("hp following: " + enemy.name);
     }
 
@@ -32,7 +33,15 @@ public class EnemyHPBarSpawner : MonoBehaviour
         //lấy component để dùng hàm
         FollowTarget follow = a.GetComponent<FollowTarget>();
         follow.SetTarget(enemy.transform);
+        BindBar(enemy, a);
         //Debug.Log("hp following: " + enemy.name);
     }
-   
+
+    static void BindBar(GameObject enemy, GameObject bar)
+    {
+        if (enemy.TryGetComponent(out DamageReceiverControl receiver))
+        {
+            receiver.BindHpBar(bar.GetComponentInChildren<HpBar>(true));
+        }
+    }
 }
