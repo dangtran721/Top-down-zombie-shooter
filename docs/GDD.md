@@ -43,6 +43,7 @@ Nguồn:
 | R7 | Enemy & Boss Catalog (user chốt 2026-12-06): Common Enemy chỉ 3 archetype Normal / Heavy / Phasing dùng chung mọi map, ngoại hình theo map; mỗi map 3 boss (B01–B09); hướng skill boss là Proposed; Dungeon tiếp tục là Future | 2026-12-06 |
 | R8 | Map Environment (user chốt 2026-12-06): phân nhóm đối tượng map Ground / Decoration / Obstacle / Ink River / Ink Stain / Spawn Puddle / Boss Gate; Decoration, Ink Stain chỉ là hình ảnh; Phasing xuyên Obstacle nhưng không vượt biên map; bản sắc từng map; không thêm cơ chế địa hình chỉ vì có asset | 2026-12-06 |
 | R9 | Hero Design (user chốt 2026-12-08): Hero là Water Kid, ngoại hình theo ảnh đã duyệt; Main Weapon luôn là Water Gun, là trang bị hình ảnh tách khỏi thân; Jetpack hai bình nước sau lưng phục vụ dash, lực đẩy nước, không nhiên liệu; Water Bubble hiện đúng lúc Hero bất tử; thua thì ngồi bệt, mắt xoáy, lấm mực, chóng mặt, Jetpack rỉ nước; Jetpack chỉ là trang bị hình ảnh, không có hệ thống trang bị; gameplay không phụ thuộc animation | 2026-12-08 |
+| R10 | Pickup Visual Identity (user chốt 2026-12-08): Sao dùng hình S02 Star Sticker, item hồi máu dùng hình H03 Bandage; chỉ đổi hình ảnh, mọi luật Pickup giữ nguyên; S02, H03 là mã thiết kế hình ảnh, không phải ID gameplay | 2026-12-08 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -304,6 +305,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `ITM-2` Item hồi máu: chạm thì hồi lượng HP cố định (B27), theo `PLY-3`. Không bị nam châm hút.
 - `ITM-3` Sao: vào tầm nam châm của player (stat Magnet Range, B28) thì bị hút về player, xuyên vật cản; chạm player thì được nhặt, bộ đếm sao tăng 1 sau hiệu ứng nhặt; đủ ngưỡng thì kích hoạt Star Power (`STP-1`). Sao không cho EXP.
 - Item còn trên map bị xóa khi lượt kết thúc.
+- Hình ảnh (R10, chỉ hình ảnh, chi tiết ở Art Direction): sao là S02 Star Sticker; item hồi máu là H03 Bandage. Star Sticker không phải Tome / Sticker nâng cấp (`TOM-5`); Bandage hồi máu ngay khi chạm theo `ITM-2`, không dùng thủ công, không hồi theo thời gian. Không có loại Pickup nào khác.
 - Chưa chốt: B26–B28.
 
 ## 17. Run Statistics `RUN`
@@ -605,6 +607,8 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Quái mực | Địch thường, thuộc một trong 3 archetype (trong code và v1.x: zombie) | Ink Monster; tên theo map ở `ENM-7` |
 | Tên vũ khí (R3, R6) | Tên trong code → tên hiển thị: Pistol → Water Gun; W01 Boomerang → Splash Boomerang; W02 Fireball → Eraser; W03 Magic Aura → Water Zone; W04 Lightning → Splash Chain; W05 Orbiting Blade → Erasing Hand (cơ chế mới, code còn cơ chế cũ); W06 Bomb → Water Balloon (cơ chế mới, code còn cơ chế cũ). Tên hiển thị v2.3–v2.4 đã thay: Water Orb, Bubble Aura, Water Blade, Water Bomb | Như cột trái |
 | Sticker | Tên hiển thị của Tome; tên và hình từng Sticker chưa chốt (`TOM-5`) | Sticker |
+| Sao (pickup) | Vật phẩm rơi khi địch chết, đếm để kích hoạt Star Power (`ITM-3`); hình S02 Star Sticker, không phải Tome / Sticker (R10) | — |
+| Item hồi máu | Vật phẩm hồi HP cố định khi chạm (`ITM-2`); hình H03 Bandage (R10) | — |
 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
