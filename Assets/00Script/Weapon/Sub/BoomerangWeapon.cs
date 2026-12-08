@@ -4,18 +4,11 @@ using UnityEngine;
 // W01 Boomerang: nhắm địch gần nhất, mỗi lượt phóng N boomerang vào N địch gần nhất (P27 Provisional)
 public class BoomerangWeapon : SubWeaponBehaviour
 {
-    static BoomerangProjectile _template;
-
     readonly List<DamageReceiverControl> _targets = new();
     AttackTimer _timer;
 
     protected override void OnInit()
     {
-        if (_template == null)
-        {
-            _template = Placeholder.CreateProjectileTemplate<BoomerangProjectile>("Boomerang",
-                Runtime.Definition.PlaceholderColor, 0.5f);
-        }
         _timer.SetReady(Runtime.GetInterval());
     }
 
@@ -47,7 +40,9 @@ public class BoomerangWeapon : SubWeaponBehaviour
 
     void Launch(Vector2 origin, Vector2 direction)
     {
-        GameObject projectile = ObjectPooling.Instant.GetObjects(_template.gameObject);
+        BoomerangProjectile prefab = CombatPrefabLibrary.Get(library => library.Boomerang, "Boomerang");
+        if (prefab == null) return;
+        GameObject projectile = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         projectile.transform.position = origin;
         projectile.GetComponent<BoomerangProjectile>().Setup(Owner, direction,
             Runtime.Get(StatType.Damage),

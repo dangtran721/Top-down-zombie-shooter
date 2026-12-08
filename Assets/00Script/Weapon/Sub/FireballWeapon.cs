@@ -4,18 +4,11 @@ using UnityEngine;
 // W02 Fireball: mỗi lượt bắn N quả về N địch gần nhất (P27 Provisional)
 public class FireballWeapon : SubWeaponBehaviour
 {
-    static FireballProjectile _template;
-
     readonly List<DamageReceiverControl> _targets = new();
     AttackTimer _timer;
 
     protected override void OnInit()
     {
-        if (_template == null)
-        {
-            _template = Placeholder.CreateProjectileTemplate<FireballProjectile>("Fireball",
-                Runtime.Definition.PlaceholderColor, 0.4f);
-        }
         _timer.SetReady(Runtime.GetInterval());
     }
 
@@ -48,7 +41,9 @@ public class FireballWeapon : SubWeaponBehaviour
 
     void Launch(Vector2 origin, Vector2 direction, float range)
     {
-        GameObject projectile = ObjectPooling.Instant.GetObjects(_template.gameObject);
+        FireballProjectile prefab = CombatPrefabLibrary.Get(library => library.Fireball, "Fireball");
+        if (prefab == null) return;
+        GameObject projectile = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         projectile.transform.position = origin;
         projectile.GetComponent<FireballProjectile>().Setup(Owner, direction,
             Runtime.Get(StatType.Damage),

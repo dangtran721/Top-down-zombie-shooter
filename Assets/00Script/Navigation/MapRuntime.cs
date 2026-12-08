@@ -226,19 +226,16 @@ public class MapRuntime : MonoBehaviour
     {
         Vector2 left = _grid.CellToWorld(fromX, y);
         Vector2 right = _grid.CellToWorld(toX, y);
-        GameObject obstacle = new("Obstacle");
-        obstacle.transform.SetParent(parent, true);
+        Obstacle prefab = CombatPrefabLibrary.Get(library => library.PlaceholderObstacle, "PlaceholderObstacle");
+        if (prefab == null) return;
+        // Unit box (sprite and BoxCollider2D size 1) scaled to the merged row of cells
+        Obstacle obstacle = Instantiate(prefab, parent);
         obstacle.transform.position = (left + right) * 0.5f;
         obstacle.transform.localScale = new Vector3((toX - fromX + 1) * k_CellSize, k_CellSize, 1f);
 
-        SpriteRenderer renderer = obstacle.AddComponent<SpriteRenderer>();
-        renderer.sprite = Placeholder.Square;
+        SpriteRenderer renderer = obstacle.GetComponent<SpriteRenderer>();
         renderer.color = color;
         renderer.sortingOrder = k_ObstacleSortingOrder;
-
-        BoxCollider2D collider = obstacle.AddComponent<BoxCollider2D>();
-        collider.size = Vector2.one;
-        obstacle.AddComponent<Obstacle>();
-        _obstacleColliders.Add(collider);
+        _obstacleColliders.Add(obstacle.GetComponent<BoxCollider2D>());
     }
 }

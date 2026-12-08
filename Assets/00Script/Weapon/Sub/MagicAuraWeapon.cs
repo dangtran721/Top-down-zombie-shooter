@@ -9,12 +9,8 @@ public class MagicAuraWeapon : SubWeaponBehaviour
 
     protected override void OnInit()
     {
-        GameObject visual = new("AuraVisual");
-        visual.transform.SetParent(this.transform, false);
-        Color color = Runtime.Definition.PlaceholderColor;
-        color.a = 0.25f;
-        Placeholder.AddCircle(visual, color, 1f, -2);
-        _visual = visual.transform;
+        SpriteRenderer prefab = CombatPrefabLibrary.Get(library => library.AuraVisual, "AuraVisual");
+        if (prefab != null) _visual = Instantiate(prefab, this.transform, false).transform;
         _timer.SetReady(Runtime.GetInterval());
     }
 
@@ -22,7 +18,7 @@ public class MagicAuraWeapon : SubWeaponBehaviour
     {
         float radius = Runtime.Get(StatType.Area);
         // Player lật scale.x khi quay mặt; hình tròn đối xứng nên chỉ cần độ lớn
-        _visual.localScale = Vector3.one * radius * 2f / Mathf.Max(0.0001f, Mathf.Abs(Owner.lossyScale.x));
+        if (_visual != null) _visual.localScale = Vector3.one * radius * 2f / Mathf.Max(0.0001f, Mathf.Abs(Owner.lossyScale.x));
 
         float interval = Runtime.GetInterval();
         _timer.Advance(Time.deltaTime);
