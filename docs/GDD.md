@@ -44,6 +44,7 @@ Nguồn:
 | R8 | Map Environment (user chốt 2026-12-06): phân nhóm đối tượng map Ground / Decoration / Obstacle / Ink River / Ink Stain / Spawn Puddle / Boss Gate; Decoration, Ink Stain chỉ là hình ảnh; Phasing xuyên Obstacle nhưng không vượt biên map; bản sắc từng map; không thêm cơ chế địa hình chỉ vì có asset | 2026-12-06 |
 | R9 | Hero Design (user chốt 2026-12-08): Hero là Water Kid, ngoại hình theo ảnh đã duyệt; Main Weapon luôn là Water Gun, là trang bị hình ảnh tách khỏi thân; Jetpack hai bình nước sau lưng phục vụ dash, lực đẩy nước, không nhiên liệu; Water Bubble hiện đúng lúc Hero bất tử; thua thì ngồi bệt, mắt xoáy, lấm mực, chóng mặt, Jetpack rỉ nước; Jetpack chỉ là trang bị hình ảnh, không có hệ thống trang bị; gameplay không phụ thuộc animation | 2026-12-08 |
 | R10 | Pickup Visual Identity (user chốt 2026-12-08): Sao dùng hình S02 Star Sticker, item hồi máu dùng hình H03 Bandage; chỉ đổi hình ảnh, mọi luật Pickup giữ nguyên; S02, H03 là mã thiết kế hình ảnh, không phải ID gameplay | 2026-12-08 |
+| R11 | Combat VFX & Enemy Death Presentation (user chốt 2026-12-08): hướng Combat VFX là Playful Scribble Splash, vẫn trong Childlike Scribble Cartoon; quái chết mặc định Melt Down + Ink Pop, bị hạ bởi vũ khí gôm tẩy (W02 Eraser, W05 Erasing Hand) thì Erase Away; chỉ là hình ảnh, không đổi luật chiến đấu | 2026-12-08 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -159,6 +160,7 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 - `CMB-2` Sát thương chạm: khi player nằm trong tầm đánh của quái (B10), cứ mỗi nhịp (B09) quái gây sát thương một lần; collider không cần chạm thật (R2.09, P08). Sát thương mỗi lần ngẫu nhiên trong khoảng của loại quái (B11) (D03).
 - `CMB-3` Knockback: đòn có lực knockback đẩy địch lùi ra xa nguồn đòn. Boss chịu knockback nhưng lực giảm theo hệ số kháng cố định, không mặc định miễn nhiễm (R2.10, chốt tạm P26); quái thường cũng có thể có kháng (B42). Knockback khi boss đang dùng skill: P42.
 - HP của địch về 0: chết ngay, rơi item (`ITM-1`), cho EXP (`LVL-1`), cộng 1 kill (`RUN-1`). Mỗi lần chết chỉ thưởng một lần, kể cả khi nhiều đòn trúng cùng frame.
+- Hiệu ứng chết chỉ phát sau khi gameplay đã xác nhận địch chết. Địch rời gameplay ngay lúc chết (không va chạm, không gây sát thương, không bị nhắm); không kéo dài để chờ hiệu ứng (R11). Kiểu hiệu ứng theo vũ khí kết liễu (mục Art Direction); vũ khí nào tính là kết liễu khi nhiều đòn cùng lúc: P60.
 - Chưa chốt: P42, B09, B42.
 
 ## 9. Địch `ENM`
@@ -392,10 +394,10 @@ Layout, component, asset: `docs/UI-Design.md`. UI chỉ hiển thị dữ liệu
 Mục này chỉ giữ định hướng tổng thể. Đặc tả chi tiết (palette, typography, nhân vật, quái, boss, vũ khí, môi trường, VFX, tiêu chuẩn asset) thuộc `docs/Art-Direction.md`; con số và thông số art ở đó không mặc định là luật gameplay.
 
 ### Art Vision
-Childlike Scribble Cartoon (R3): thế giới là tranh trẻ con vẽ bằng bút và sáp màu trên giấy, nét thật sự nguệch ngoạc, không phải vector sạch phủ texture. World: Scribble Ink World; Hero: Water Kid; UI: Scribble Splash UI. Không máu, không xác: quái chết bằng Ink Melt, Hero thua thì ngồi bệt, mắt xoáy, lấm lem mực, chóng mặt, Jetpack rỉ nước (R9). Hero là Water Kid mang Water Gun và Jetpack hai bình nước; ngoại hình chuẩn theo ảnh user đã duyệt (chi tiết ở Art Direction).
+Childlike Scribble Cartoon (R3): thế giới là tranh trẻ con vẽ bằng bút và sáp màu trên giấy, nét thật sự nguệch ngoạc, không phải vector sạch phủ texture. World: Scribble Ink World; Hero: Water Kid; UI: Scribble Splash UI. Không máu, không xác: quái chết mặc định bằng Melt Down + Ink Pop (bắn vài giọt mực, tan thành vết mực trên giấy rồi nhạt dần); bị hạ bởi vũ khí gôm tẩy (W02 Eraser, W05 Erasing Hand) thì Erase Away (bị xóa dần, có vụn tẩy, nét chà) (R11); Hero thua thì ngồi bệt, mắt xoáy, lấm lem mực, chóng mặt, Jetpack rỉ nước (R9). Hero là Water Kid mang Water Gun và Jetpack hai bình nước; ngoại hình chuẩn theo ảnh user đã duyệt (chi tiết ở Art Direction).
 
 ### Mood & Tone
-Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị chân thực. Không dùng pixel art hay realistic làm hướng chính.
+Playful, silly, chaotic, energetic, comic-like. Không hướng tới kinh dị chân thực. Không dùng pixel art hay realistic làm hướng chính. Combat VFX theo hướng Playful Scribble Splash: chỉ nói mức sinh động của hiệu ứng, không thay phong cách scribble (R11).
 
 ### Visual Pillars
 - ART-01 Hand-drawn Imperfection: nét vẽ không đều có chủ đích.
@@ -489,6 +491,8 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P57 | Trung bình | MAP | Asset nào là Obstacle, asset nào là Decoration trên từng map (cây, bụi cây, đá, cụm cây ở Jungle; xương rồng, đá sa thạch, tàn tích ở Desert) | Chưa có hướng thử; vật cản placeholder hiện tại đều là Obstacle | `MAP-3`, map production | 2026-12-06 | |
 | P58 | Trung bình | MAP, NAV | Vùng va chạm của Obstacle cao (cây, cột): chỉ phần gốc hay cả hình chiếu; Hero, quái có đi "sau" tán cây được không | Chưa có hướng thử | `NAV-1`, map production | 2026-12-06 | |
 | P59 | Trung bình | MAP, SPW | Khoảng cách tối thiểu giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero khi đặt layout (khác khoảng cách lúc spawn B49) | Hiện code placeholder chừa bán kính 4 unit quanh điểm xuất phát, không có vật cản trong sông; cổng phải ở ô tự do, tới được. Chưa duyệt | `MAP-2`, `SPW-5`, `SPW-7` | 2026-12-06 | |
+| P60 | Thấp | CMB, VFX | Nhiều đòn từ nhiều vũ khí trúng cùng lúc làm địch chết: vũ khí nào là "kết liễu" để chọn hiệu ứng chết (Erase Away hay mặc định) | Chưa có hướng thử. Hiện code: đòn được xử lý trước làm HP về 0 gây chết, các đòn sau bị bỏ qua (`CMB`, chết một lần); thứ tự xử lý trong cùng frame không được quy định; đòn chưa mang thông tin vũ khí | Hiệu ứng chết theo vũ khí (R11) | 2026-12-08 | |
+| P61 | Thấp | BOS, VFX | Boss chết dùng chung hiệu ứng Melt Down + Ink Pop / Erase Away như quái thường hay có hiệu ứng riêng | Chưa có hướng thử | Hiệu ứng chết boss | 2026-12-08 | |
 
 ## Balancing
 Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` mục 5. GDD chỉ giữ tên tham số.
@@ -601,7 +605,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | Off-camera spawn | Nguồn spawn ngoài khung camera, không có Emerging (`SPW-5`) | — |
 | Emerging | Khoảng quái hoặc boss trồi lên: đứng yên, nhận nhưng không gây sát thương (`SPW-6`, `SPW-7`) | — |
 | Boss Gate | Điểm đặt tay trong map, nơi boss xuất hiện qua Warning → Emerging → Active (`SPW-7`) | — |
-| Death Puddle | Vũng mực khi quái chết; chỉ là VFX | — |
+| Death Puddle | Vết mực khi quái chết, nhạt dần rồi biến mất; chỉ là VFX: không gây sát thương, không cản đường, không sinh quái; không phải Spawn Puddle hay Ink River (R11) | — |
 | Quality | Mức hình ảnh Low / High trong Settings (D17) | Quality |
 | Hero | Nhân vật người chơi điều khiển (player) | Water Kid |
 | Quái mực | Địch thường, thuộc một trong 3 archetype (trong code và v1.x: zombie) | Ink Monster; tên theo map ở `ENM-7` |
