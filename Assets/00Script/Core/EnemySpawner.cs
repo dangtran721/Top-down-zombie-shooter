@@ -42,11 +42,26 @@ public class EnemySpawner : MonoBehaviour
     {
         return MapRuntime.Active != null ? (Vector3)MapRuntime.Active.ToValidSpawn(position) : position;
     }
-    // Chọn ngẫu nhiên trong Boss Pool (GDD BOS-1). Tạm thời pool chung mọi map là danh sách này;
-    // pool theo map đi cùng MapDefinition ở Batch 07. Picked at Warning so the warning can name the boss
-    public GameObject PickBossPrefab()
+    // Random Boss ID from the map's Boss Pool (GDD BOS-1; order, duplicates and how many at once stay as they are
+    // until P51). A catalog boss with no prefab yet (its skills wait for P30) is stood in for by the prototype boss
+    // (GDD P30 provisional). Picked at Warning so the warning can name the boss
+    public GameObject PickBossPrefab(string mapId)
     {
-        return _miniBossPrefaps[Random.Range(0, _miniBossPrefaps.Length)];
+        IReadOnlyList<string> pool = BossCatalog.GetPool(mapId);
+        string bossId = pool.Count > 0 ? pool[Random.Range(0, pool.Count)] : BossCatalog.k_PrototypeBossId;
+        GameObject prefab = this.FindBossPrefab(bossId);
+        if (prefab == null) prefab = this.FindBossPrefab(BossCatalog.k_PrototypeBossId);
+        return prefab != null ? prefab : _miniBossPrefaps[0];
+    }
+
+    // Boss prefab whose definition has this Boss ID, or null
+    public GameObject FindBossPrefab(string bossId)
+    {
+        foreach (GameObject prefab in _miniBossPrefaps)
+        {
+            if (prefab != null && GetBossId(prefab) == bossId) return prefab;
+        }
+        return null;
     }
 
     public static string GetBossId(GameObject bossPrefab)

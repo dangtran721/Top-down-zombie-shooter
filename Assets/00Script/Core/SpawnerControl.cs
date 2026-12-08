@@ -234,7 +234,8 @@ public class SpawnerControl : MonoBehaviour
     IEnumerator RunBossGate(Vector2 position)
     {
         SpawnConfig config = _spawnerStats.Config;
-        GameObject prefab = _enemySpawner.PickBossPrefab();
+        string mapId = RunController.Instance != null ? RunController.Instance.MapId : "";
+        GameObject prefab = _enemySpawner.PickBossPrefab(mapId);
         string bossId = EnemySpawner.GetBossId(prefab);
         BossRegistry.NotifyGateWarning(new BossGateWarningInfo
         {

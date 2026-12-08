@@ -176,6 +176,7 @@ public static class SmokeTest
         yield return ContactDamageChecks();
         SetHeroSubWeapons(true);
         yield return SpawnChecks();
+        yield return BossPoolChecks();
         yield return BossChecks();
         yield return PhasingChecks();
         yield return DeathAndRetryChecks(ui);
@@ -803,6 +804,37 @@ public static class SmokeTest
             Check(emergingEnemy == null || !emergingEnemy.IsEmerging, "Emerging ends after about 0.5 s");
         }
         hero.position = map.Bounds.center;
+    }
+
+    // F0. Boss Pool per map (GDD BOS-1, BOS-4): three Boss IDs each; a catalog boss with no prefab yet falls back to
+    // the prototype boss (P30 provisional)
+    static IEnumerator BossPoolChecks()
+    {
+        (string map, string ids)[] pools =
+        {
+            ("jungle", "B01,B02,B03"), ("desert", "B04,B05,B06"), ("dungeon", "B07,B08,B09"),
+        };
+        foreach ((string map, string ids) in pools)
+        {
+            string actual = string.Join(",", BossCatalog.GetPool(map));
+            Check(actual == ids, $"{map} Boss Pool is {actual} (expected {ids})");
+        }
+        Check(BossCatalog.GetPool("unknown").Count == 0, "An unknown map has an empty Boss Pool");
+
+        EnemySpawner spawner = Find<EnemySpawner>();
+        Check(spawner != null, "EnemySpawner exists for the Boss Pool check");
+        if (spawner == null) yield break;
+        bool allPrototype = true;
+        foreach (string map in new[] { "jungle", "desert", "unknown" })
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                GameObject prefab = spawner.PickBossPrefab(map);
+                if (prefab == null || EnemySpawner.GetBossId(prefab) != BossCatalog.k_PrototypeBossId) allPrototype = false;
+            }
+        }
+        Check(allPrototype && spawner.FindBossPrefab("B01") == null,
+            "Catalog bosses without a prefab fall back to the prototype boss");
     }
 
     // G. Boss wave: warning first, boss after the warning time, emerging then active (GDD SPW-3, SPW-7)
