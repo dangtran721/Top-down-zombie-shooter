@@ -13,7 +13,7 @@ ID cha ở `docs/Asset-Manifest.md` (A12, A13, G05, G09, G11–G13); ánh xạ F
 | FX-W02 | `_cut/Module02/water_splash.png` | Reuse | Pilot | |
 | FX-I02 | `_cut/Module02/ink_splash.png` | Reuse | Pilot | |
 | FX-E01 | `_cut/Module10/eraser_crumbs.png` | Reuse | Pilot | |
-| FX-S02 | `vfx_starburst.png` 512² | Prompt xong, chưa gen | Pilot | `01` |
+| FX-S02 | `_cut/Module09/starburst.png` | Reuse (nguồn ~350 px) | Pilot | Prompt gen bản nét hơn ở `01` nếu cần |
 | Còn lại | | Chờ duyệt pilot | | Xem `01` |
 
 ## Verification

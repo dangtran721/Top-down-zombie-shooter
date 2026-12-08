@@ -22,7 +22,7 @@ Cần: `00`. Đích Unity (đề xuất): `Assets/06Art/VFX/Shared/`. 24 loại 
 | FX-E03 | Eraser Rub Stroke | 512×256 | `w05_hit_rub` (Module10) | Reuse |
 | FX-E04 | Erase Mask | 512² | – | New, mask grayscale (module 07, M3) |
 | FX-S01 | Star Sparkle | 128² | PK04 (`docs/Pickup-Art-Spec/04`) | Dùng chung PK04 |
-| FX-S02 | Starburst | 512² | A12 `starburst` (chưa có ảnh, README CV6) | **New (pilot)** |
+| FX-S02 | Starburst | 512² | A12 `starburst` (`_cut/Module09`, nguồn ~350 px, README CV6) | Reuse (pilot) |
 | FX-S03 | Energy Streak | 256×128 | – | New (module 06) |
 | FX-H01 | Healing Plus | 64² | PK07 | Dùng chung PK07 |
 | FX-H02 | Healing Burst | 256² | PK08 | Dùng chung PK08 |
@@ -32,7 +32,7 @@ Cần: `00`. Đích Unity (đề xuất): `Assets/06Art/VFX/Shared/`. 24 loại 
 | FX-G02 | Radial Gradient Mask | 256² | – | Mask kỹ thuật; tạo bằng code cần duyệt (README CV2) |
 
 ## Style Pilot (batch đầu)
-Bốn nhận diện: Water Splash, Ink Splatter, Eraser Crumb, Starburst. Ba cái đầu đã có (Reuse); chỉ gen Starburst. Sau đó ghép bốn cái cạnh nhau ở gameplay scale (hậu xử lý ảnh) để user duyệt; duyệt xong mới sang module 02–04.
+Bốn nhận diện: Water Splash, Ink Splatter, Eraser Crumb, Starburst; cả bốn đã có (Reuse), ảnh ghép thử `~/Personal/INK-PANIC-Art/VFX/style_pilot_preview.png`. Prompt dưới đây chỉ dùng nếu user muốn starburst nét hơn. Sau đó ghép bốn cái cạnh nhau ở gameplay scale (hậu xử lý ảnh) để user duyệt; duyệt xong mới sang module 02–04.
 
 Đính kèm: `water_splash.png`, `ink_splash.png`, `eraser_crumbs.png` (đã cắt), `star_master.png`.
 ```

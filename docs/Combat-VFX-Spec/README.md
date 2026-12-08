@@ -42,5 +42,5 @@ Playful Scribble Splash; Default Enemy Death = M1 + M2 (giọt mực bắn ra + 
 | CV3 | M3 cần biết nguồn kết liễu (W02, W05); `k_EnemyDied` chỉ có `Vector2 Position` (UI-Contract §7) | Dependency cho Logic; art không tạo damage attribution. Chưa có thì mọi quái chết dùng M1 + M2 |
 | CV4 | Hook `k_EnemyHit`, `k_EnemyDied`, `k_WeaponFired`, `k_PlayerDashed`, `k_PlayerDamaged` đều "Kế hoạch" | VFX gắn vào hook khi Gameplay làm; không tự thêm event |
 | CV5 | Spec gọi W01 là "lưỡi nước cong"; icon W01 và `w01_boomerang` đã duyệt là boomerang đồ chơi (thân cyan, đầu cam) | Giữ thân boomerang đã duyệt (không kim loại); phần "nước" là trail, splash. User xác nhận nếu muốn đổi thành lưỡi nước |
-| CV6 | Starburst (A12) có tên trong Manifest nhưng chưa có ảnh (`Crayon Explosion Sticker Burst` là icon T01, `Crayon Yellow Starburst Frame` là `powered_outline`) | Gen mới trong Style Pilot |
+| CV6 | Starburst (A12): `Crayon Explosion Sticker Burst` là icon T01, `Crayon Yellow Starburst Frame` là `powered_outline`; starburst thật nằm trong sheet Module 09 (nguồn ~350 px) | Reuse `_cut/Module09/starburst.png`; prompt FX-S02 chỉ dùng nếu cần bản nét hơn |
 | CV7 | Catalog FX trùng ID đã có (HV, PK, G05, G11–G13, A12) | Bảng ánh xạ ở `01`; giữ ID cũ |
