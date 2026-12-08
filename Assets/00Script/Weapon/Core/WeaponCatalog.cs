@@ -199,17 +199,16 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.ProjectileCount, 2f, false),
                 new UpgradeAttribute(StatType.Damage, 0.5f, true));
 
-        // Projectile Count là số bom mỗi lượt, Area là bán kính nổ
-        // Display name follows GDD R6; behaviour stays Bomb until the weapon batch (P48)
-        WeaponDefinition bomb = WeaponDefinition.Create("W06", "Water Balloon", WeaponKind.Bomb, 2.5f,
+        // W06 Water Balloon (GDD P48 provisional values): Projectile Count is balloons per attack, Area is the
+        // Explosion Radius, Projectile Speed shortens the flight (base 1 = 0.8 s). Knockback force is not decided yet
+        WeaponDefinition balloon = WeaponDefinition.Create("W06", "Water Balloon", WeaponKind.WaterBalloon, 3f,
             StatType.AttackSpeed,
             new[]
             {
-                new StatValue(StatType.Damage, 50f),
+                new StatValue(StatType.Damage, 30f),
                 new StatValue(StatType.ProjectileCount, 1f),
-                new StatValue(StatType.Area, 2f),
-                new StatValue(StatType.FuseDuration, 1.2f),
-                new StatValue(StatType.ExplosionCount, 1f),
+                new StatValue(StatType.Area, 1.5f),
+                new StatValue(StatType.ProjectileSpeed, 1f),
                 new StatValue(StatType.Knockback, 3f),
             },
             new[]
@@ -217,13 +216,18 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Damage, 12f, false),
                 new UpgradeAttribute(StatType.AttackSpeed, 0.1f, true),
                 new UpgradeAttribute(StatType.ProjectileCount, 1f, false),
-                new UpgradeAttribute(StatType.Area, 0.1f, true),
                 new UpgradeAttribute(StatType.Knockback, 1f, false),
+                new UpgradeAttribute(StatType.Area, 0.1f, true),
+                new UpgradeAttribute(StatType.ProjectileSpeed, 0.1f, true),
             },
-            false, new Color(0.25f, 0.25f, 0.25f), "Drops bombs that explode after a short fuse.")
+            false, new Color(0.3f, 0.6f, 1f), "Lobs water balloons onto the biggest crowd nearby.")
+            .WithTargetRange(5f)
             .WithStickers(s_StickersAll)
-            .WithPowered(new UpgradeAttribute(StatType.ExplosionCount, 1f, false));
+            .WithPoweredVisualScale(1.5f)
+            .WithPowered(
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.Area, 0.5f, true));
 
-        _subWeapons = new[] { boomerang, fireball, aura, lightning, hand, bomb };
+        _subWeapons = new[] { boomerang, fireball, aura, lightning, hand, balloon };
     }
 }

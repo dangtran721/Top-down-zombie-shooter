@@ -10,7 +10,7 @@ public enum WeaponKind
     MagicAura = 3,
     Lightning = 4,
     ErasingHand = 5,
-    Bomb = 6
+    WaterBalloon = 6
 }
 
 [Serializable]

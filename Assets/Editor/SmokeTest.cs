@@ -166,6 +166,7 @@ public static class SmokeTest
         yield return StarPowerChecks();
         yield return ErasingHandChecks();
         yield return StickerChecks();
+        yield return WaterBalloonChecks();
         yield return ContactDamageChecks();
         yield return SpawnChecks();
         yield return BossChecks();
@@ -400,7 +401,7 @@ public static class SmokeTest
             (WeaponCatalog.FindSub(WeaponKind.MagicAura), "YYNYYN"),
             (WeaponCatalog.FindSub(WeaponKind.Lightning), "YYYNYN"),
             (WeaponCatalog.FindSub(WeaponKind.ErasingHand), "YYYNYN"),
-            (WeaponCatalog.FindSub(WeaponKind.Bomb), "YYYYYY"),
+            (WeaponCatalog.FindSub(WeaponKind.WaterBalloon), "YYYYYY"),
         };
         foreach ((WeaponDefinition weapon, string row) in matrix)
         {
@@ -448,11 +449,104 @@ public static class SmokeTest
             {
                 hasDamage |= modifier.Stat == StatType.Damage;
             }
-            if (weapon.Kind == WeaponKind.Bomb) continue;
             Check(hasDamage && weapon.PoweredModifiers.Length == 2,
                 $"{weapon.Id} Powered is Damage plus one stat (WS05)");
         }
         yield break;
+    }
+
+    // E4. W06 Water Balloon: data, densest landing, separate clusters or stacking, fixed landing, burst (GDD P48, WS08)
+    static IEnumerator WaterBalloonChecks()
+    {
+        WeaponDefinition definition = WeaponCatalog.FindSub(WeaponKind.WaterBalloon);
+        HashSet<StatType> upgrades = new();
+        foreach (UpgradeAttribute upgrade in definition.Upgrades) upgrades.Add(upgrade.Stat);
+        StatType[] expectedUpgrades =
+        {
+            StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Knockback, StatType.Area,
+            StatType.ProjectileSpeed,
+        };
+        Check(upgrades.SetEquals(expectedUpgrades), "W06 upgrades are the six P48 attributes");
+        WeaponRuntime runtime = new(definition, null);
+        Check(Mathf.Approximately(runtime.Get(StatType.Damage), 30f) && Mathf.Approximately(runtime.GetInterval(), 3f)
+            && Mathf.Approximately(runtime.Get(StatType.Area), 1.5f) && Mathf.Approximately(definition.TargetRange, 5f)
+            && runtime.GetProjectileCount() == 1, "W06 base values: 30 damage, 3 s, radius 1.5, range 5, 1 balloon");
+        runtime.SetPowered(true);
+        Check(Mathf.Approximately(runtime.Get(StatType.Damage), 45f) && Mathf.Approximately(runtime.Get(StatType.Area), 2.25f),
+            "Giant Balloon: damage and radius x1.5");
+        runtime.SetPowered(false);
+        runtime.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+
+        Transform hero = PlayerBuild.Active.transform;
+        yield return Until(() => ActiveEnemies().Count >= 3, 15);
+        List<EnemyController> held = ActiveEnemies().GetRange(0, Math.Min(3, ActiveEnemies().Count));
+        Vector3[] offsets = { new(2.5f, 0f, 0f), new(2.8f, 0.2f, 0f), new(-2.5f, 0f, 0f) };
+        for (int i = 0; i < held.Count; i++)
+        {
+            if (held[i].TryGetComponent(out DamageReceiverControl health)) SetField(health, "_currentHeal", 1e5f);
+            held[i].transform.position = hero.position + offsets[i];
+        }
+
+        // Freeze the world so the scoring below sees the same positions the weapon saw
+        float timeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        GameObject holder = new("SmokeWaterBalloon");
+        WaterBalloonWeapon weapon = holder.AddComponent<WaterBalloonWeapon>();
+        weapon.Init(runtime, hero);
+        yield return null;
+        List<WaterBalloon> balloons = new();
+        foreach (WaterBalloon balloon in UnityEngine.Object.FindObjectsByType<WaterBalloon>(FindObjectsSortMode.None))
+        {
+            if (balloon.isActiveAndEnabled) balloons.Add(balloon);
+        }
+        float radius = runtime.Get(StatType.Area);
+        List<DamageReceiverControl> nearby = new();
+        EnemyRegistry.CollectInRange(hero.position, definition.TargetRange + radius, nearby);
+        int CountAt(Vector2 point)
+        {
+            int count = 0;
+            foreach (DamageReceiverControl enemy in nearby)
+            {
+                if (((Vector2)enemy.transform.position - point).sqrMagnitude <= radius * radius) count++;
+            }
+            return count;
+        }
+        int densest = 0;
+        foreach (DamageReceiverControl enemy in nearby)
+        {
+            if (Vector2.Distance(enemy.transform.position, hero.position) <= definition.TargetRange)
+            {
+                densest = Math.Max(densest, CountAt(enemy.transform.position));
+            }
+        }
+        Check(balloons.Count == 2, $"W06 throws Projectile Count balloons ({balloons.Count})");
+        if (balloons.Count == 2)
+        {
+            Vector2 first = GetField<Vector2>(balloons[0], "_landing");
+            Vector2 second = GetField<Vector2>(balloons[1], "_landing");
+            Check(Math.Max(CountAt(first), CountAt(second)) == densest,
+                $"W06 lands on the densest cluster ({Math.Max(CountAt(first), CountAt(second))} / {densest})");
+            float apart = Vector2.Distance(first, second);
+            Check(apart >= 2f * radius - 0.01f || apart < 0.01f,
+                $"W06 balloons take separate clusters or stack on one ({apart:0.00})");
+        }
+        Time.timeScale = timeScale;
+
+        Vector2 landing = balloons.Count > 0 ? GetField<Vector2>(balloons[0], "_landing") : Vector2.zero;
+        Vector3 heroStart = hero.position;
+        hero.position += new Vector3(1f, 1f, 0f);
+        yield return Game(0.2f);
+        Check(balloons.Count > 0 && GetField<Vector2>(balloons[0], "_landing") == landing,
+            "W06 landing stays fixed when the Hero moves");
+        hero.position = heroStart;
+        yield return Game(1f);
+        int flying = 0;
+        foreach (WaterBalloon balloon in balloons)
+        {
+            if (balloon.isActiveAndEnabled) flying++;
+        }
+        Check(flying == 0, $"W06 balloons burst on landing ({flying} still flying)");
+        UnityEngine.Object.Destroy(holder);
     }
 
     // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)

@@ -9,6 +9,7 @@ public class CombatPrefabLibrary : ScriptableObject
     const string k_ResourcePath = "CombatPrefabLibrary";
 
     [SerializeField] ErasingHand _erasingHand;
+    [SerializeField] WaterBalloon _waterBalloon;
 
     static CombatPrefabLibrary _instance;
     static bool _hasLoaded;
@@ -27,4 +28,5 @@ public class CombatPrefabLibrary : ScriptableObject
     }
 
     public ErasingHand ErasingHand => _erasingHand;
+    public WaterBalloon WaterBalloon => _waterBalloon;
 }
