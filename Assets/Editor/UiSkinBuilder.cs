@@ -6,10 +6,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
-// (docs/UI-Design.md UI-01 Main Menu, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
+// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
 // old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildHudBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
@@ -29,6 +30,11 @@ public static class UiSkinBuilder
         { "slider_track", new Vector4(12, 0, 12, 0) },
         { "slider_fill", new Vector4(12, 0, 12, 0) },
         { "slider_thumb", Vector4.zero },
+        { "bar_frame", new Vector4(28, 0, 28, 0) },
+        { "bar_empty", new Vector4(28, 0, 28, 0) },
+        { "bar_fill_hp", new Vector4(28, 0, 28, 0) },
+        { "bar_fill_exp", new Vector4(28, 0, 28, 0) },
+        { "star_master", Vector4.zero },
         { "MainMenu/paper_bg", Vector4.zero },
         { "MainMenu/menu_jungle_stage", Vector4.zero },
         { "MainMenu/ink_border", Vector4.zero },
@@ -61,6 +67,25 @@ public static class UiSkinBuilder
     {
         EditorSceneManager.OpenScene(k_ScenePath);
         BuildMainMenuScreen();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("INK PANIC/UI/Apply Skin to HUD")]
+    static void BuildHudFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the gameplay HUD in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildHudScreen();
+    }
+
+    public static void BuildHudBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        BuildHudScreen();
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();
     }
@@ -108,6 +133,20 @@ public static class UiSkinBuilder
         BuildMainMenu(hub);
         EditorSceneManager.MarkSceneDirty(hub.scene);
         Debug.Log("UiSkinBuilder: Main Menu restyled");
+    }
+
+    static void BuildHudScreen()
+    {
+        ConfigureSprites();
+        UIManager manager = Object.FindFirstObjectByType<UIManager>(FindObjectsInactive.Include);
+        if (manager == null)
+        {
+            Debug.LogError("UiSkinBuilder: UIManager not found in the open scene");
+            return;
+        }
+        BuildHud(manager);
+        EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+        Debug.Log("UiSkinBuilder: HUD restyled");
     }
 
     #region Sprites
@@ -262,9 +301,107 @@ public static class UiSkinBuilder
     }
     #endregion
 
+    // UI-03, only the elements that exist today: EXP, HP, wave number, star count. Weapon / Sticker rows, timer,
+    // Star Power progress, dash and boss list need new bindings and come later. The HUD is not a minimap (UI-03).
+    static void BuildHud(UIManager manager)
+    {
+        SerializedObject data = new SerializedObject(manager);
+        Image hpFill = (Image)data.FindProperty("_hpBarImage").objectReferenceValue;
+        Image expFill = (Image)data.FindProperty("_expBarImage").objectReferenceValue;
+        TMP_Text hpText = (TMP_Text)data.FindProperty("_hpBarText").objectReferenceValue;
+        TMP_Text waveText = (TMP_Text)data.FindProperty("_waveCoutingText").objectReferenceValue;
+
+        SetBar(expFill, "bar_fill_exp", 48, 24, 1824, 28);
+        SetBar(hpFill, "bar_fill_hp", 48, 76, 400, 52);
+        if (hpText != null)
+        {
+            StyleText(hpText, hpText.text, 28);
+            Stretch((RectTransform)hpText.transform);
+            Undo.RecordObject(hpText.transform, "HP text order");
+            hpText.transform.SetAsLastSibling();
+        }
+        if (waveText != null)
+        {
+            // UIManager writes only the wave number here (a "WAVE" prefix needs a code change)
+            StyleText(waveText, waveText.text, 48);
+            Place((RectTransform)waveText.transform, 760, 76, 400, 64);
+        }
+
+        StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
+        if (star != null)
+        {
+            TMP_Text count = star.GetComponent<TMP_Text>();
+            StyleText(count, count.text, 56);
+            count.alignment = TextAlignmentOptions.Left;
+            // C09 star panel 1496,76,376,144: icon 96x96 on the left, count beside it
+            Place((RectTransform)star.transform, 1604, 100, 252, 96);
+            Image icon = star.GetComponentInChildren<Image>(true);
+            if (icon != null)
+            {
+                Undo.RecordObject(icon, "Star icon");
+                icon.sprite = LoadSprite("star_master");
+                icon.type = Image.Type.Simple;
+                icon.preserveAspect = true;
+                icon.color = Color.white;
+                RectTransform iconRect = icon.rectTransform;
+                Undo.RecordObject(iconRect, "Star icon rect");
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
+                iconRect.pivot = new Vector2(1f, 0.5f);
+                iconRect.anchoredPosition = new Vector2(-12f, 0f);
+                iconRect.sizeDelta = new Vector2(96f, 96f);
+            }
+        }
+
+        Transform hud = hpFill != null ? hpFill.transform.parent : null;
+        foreach (string old in new[] { "MinimapBorder", "MinimapBG" })
+        {
+            Transform target = hud != null ? Child(hud, old) : null;
+            if (target != null)
+            {
+                Undo.RecordObject(target.gameObject, "Hide minimap");
+                target.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    // Bar = back (bar_empty, sibling behind) + fill (horizontal Filled, driven by UIManager) + frame on top
+    static void SetBar(Image fill, string fillSprite, float x, float y, float w, float h)
+    {
+        if (fill == null)
+        {
+            return;
+        }
+        Transform parent = fill.transform.parent;
+        Image back = EnsureImage(parent, fill.name + "Back", fill.transform.GetSiblingIndex(), "bar_empty", Image.Type.Sliced);
+        Place(back.rectTransform, x, y, w, h);
+        // Keep the fill right after its back, also when the tool runs again
+        Undo.RecordObject(fill.transform, "Bar order");
+        fill.transform.SetSiblingIndex(back.transform.GetSiblingIndex() + 1);
+
+        Undo.RecordObject(fill, "Bar fill");
+        fill.sprite = LoadSprite(fillSprite);
+        fill.type = Image.Type.Filled;
+        fill.fillMethod = Image.FillMethod.Horizontal;
+        fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        fill.color = Color.white;
+        Place((RectTransform)fill.transform, x, y, w, h);
+
+        foreach (Transform child in fill.transform)
+        {
+            if (child.GetComponent<TMP_Text>() == null && child.name != "Frame")
+            {
+                Undo.RecordObject(child.gameObject, "Hide old bar part");
+                child.gameObject.SetActive(false);
+            }
+        }
+        Image frame = EnsureImage(fill.transform, "Frame", fill.transform.childCount - 1, "bar_frame", Image.Type.Sliced);
+        Stretch(frame.rectTransform);
+    }
+
     #region Elements
     // Reuses the child if it exists so the tool can run again without duplicating objects
-    static Image EnsureImage(Transform parent, string name, int siblingIndex, string sprite)
+    static Image EnsureImage(Transform parent, string name, int siblingIndex, string sprite,
+        Image.Type type = Image.Type.Simple)
     {
         Transform existing = parent.Find(name);
         GameObject target;
@@ -284,7 +421,7 @@ public static class UiSkinBuilder
         Image image = target.GetComponent<Image>();
         Undo.RecordObject(image, "Image " + name);
         image.sprite = LoadSprite(sprite);
-        image.type = Image.Type.Simple;
+        image.type = type;
         image.color = Color.white;
         image.raycastTarget = false;
         return image;

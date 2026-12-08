@@ -132,6 +132,11 @@ Output one asset.
 | A09 `slider_track` | `Assets/06Art/UI/Common/slider_track.png` | giữa | L/R 12 | Đã duyệt | Settings |
 | A09 `slider_fill` | `Assets/06Art/UI/Common/slider_fill.png` | giữa | L/R 12 | Đã duyệt | Settings |
 | A09 `slider_thumb` | `Assets/06Art/UI/Common/slider_thumb.png` | giữa | – | Đã duyệt | Settings |
+| A08 `bar_frame` | `Assets/06Art/UI/Common/bar_frame.png` | giữa | L/R 28 | Đã duyệt | HUD HP, EXP (2026-12-08) |
+| A08 `bar_empty` | `Assets/06Art/UI/Common/bar_empty.png` | giữa | L/R 28 | Đã duyệt | HUD |
+| A08 `bar_fill_hp` | `Assets/06Art/UI/Common/bar_fill_hp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD HP |
+| A08 `bar_fill_exp` | `Assets/06Art/UI/Common/bar_fill_exp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD EXP |
+| A08 `star_icon` (`star_master`) | `Assets/06Art/UI/Common/star_master.png` | giữa | – | Đã duyệt | HUD đếm sao |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |
