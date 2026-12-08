@@ -12,7 +12,7 @@ public class CombatPrefabLibrary : ScriptableObject
     [SerializeField] WaterBalloon _waterBalloon;
     [SerializeField] BoomerangProjectile _boomerang;
     [SerializeField] FireballProjectile _fireball;
-    [SerializeField] SpriteRenderer _auraVisual;
+    [SerializeField] Transform _auraVisual;
     [SerializeField] ExplosionVisual _explosion;
     [SerializeField] ExplosionVisual _bolt;
     [SerializeField] Obstacle _placeholderObstacle;
@@ -39,8 +39,8 @@ public class CombatPrefabLibrary : ScriptableObject
     public BoomerangProjectile Boomerang => _boomerang;
     public FireballProjectile Fireball => _fireball;
     // Unit-diameter circle; the aura scales it to its radius
-    public SpriteRenderer AuraVisual => _auraVisual;
-    // Unit-diameter circle that hides itself after Play
+    public Transform AuraVisual => _auraVisual;
+    // Unit-diameter circle that hides itself after Play; the sprite sits on a child
     public ExplosionVisual Explosion => _explosion;
     // Unit-length bar that hides itself after Play
     public ExplosionVisual Bolt => _bolt;

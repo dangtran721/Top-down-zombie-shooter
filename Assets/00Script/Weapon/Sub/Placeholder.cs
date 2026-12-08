@@ -15,7 +15,7 @@ public static class Placeholder
         GameObject explosion = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         explosion.transform.position = center;
         explosion.transform.localScale = Vector3.one * radius * 2f;
-        explosion.GetComponent<SpriteRenderer>().color = color;
+        explosion.GetComponentInChildren<SpriteRenderer>(true).color = color;
         explosion.GetComponent<ExplosionVisual>().Play(k_ExplosionSeconds);
         explosion.SetActive(true);
     }
@@ -30,7 +30,7 @@ public static class Placeholder
         bolt.transform.SetPositionAndRotation((from + to) * 0.5f,
             Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg));
         bolt.transform.localScale = new Vector3(delta.magnitude, k_BoltThickness, 1f);
-        bolt.GetComponent<SpriteRenderer>().color = color;
+        bolt.GetComponentInChildren<SpriteRenderer>(true).color = color;
         bolt.GetComponent<ExplosionVisual>().Play(seconds);
         bolt.SetActive(true);
     }

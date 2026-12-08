@@ -233,7 +233,7 @@ public class MapRuntime : MonoBehaviour
         obstacle.transform.position = (left + right) * 0.5f;
         obstacle.transform.localScale = new Vector3((toX - fromX + 1) * k_CellSize, k_CellSize, 1f);
 
-        SpriteRenderer renderer = obstacle.GetComponent<SpriteRenderer>();
+        SpriteRenderer renderer = obstacle.GetComponentInChildren<SpriteRenderer>();
         renderer.color = color;
         renderer.sortingOrder = k_ObstacleSortingOrder;
         _obstacleColliders.Add(obstacle.GetComponent<BoxCollider2D>());

@@ -9,8 +9,8 @@ public class MagicAuraWeapon : SubWeaponBehaviour
 
     protected override void OnInit()
     {
-        SpriteRenderer prefab = CombatPrefabLibrary.Get(library => library.AuraVisual, "AuraVisual");
-        if (prefab != null) _visual = Instantiate(prefab, this.transform, false).transform;
+        Transform prefab = CombatPrefabLibrary.Get(library => library.AuraVisual, "AuraVisual");
+        if (prefab != null) _visual = Instantiate(prefab, this.transform, false);
         _timer.SetReady(Runtime.GetInterval());
     }
 

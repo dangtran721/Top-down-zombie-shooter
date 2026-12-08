@@ -51,7 +51,7 @@ public static class CombatPrefabBuilder
             false, root => BuildProjectile(root, round, SubColor(WeaponKind.Boomerang), k_BoomerangDiameter));
         serialized.FindProperty("_fireball").objectReferenceValue = SavePrefab<FireballProjectile>("Fireball",
             false, root => BuildProjectile(root, round, SubColor(WeaponKind.Fireball), k_FireballDiameter));
-        serialized.FindProperty("_auraVisual").objectReferenceValue = SavePrefab<SpriteRenderer>("AuraVisual",
+        serialized.FindProperty("_auraVisual").objectReferenceValue = SavePrefab<Transform>("AuraVisual",
             true, root => AddSprite(root, round, AuraColor(), k_SortingOrder - 2, 1f));
         serialized.FindProperty("_explosion").objectReferenceValue = SavePrefab<ExplosionVisual>("Explosion",
             false, root => AddSprite(root, round, Color.white, k_SortingOrder - 1, 1f));
@@ -101,15 +101,18 @@ public static class CombatPrefabBuilder
         body.useFullKinematicContacts = true;
     }
 
-    // Sprite drawn at one unit square whatever its pixel size, so the root scale is the world size
+    // Sprite on a child scaled to one unit square whatever its pixel size, so the root scale is the world size.
+    // A child instead of Sliced draw mode: the built-in sprites are not Full Rect meshes
     static void AddSprite(GameObject root, Sprite sprite, Color color, int sortingOrder, float scale)
     {
-        SpriteRenderer renderer = root.AddComponent<SpriteRenderer>();
+        GameObject child = new("Sprite");
+        child.transform.SetParent(root.transform, false);
+        SpriteRenderer renderer = child.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
-        renderer.drawMode = SpriteDrawMode.Sliced;
-        renderer.size = Vector2.one;
         renderer.color = color;
         renderer.sortingOrder = sortingOrder;
+        Vector2 size = sprite != null ? (Vector2)sprite.bounds.size : Vector2.one;
+        child.transform.localScale = new Vector3(1f / Mathf.Max(0.0001f, size.x), 1f / Mathf.Max(0.0001f, size.y), 1f);
         root.transform.localScale = Vector3.one * scale;
     }
 
