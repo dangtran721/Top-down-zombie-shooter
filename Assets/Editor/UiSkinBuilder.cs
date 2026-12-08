@@ -17,6 +17,7 @@ using UnityEngine.UI;
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildLevelUpBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildGameOverBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildAllBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildEnemyHpBarsBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
@@ -245,6 +246,83 @@ public static class UiSkinBuilder
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         }
         Debug.Log($"UiSkinBuilder: {roots.Count} canvases set to Expand");
+    }
+
+    [MenuItem("INK PANIC/UI/Apply Skin to Enemy HP Bars")]
+    static void BuildEnemyHpBarsFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the HpBar and MiniBossHPBar prefabs? The prefab files are saved; revert them with Git if needed.",
+                "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildEnemyHpBars();
+    }
+
+    public static void BuildEnemyHpBarsBatch()
+    {
+        BuildEnemyHpBars();
+        AssetDatabase.SaveAssets();
+    }
+
+    // C07 compact over enemies and bosses: back (bar_empty) + red fill driven by HpBar as before + frame on top.
+    // The old children were 100x100 rects squashed by a non-uniform scale, which breaks 9-slicing; they become
+    // 650x100 rects with a uniform 0.001 scale, the same 0.65 x 0.1 world size.
+    static void BuildEnemyHpBars()
+    {
+        ConfigureSprites();
+        foreach (string path in new[] { "Assets/01Prefaps/HpBar.prefab", "Assets/01Prefaps/MiniBossHPBar.prefab" })
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            Transform backTransform = root.transform.Find("BG");
+            Image back = backTransform != null ? backTransform.GetComponent<Image>() : null;
+            HpBar bar = root.GetComponentInChildren<HpBar>(true);
+            Image fill = bar != null ? bar.GetComponent<Image>() : null;
+            if (back == null || fill == null)
+            {
+                Debug.LogError($"UiSkinBuilder: BG or HpBar fill missing in {path}");
+                PrefabUtility.UnloadPrefabContents(root);
+                continue;
+            }
+            SetWorldBarPart(back, "bar_empty", Image.Type.Sliced);
+            SetWorldBarPart(fill, "bar_fill_boss", Image.Type.Filled);
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+
+            Transform frameTransform = fill.transform.Find("Frame");
+            GameObject frame = frameTransform != null
+                ? frameTransform.gameObject
+                : new GameObject("Frame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            frame.transform.SetParent(fill.transform, false);
+            frame.layer = fill.gameObject.layer;
+            Image frameImage = frame.GetComponent<Image>();
+            frameImage.sprite = LoadSprite("bar_frame");
+            frameImage.type = Image.Type.Sliced;
+            frameImage.color = Color.white;
+            frameImage.raycastTarget = false;
+            RectTransform frameRect = frameImage.rectTransform;
+            frameRect.anchorMin = Vector2.zero;
+            frameRect.anchorMax = Vector2.one;
+            frameRect.offsetMin = frameRect.offsetMax = Vector2.zero;
+            frameRect.localScale = Vector3.one;
+
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        Debug.Log("UiSkinBuilder: enemy HP bars restyled");
+    }
+
+    static void SetWorldBarPart(Image image, string sprite, Image.Type type)
+    {
+        image.sprite = LoadSprite(sprite);
+        image.type = type;
+        image.color = Color.white;
+        image.pixelsPerUnitMultiplier = 1f;
+        image.raycastTarget = false;
+        RectTransform rect = image.rectTransform;
+        rect.sizeDelta = new Vector2(650f, 100f);
+        rect.localScale = new Vector3(0.001f, 0.001f, 1f);
     }
 
     static void BuildMapSelectionScreen()
