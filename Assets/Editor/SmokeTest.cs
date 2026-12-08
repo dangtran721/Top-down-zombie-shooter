@@ -165,6 +165,7 @@ public static class SmokeTest
         yield return PauseChecks(ui);
         yield return StarPowerChecks();
         yield return ErasingHandChecks();
+        yield return StickerChecks();
         yield return ContactDamageChecks();
         yield return SpawnChecks();
         yield return BossChecks();
@@ -381,6 +382,77 @@ public static class SmokeTest
         }
         Check(stillActive == 0, $"W05 hands disappear after impact ({stillActive} left)");
         UnityEngine.Object.Destroy(holder);
+    }
+
+    // E3. Sticker x Weapon baseline, stat aliases applied once, Powered directions (GDD TOM-6, WS01–WS05)
+    static IEnumerator StickerChecks()
+    {
+        StatType[] stickers =
+        {
+            StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Knockback, StatType.Area,
+            StatType.ProjectileSpeed,
+        };
+        (WeaponDefinition weapon, string row)[] matrix =
+        {
+            (WeaponCatalog.Main, "YYYYNY"),
+            (WeaponCatalog.FindSub(WeaponKind.Boomerang), "YYYYNY"),
+            (WeaponCatalog.FindSub(WeaponKind.Fireball), "YYYYYY"),
+            (WeaponCatalog.FindSub(WeaponKind.MagicAura), "YYNYYN"),
+            (WeaponCatalog.FindSub(WeaponKind.Lightning), "YYYNYN"),
+            (WeaponCatalog.FindSub(WeaponKind.ErasingHand), "YYYNYN"),
+            (WeaponCatalog.FindSub(WeaponKind.Bomb), "YYYYYY"),
+        };
+        foreach ((WeaponDefinition weapon, string row) in matrix)
+        {
+            string actual = "";
+            foreach (StatType sticker in stickers) actual += weapon.IsCompatible(sticker) ? "Y" : "N";
+            Check(actual == row, $"{weapon.Id} sticker row {actual} matches baseline {row}");
+        }
+
+        PlayerStats stats = PlayerStats.Active;
+        WeaponDefinition aura = WeaponCatalog.FindSub(WeaponKind.MagicAura);
+        WeaponRuntime auraRuntime = new(aura, stats);
+        float tickBefore = auraRuntime.GetInterval();
+        // Stickers picked earlier in the run are already in the player stats
+        float expectedTick = StatFormula.AttackInterval(aura.BaseInterval,
+            stats.Modifiers.GetPercent(StatType.AttackSpeed) + 0.5f);
+        stats.AddPercent(StatType.AttackSpeed, 0.5f);
+        float tickAfter = auraRuntime.GetInterval();
+        stats.AddPercent(StatType.AttackSpeed, -0.5f);
+        Check(Mathf.Approximately(tickAfter, expectedTick),
+            $"Attack Speed sticker raises W03 Tick Rate once ({tickBefore} -> {tickAfter})");
+
+        WeaponDefinition chain = WeaponCatalog.FindSub(WeaponKind.Lightning);
+        WeaponRuntime chainRuntime = new(chain, stats);
+        float rangeBefore = chainRuntime.Get(StatType.ChainRange);
+        int countBefore = chainRuntime.GetCount(StatType.ChainCount);
+        float knockbackBefore = chainRuntime.Get(StatType.Knockback);
+        stats.AddPercent(StatType.Area, 0.5f);
+        stats.AddFlat(StatType.ProjectileCount, 1f);
+        stats.AddFlat(StatType.Knockback, 1f);
+        float rangeAfter = chainRuntime.Get(StatType.ChainRange);
+        int countAfter = chainRuntime.GetCount(StatType.ChainCount);
+        float knockbackAfter = chainRuntime.Get(StatType.Knockback);
+        stats.AddPercent(StatType.Area, -0.5f);
+        stats.AddFlat(StatType.ProjectileCount, -1f);
+        stats.AddFlat(StatType.Knockback, -1f);
+        Check(Mathf.Approximately(rangeAfter - rangeBefore, chain.GetBase(StatType.ChainRange) * 0.5f),
+            $"Area sticker raises W04 Chain Range once ({rangeBefore} -> {rangeAfter})");
+        Check(countAfter == countBefore + 1, $"Projectile Count sticker adds one chain target ({countBefore} -> {countAfter})");
+        Check(Mathf.Approximately(knockbackAfter, knockbackBefore), "Knockback sticker does not affect W04 (P63)");
+
+        foreach ((WeaponDefinition weapon, string _) in matrix)
+        {
+            bool hasDamage = false;
+            foreach (UpgradeAttribute modifier in weapon.PoweredModifiers)
+            {
+                hasDamage |= modifier.Stat == StatType.Damage;
+            }
+            if (weapon.Kind == WeaponKind.Bomb) continue;
+            Check(hasDamage && weapon.PoweredModifiers.Length == 2,
+                $"{weapon.Id} Powered is Damage plus one stat (WS05)");
+        }
+        yield break;
     }
 
     // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)

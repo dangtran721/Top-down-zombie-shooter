@@ -157,8 +157,7 @@ public class WeaponRuntime
     {
         flat = _upgrades.GetFlat(stat);
         percent = _upgrades.GetPercent(stat);
-        StatType tomeStat = Definition.GetTomeSource(stat);
-        if (_playerStats == null || !Definition.IsCompatible(tomeStat)) return;
+        if (_playerStats == null || !Definition.TryGetStickerSource(stat, out StatType tomeStat)) return;
 
         // Tome áp lên mọi vũ khí tương thích, kể cả Main Weapon (GDD TOM-3)
         flat += _playerStats.Modifiers.GetFlat(tomeStat);

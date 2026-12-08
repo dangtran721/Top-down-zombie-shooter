@@ -34,6 +34,15 @@ public static class WeaponCatalog
         return null;
     }
 
+    // Sticker × Weapon baseline (GDD TOM-6, R15)
+    static readonly StatType[] s_StickersNoArea =
+        { StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Knockback, StatType.ProjectileSpeed };
+    static readonly StatType[] s_StickersAll =
+    {
+        StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Knockback, StatType.Area,
+        StatType.ProjectileSpeed
+    };
+
     static void Build()
     {
         // Sát thương, nhịp, tốc độ đạn của Main Weapon lấy từ WeaponStats của Pistol / Rifle
@@ -53,6 +62,7 @@ public static class WeaponCatalog
             },
             true, Color.white, "Manual aim. Grows stronger during Star Power.")
             .WithShotInterval(0.05f)
+            .WithStickers(s_StickersNoArea)
             .WithPoweredVisualScale(1.5f)
             .WithPowered(
                 new UpgradeAttribute(StatType.Damage, 0.5f, true),
@@ -79,7 +89,11 @@ public static class WeaponCatalog
             },
             false, new Color(1f, 0.85f, 0.2f), "Flies out and returns to you, piercing enemies.")
             .WithTargetRange(8f)
-            .WithPowered(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+            .WithStickers(s_StickersNoArea)
+            // Powered direction from GDD WS05; amounts are trial values (B39)
+            .WithPowered(
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
 
         WeaponDefinition fireball = WeaponDefinition.Create("W02", "Eraser", WeaponKind.Fireball, 2f,
             StatType.AttackSpeed,
@@ -102,7 +116,10 @@ public static class WeaponCatalog
             },
             true, new Color(1f, 0.4f, 0.1f), "Explodes on impact, damaging all enemies in the blast.")
             .WithTargetRange(10f)
-            .WithPowered(new UpgradeAttribute(StatType.Area, 0.5f, true));
+            .WithStickers(s_StickersAll)
+            .WithPowered(
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.Area, 0.5f, true));
 
         WeaponDefinition aura = WeaponDefinition.Create("W03", "Water Zone", WeaponKind.MagicAura, 0.5f,
             StatType.TickRate,
@@ -120,9 +137,12 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Knockback, 0.5f, false),
             },
             false, new Color(0.6f, 0.3f, 1f), "Damages nearby enemies over time.")
+            // The Attack Speed sticker raises Tick Rate (GDD WS01)
+            .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.Knockback, StatType.Area)
+            .WithStickerAliases(new StatAlias(StatType.AttackSpeed, StatType.TickRate))
             .WithPowered(
-                new UpgradeAttribute(StatType.Area, 0.3f, true),
-                new UpgradeAttribute(StatType.TickRate, 0.5f, true));
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.Area, 0.3f, true));
 
         WeaponDefinition lightning = WeaponDefinition.Create("W04", "Splash Chain", WeaponKind.Lightning, 1.8f,
             StatType.AttackSpeed,
@@ -143,7 +163,15 @@ public static class WeaponCatalog
             },
             false, new Color(0.5f, 0.9f, 1f), "Strikes the nearest enemy and chains to others.")
             .WithTargetRange(7f)
-            .WithPowered(new UpgradeAttribute(StatType.ChainCount, 2f, false));
+            // Area raises Chain Range only, Projectile Count raises targets per chain (GDD WS02, WS03). The Knockback
+            // sticker does not apply even though Knockback is an upgrade attribute (GDD P63)
+            .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Area)
+            .WithStickerAliases(
+                new StatAlias(StatType.Area, StatType.ChainRange),
+                new StatAlias(StatType.ProjectileCount, StatType.ChainCount))
+            .WithPowered(
+                new UpgradeAttribute(StatType.Damage, 0.5f, true),
+                new UpgradeAttribute(StatType.ChainCount, 2f, false));
 
         // W05 Erasing Hand (GDD R14, B54 trial values): Projectile Count is the number of hands, Targeting Range is
         // an upgradable stat and the Area tome (T05) raises it; no knockback, damage once at impact
@@ -164,7 +192,8 @@ public static class WeaponCatalog
             false, new Color(0.95f, 0.75f, 0.8f), "Hands with erasers rub out random enemies nearby.")
             .WithTargetRange(4f)
             .WithImpactDelay(0.2f)
-            .WithAreaTomeStat(StatType.TargetRange)
+            .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.ProjectileCount, StatType.Area)
+            .WithStickerAliases(new StatAlias(StatType.Area, StatType.TargetRange))
             .WithPoweredVisualScale(1.5f)
             .WithPowered(
                 new UpgradeAttribute(StatType.ProjectileCount, 2f, false),
@@ -192,6 +221,7 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Knockback, 1f, false),
             },
             false, new Color(0.25f, 0.25f, 0.25f), "Drops bombs that explode after a short fuse.")
+            .WithStickers(s_StickersAll)
             .WithPowered(new UpgradeAttribute(StatType.ExplosionCount, 1f, false));
 
         _subWeapons = new[] { boomerang, fireball, aura, lightning, hand, bomb };

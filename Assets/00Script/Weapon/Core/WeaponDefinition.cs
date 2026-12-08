@@ -42,6 +42,20 @@ public struct UpgradeAttribute
     }
 }
 
+// A Sticker stat that feeds a differently named weapon stat (GDD TOM-6; e.g. W04: Area raises Chain Range)
+[Serializable]
+public struct StatAlias
+{
+    public StatType StickerStat;
+    public StatType WeaponStat;
+
+    public StatAlias(StatType stickerStat, StatType weaponStat)
+    {
+        StickerStat = stickerStat;
+        WeaponStat = weaponStat;
+    }
+}
+
 // Định nghĩa một vũ khí (Main Weapon hoặc W01–W06). Chưa có asset thì dùng bản dựng trong WeaponCatalog
 [CreateAssetMenu(menuName = "Config/WeaponDefinition")]
 public class WeaponDefinition : ScriptableObject
@@ -69,8 +83,10 @@ public class WeaponDefinition : ScriptableObject
     [Tooltip("Seconds from a hit appearing to its damage (W05 wind-up, GDD B54)")]
     [Min(0f)]
     [SerializeField] float _impactDelay;
-    [Tooltip("Weapon stat that the Area tome (T05) raises; Area unless the weapon says otherwise (W05: TargetRange)")]
-    [SerializeField] StatType _areaTomeStat = StatType.Area;
+    [Tooltip("Sticker stats that affect this weapon (GDD TOM-6 baseline); a stat not listed has no effect")]
+    [SerializeField] StatType[] _stickerStats = new StatType[0];
+    [Tooltip("Sticker stats that raise a differently named weapon stat (GDD TOM-6, WS01–WS03)")]
+    [SerializeField] StatAlias[] _stickerAliases = new StatAlias[0];
     [SerializeField] Color _placeholderColor = Color.white;
     [TextArea]
     [SerializeField] string _description;
@@ -99,26 +115,29 @@ public class WeaponDefinition : ScriptableObject
         return stat == StatType.TargetRange ? _targetRange : 0f;
     }
 
-    // Player stat whose tome modifiers feed this weapon stat (GDD TOM-3; W05: T05 Area raises Targeting Range)
-    public StatType GetTomeSource(StatType stat)
+    // Sticker stat whose player modifiers feed this weapon stat (GDD TOM-3, TOM-6). Each weapon stat has at most
+    // one source, so a Sticker never applies twice even when the weapon stat has another name
+    public bool TryGetStickerSource(StatType weaponStat, out StatType stickerStat)
     {
-        return _areaTomeStat != StatType.Area && stat == _areaTomeStat ? StatType.Area : stat;
+        for (int i = 0; i < _stickerAliases.Length; i++)
+        {
+            if (_stickerAliases[i].WeaponStat != weaponStat) continue;
+            stickerStat = _stickerAliases[i].StickerStat;
+            return this.IsCompatible(stickerStat);
+        }
+        stickerStat = weaponStat;
+        for (int i = 0; i < _stickerAliases.Length; i++)
+        {
+            // This Sticker stat already feeds another weapon stat through its alias
+            if (_stickerAliases[i].StickerStat == weaponStat) return false;
+        }
+        return this.IsCompatible(weaponStat);
     }
 
-    // Vũ khí chịu Tome của stat này khi có stat gốc hoặc thuộc tính nâng cấp đó (GDD P23 Provisional)
-    public bool IsCompatible(StatType stat)
+    // Whether the Sticker of this stat affects the weapon at all (GDD TOM-6 baseline)
+    public bool IsCompatible(StatType stickerStat)
     {
-        if (stat == _rateStat) return true;
-        if (stat == StatType.Area && _areaTomeStat != StatType.Area) return true;
-        for (int i = 0; i < _baseStats.Length; i++)
-        {
-            if (_baseStats[i].Stat == stat) return true;
-        }
-        for (int i = 0; i < _upgrades.Length; i++)
-        {
-            if (_upgrades[i].Stat == stat) return true;
-        }
-        return false;
+        return Array.IndexOf(_stickerStats, stickerStat) >= 0;
     }
 
     public static WeaponDefinition Create(string id, string displayName, WeaponKind kind, float baseInterval,
@@ -171,9 +190,15 @@ public class WeaponDefinition : ScriptableObject
         return this;
     }
 
-    public WeaponDefinition WithAreaTomeStat(StatType stat)
+    public WeaponDefinition WithStickers(params StatType[] stickerStats)
     {
-        _areaTomeStat = stat;
+        _stickerStats = stickerStats;
+        return this;
+    }
+
+    public WeaponDefinition WithStickerAliases(params StatAlias[] aliases)
+    {
+        _stickerAliases = aliases;
         return this;
     }
 }
