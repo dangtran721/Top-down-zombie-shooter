@@ -95,7 +95,7 @@ Chọn cách làm chuyển động và VFX theo Base Animation Design v0.1 (`ANI
 | Ink Spill (Game Over) | Sprite animation / shader | |
 | Quái mực | Sprite sheet | Loop trang trí ở Main Menu dùng lại sheet |
 
-Game feel đề xuất (chưa chốt): splash nước khi bắn trúng, comic hit, squash & stretch, vệt tốc độ khi knockback, tia nước khi dash, mực văng khi quái chết, highlight Star Power, banner cảnh báo boss, stamp khi lên cấp. Chỉ gắn vào event có trong `docs/UI-Contract.md` mục 7.
+Game feel: **Bouncy & Punchy Scribble** (user chốt GF01–GF07, 2026-12-08): input tức thời, quán tính chỉ ở lớp hình, shake và hitstop chọn lọc, stacking có giới hạn; chi tiết `docs/Game-Feel-Spec/`. Danh sách cũ dưới đây là ý tưởng ban đầu: splash nước khi bắn trúng, comic hit, squash & stretch, vệt tốc độ khi knockback, tia nước khi dash, mực văng khi quái chết, highlight Star Power, banner cảnh báo boss, stamp khi lên cấp. Chỉ gắn vào event có trong `docs/UI-Contract.md` mục 7.
 
 ## 8. Chuẩn production asset
 - Theo `docs/Asset-Manifest.md` mục 0 (kích thước nguồn, trong suốt, pivot, 9-slice, không bake text).

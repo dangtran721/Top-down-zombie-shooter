@@ -44,3 +44,6 @@ Playful Scribble Splash; Default Enemy Death = M1 + M2 (giọt mực bắn ra + 
 | CV5 | Spec gọi W01 là "lưỡi nước cong"; icon W01 và `w01_boomerang` đã duyệt là boomerang đồ chơi (thân cyan, đầu cam) | Giữ thân boomerang đã duyệt (không kim loại); phần "nước" là trail, splash. User xác nhận nếu muốn đổi thành lưỡi nước |
 | CV6 | Starburst (A12): `Crayon Explosion Sticker Burst` là icon T01, `Crayon Yellow Starburst Frame` là `powered_outline`; starburst thật nằm trong sheet Module 09 (nguồn ~350 px) | Reuse `_cut/Module09/starburst.png`; prompt FX-S02 chỉ dùng nếu cần bản nét hơn |
 | CV7 | Catalog FX trùng ID đã có (HV, PK, G05, G11–G13, A12) | Bảng ánh xạ ở `01`; giữ ID cũ |
+
+## Game Feel
+Thời điểm, cường độ L1–L5, ưu tiên và stacking của VFX do `docs/Game-Feel-Spec/` (`09`, `11`) điều phối; module này chỉ định nghĩa hình và vị trí.

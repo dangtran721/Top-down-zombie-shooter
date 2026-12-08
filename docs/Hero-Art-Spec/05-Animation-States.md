@@ -20,3 +20,4 @@ Cách đặc tả và chọn phương pháp theo Base Animation Design v0.1 (`AN
 - Run và Aim / Shoot chạy đồng thời: tách thân dưới và thao tác vũ khí (track / layer riêng) khi rig cho phép. Không gen sprite sheet cho từng tổ hợp Run + Aim + Shoot.
 - Animation chỉ phản ánh gameplay state; không quyết định thời lượng ảnh hưởng gameplay (Game Over không chờ animation, `FLW-3`).
 - Frame count, timing là candidate cần review; ghi theo `ANIM-SPEC-TEMPLATE` khi pilot.
+- Cảm giác di chuyển, recoil, dash (lean, nhún, stretch, afterimage; số Provisional): `docs/Game-Feel-Spec/01`, `02`, `06`.

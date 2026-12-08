@@ -25,3 +25,6 @@ Phụ thuộc: 00; UI Spec v0.4 module 04, 09; `docs/UI-Design.md` (UI-03, UI-10
 
 ## Nghiệm thu
 Kiểm ở zoom gameplay, cảnh đông quái, trên mọi nền map; không chồng lên Wave / EXP, không che Hero hay cảnh báo. Không ghi đã test Unity khi chưa test.
+
+## Game Feel
+Hit reaction theo loại quái, local hitstop, cảm giác chết hàng loạt: `docs/Game-Feel-Spec/04`, `05`.
