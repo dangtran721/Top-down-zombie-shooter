@@ -16,6 +16,7 @@ Trạng thái: **Designed**; chưa có asset production nào trong Unity.
 - Tên game: **INK PANIC!** (GDD R3). Tên cũ JUST SURVIVE! chỉ còn trong lịch sử.
 - Art style: Childlike Scribble Cartoon. UI design system: Scribble Splash UI. World: Scribble Ink World. Hero: Water Kid.
 - Tagline đề xuất: "Splash the Ink. Save the Drawing!"
+- Typography: font **Mali** (Medium 500, SemiBold 600, Bold 700; SIL OFL), user chốt 2026-12-08 (U03); chi tiết `docs/UI-Design.md` §2.2.
 - Chưa kiểm tra trùng tên, nhãn hiệu.
 
 ### 1.1 Logo (A03 `logo_ink_panic`)

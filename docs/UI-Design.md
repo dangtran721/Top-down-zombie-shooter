@@ -62,7 +62,12 @@ Quy tắc:
 | HUD | 24–32 |
 | Caption | 22–24 |
 
-- Một font display viết tay đậm; font cụ thể chưa chọn (mục 10, U03).
+- **Font chốt (U03, user 2026-12-08): Mali** (Google Fonts, giấy phép SIL OFL), dùng thống nhất cho mọi text UI và gameplay:
+  - Medium 500: mô tả, tooltip, nội dung thường, ô nhập.
+  - SemiBold 600: label, tên Weapon / Sticker, tên người chơi.
+  - Bold 700: tiêu đề, nút, HP, Level, Damage và chỉ số nổi bật.
+  - Phải đủ tiếng Việt, chữ hoa / thường, chữ số, ký hiệu gameplay. Logo vẫn là sprite; layout và ngôn ngữ UI giữ nguyên.
+  - Ba TMP SDF Font Asset (500, 600, 700): atlas, padding, fallback chốt sau khi kiểm glyph, độ đọc và WebGL trong Unity (**Pending Validation**).
 - Font TMP **phải** có glyph chữ có dấu (tiếng Việt, Latin mở rộng) vì tên người chơi cho phép chữ có dấu (GDD `LDB-8`), dù UI không localization.
 - Không bake text vào ảnh, trừ logo.
 
@@ -352,7 +357,7 @@ Mức: Cao chặn dựng màn; Trung bình cần chốt trước khi dựng màn
 | --- | --- | --- | --- | --- |
 | U01 | Trung bình | GDD "UI chức năng" ghi minimap "đề xuất, không bắt buộc" (F04); scene hiện có minimap; layout HUD v1.1 không có ô minimap | Bỏ minimap ở HUD mới, giữ F04 là Future | UI-03 |
 | U02 | Thấp | EXP đặt y = 24, nằm trong safe margin 48 | Giữ (thanh mỏng, mép trên); hoặc dời xuống 48 và đẩy HUD trái xuống 24 | UI-03 |
-| U03 | Trung bình | Font display chưa chọn; phải có glyph có dấu | Chọn trong pilot | Mọi màn |
+| U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | TMP Font Asset và tích hợp Unity: Pending Validation | Mọi màn |
 | U04 | Trung bình | Palette chưa so với art reference (pack v1.0 dùng ink #302c28, paper #f5edd9...) | So trong pilot rồi khóa | Mọi màn |
 | U05 | Trung bình | Nhiều boss: BossList xếp chồng không có giới hạn; GDD không giới hạn số boss sống cùng lúc | Tối đa 3 thanh + "+N" | UI-03 |
 | U06 | Thấp | Nhãn "Scores" (đặc tả) vs "Leaderboard" (GDD) | Dùng "Scores" trên nút, tên màn "Leaderboard" | UI-01, UI-07 |

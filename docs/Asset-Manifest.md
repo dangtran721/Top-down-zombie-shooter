@@ -47,6 +47,7 @@ Nguồn có sẵn:
 | A14 | Hero modular: body parts H01–H19 (head, hat, eyes ×4, torso, arms, hands, legs, shoes); jetpack EQ01–EQ05 (twin tanks, connector, straps, nozzles); VFX HV01–HV09 (water jet, bubble, ink stains, dizzy stars, drips...). Súng là W00 (A15), không thuộc A14 | Theo `docs/Hero-Art-Spec/01`, `02`, `06`; pilot trước khi sinh hàng loạt | Spine (TDD `6-ANIM-BACKEND`) + sprite attachment | New | Character Lock: `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); ID con, tiến độ ở `docs/Hero-Art-Spec/` |
 | A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
 | A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
+| A17 | Font Mali Medium 500, SemiBold 600, Bold 700 → 3 TMP SDF Font Asset | TTF từ Google Fonts (SIL OFL) | TMP SDF; atlas, padding, fallback sau kiểm chứng | New (U03 Confirmed 2026-12-08; TMP và Unity: Pending Validation) | https://fonts.google.com/specimen/Mali; giữ file OFL kèm font |
 
 ### 1.1 Icon vũ khí (A15)
 Phân biệt bằng silhouette, không chỉ bằng màu xanh. ID và cơ chế giữ nguyên.
@@ -107,7 +108,7 @@ Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
 - `Assets/2D Gore UI/` (nút, gauge).
 - `Assets/ZombieShooter/Sprites/Objects&Tiles/UI.png`, `Assets/ZombieShooter/Sprites/Character/crosshair.png`.
 - Sprite zombie, Rifle trong `Assets/ZombieShooter/` (sau khi G03 và W00 thay).
-- Font mặc định LiberationSans SDF (sau khi chọn font, U03).
+- Font mặc định LiberationSans SDF (thay bằng Mali khi TMP Font Asset qua kiểm chứng, U03).
 
 ## 4. Prompt template (mỗi asset một prompt)
 ```
