@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Bay thẳng một quãng rồi quay về vị trí hiện tại của player; xuyên địch. Hitting an obstacle on the way out bounces
-// it back: the return starts at once (GDD WPN-8, R18); on the way back it passes obstacles (GDD P64 pending).
+// it back: the return starts at once; hitting one on the way back ends it there (GDD WPN-8, R18, P64).
 // Mỗi địch nhận sát thương tối đa một lần ở lượt đi và một lần ở lượt về (GDD W01)
 public class BoomerangProjectile : MonoBehaviour
 {
@@ -17,6 +17,8 @@ public class BoomerangProjectile : MonoBehaviour
     Vector2 _direction;
     float _damage, _speed, _distanceLeft, _knockback;
     bool _isReturning;
+    // Physics step of the bounce: other wall pieces touched in the same step belong to the same wall
+    float _bounceTime = -1f;
 
     void Awake()
     {
@@ -33,6 +35,7 @@ public class BoomerangProjectile : MonoBehaviour
         _distanceLeft = distance;
         _knockback = knockback;
         _isReturning = false;
+        _bounceTime = -1f;
         _hitOutbound.Clear();
         _hitReturn.Clear();
     }
@@ -69,9 +72,17 @@ public class BoomerangProjectile : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (!_isReturning && other.TryGetComponent<Obstacle>(out _))
+        if (other.TryGetComponent<Obstacle>(out _))
         {
-            _isReturning = true;
+            if (!_isReturning)
+            {
+                _isReturning = true;
+                _bounceTime = Time.fixedTime;
+            }
+            else if (Time.fixedTime > _bounceTime)
+            {
+                this.gameObject.SetActive(false);
+            }
             return;
         }
         if (!WeaponHit.IsEnemy(other, out DamageReceiverControl enemy)) return;

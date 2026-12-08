@@ -720,24 +720,31 @@ public static class SmokeTest
         Transform hero = PlayerBuild.Active.transform;
         Vector2 origin = hero.position;
 
+        // Owner far to the left and a second wall on the way back: bounce off the first, end at the second
         GameObject wall = CreateTestWall(origin + new Vector2(1.5f, 0f), new Vector2(0.5f, 3f));
+        GameObject backWall = CreateTestWall(origin + new Vector2(-1.5f, 0f), new Vector2(0.3f, 3f));
         GameObject owner = new("SmokeBoomerangOwner");
-        owner.transform.position = origin;
+        owner.transform.position = origin + new Vector2(-6f, 0f);
         BoomerangProjectile prefab = CombatPrefabLibrary.Instance.Boomerang;
         GameObject boomerang = ObjectPooling.Instant.GetObjects(prefab.gameObject);
         boomerang.transform.position = origin;
         WeaponDefinition boomerangDefinition = WeaponCatalog.FindSub(WeaponKind.Boomerang);
-        boomerang.GetComponent<BoomerangProjectile>().Setup(boomerangDefinition, owner.transform, Vector2.right, 0f, 8f,
-            10f, 0f);
+        BoomerangProjectile projectile = boomerang.GetComponent<BoomerangProjectile>();
+        projectile.Setup(boomerangDefinition, owner.transform, Vector2.right, 0f, 8f, 10f, 0f);
         boomerang.SetActive(true);
-        yield return Game(0.4f);
-        bool returning = GetField<bool>(boomerang.GetComponent<BoomerangProjectile>(), "_isReturning");
-        float distanceLeft = GetField<float>(boomerang.GetComponent<BoomerangProjectile>(), "_distanceLeft");
-        Check(returning && distanceLeft > 5f,
+        yield return Game(0.25f);
+        bool returning = GetField<bool>(projectile, "_isReturning");
+        float distanceLeft = GetField<float>(projectile, "_distanceLeft");
+        Check(returning && boomerang.activeSelf && distanceLeft > 5f,
             $"W01 bounces back from a wall on the way out (returning {returning}, {distanceLeft:0.0} of 10 left)");
+        yield return Game(0.6f);
+        float endX = boomerang.transform.position.x - origin.x;
+        Check(!boomerang.activeSelf && endX > -2.5f,
+            $"W01 ends at a wall on the way back instead of reaching the owner (stopped at x {endX:0.0})");
         boomerang.SetActive(false);
         UnityEngine.Object.Destroy(owner);
         UnityEngine.Object.Destroy(wall);
+        UnityEngine.Object.Destroy(backWall);
         yield return null;
 
         // Measure against the map's own obstacles first so the test wall is isolated
