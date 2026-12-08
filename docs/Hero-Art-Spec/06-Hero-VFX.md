@@ -17,6 +17,7 @@ Cần: `00-Character-Lock.md`. Trạng thái: chờ Module 02.
 | HV09 | Powered Glow / Burst | 512×512 | Không glow mềm kiểu 3D; dùng nét sáp |
 
 ## Luật
+- Đồng bộ Combat VFX (Playful Scribble Splash, ID FX tương ứng): `docs/Combat-VFX-Spec/05`, `01`.
 - Mọi VFX độc lập skeleton; không bake vào body hay equipment.
 - Hình VFX là sprite tĩnh (gen AI). Particle, shader, tween chỉ là chuyển động trên sprite đó (`ARCH-UI` 7.2, `ANIM-*`). Frame count, timing, chọn particle / shader / tween là candidate cần review.
 - Audit trước khi gen: `water_droplet`, `water_trail`, `water_splash`, `ink_splash`, `starburst` (UI Module 01, 02, 10) có thể Reuse.

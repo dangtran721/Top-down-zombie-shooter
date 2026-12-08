@@ -76,6 +76,7 @@ User chốt 2026-12-08; chi tiết ở `docs/Pickup-Art-Spec/`. Luật nhặt, h
 - Sprite + tween, không Spine; không sáng hơn telegraph combat.
 
 ## 7. VFX và animation
+Phong cách VFX: **Playful Scribble Splash** (user chốt 2026-12-08): VFX như trẻ con vẽ bằng sáp, bút chì, mực; 6 nhóm nghĩa Water / Ink / Eraser / Star / Healing / Warning. Quái chết mặc định M1 + M2 (giọt mực bắn, thân tan thành vũng mực); bị W02, W05 kết liễu thì M3 (bị chà xóa). Chi tiết, Shared VFX Library: `docs/Combat-VFX-Spec/`.
 Không mặc định Spine cho mọi thứ. Gameplay state và timing không phụ thuộc animation backend (GDD Constraints).
 Chọn cách làm chuyển động và VFX theo Base Animation Design v0.1 (`ANIM-USAGE`, Draft). Particle, procedural, shader chỉ là chuyển động / hiệu ứng trên sprite tĩnh; không thay artwork tĩnh khi chưa được duyệt (`ARCH-UI` 7.2).
 

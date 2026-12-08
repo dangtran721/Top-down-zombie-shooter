@@ -14,3 +14,5 @@ Phụ thuộc: 00, 02; GDD `SPW-5` (nguồn spawn), `SPW-6` (Emerging), `SPW-7` 
 - Tách: base, swirl, warning, emergence effect.
 - Art không quyết timing hay phạm vi cảnh báo (thời lượng là B52 và code; event `BossGateWarning` theo `docs/UI-Contract.md` mục 3).
 - Source 512², pivot giữa.
+
+- Ranh giới nghĩa giữa các hiệu ứng mực (Spawn Puddle, Death Puddle, Boss Gate Warning, Telegraph): `docs/Combat-VFX-Spec/09`.

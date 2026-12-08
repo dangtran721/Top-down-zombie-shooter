@@ -16,7 +16,7 @@ Phụ thuộc: 00; UI Spec v0.4 module 04, 09; `docs/UI-Design.md` (UI-03, UI-10
 
 ## VFX chung (đề xuất ID `G11`, `G05`, `G13`, `G12`)
 - Trồi lên (quái thường): splash mực dùng lại được.
-- Ink Melt (`G05`): 4–6 frame (ứng viên), lớp mặt đất riêng; không có xác.
+- Ink Melt (`G05`): 4–6 frame (ứng viên), lớp mặt đất riêng; không có xác. Death đã chốt (2026-12-08): M1 + M2 mặc định, M3 khi W02 / W05 kết liễu; hit và death chi tiết ở `docs/Combat-VFX-Spec/07`.
 - Trúng đòn: vệt mực / splash nước ngắn; tránh nháy trắng che telegraph.
 - Bóng (`G13`) dưới thân. Cảnh báo trên mặt đất nằm trên địa hình, dưới nhân vật và projectile; vẫn đọc được khi VFX dày.
 - Telegraph boss (`G12`): asset hình / mask riêng (tròn, đường thẳng, quạt, tròn nhắm mục tiêu), gen hoặc procedural tùy loại; kích thước và timing thật lấy từ Logic, không bake. Nguồn đề xuất 256² hoặc 512² trong suốt; không nhãn, không nền đặc.

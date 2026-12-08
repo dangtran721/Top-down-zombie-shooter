@@ -11,3 +11,5 @@ Phụ thuộc: 00, pilot 01 đã duyệt; GDD `MAP-1` (sông bao quanh, bề r�
 - Vết mực thấm, loang vào giấy; nhạt hơn Ink River; mép mờ, bất quy tắc.
 - Không gợi ý hố hay vật cản. Biến thể nhỏ, vừa, lớn; dùng lại trên mọi map.
 - Source 256² hoặc 512², pivot giữa.
+
+- Phân biệt Ink River với Ink Bleed, Spawn Puddle, Death Puddle, Boss Telegraph: `docs/Combat-VFX-Spec/09`.
