@@ -1,6 +1,6 @@
 # GDD – INK PANIC!
 
-**Phiên bản:** v2.8 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
+**Phiên bản:** v2.9 Draft | **Ngày:** 2026-12-06 | **Readiness:** theo bảng Readiness (chưa phạm vi nào Ready for Production)
 **Viết theo:** Base Game Design v0.2 (mốc tham chiếu, không phải khóa).
 
 ## 0. Thông tin và quy ước
@@ -46,6 +46,7 @@ Nguồn:
 | R10 | Pickup Visual Identity (user chốt 2026-12-08): Sao dùng hình S02 Star Sticker, item hồi máu dùng hình H03 Bandage; chỉ đổi hình ảnh, mọi luật Pickup giữ nguyên; S02, H03 là mã thiết kế hình ảnh, không phải ID gameplay | 2026-12-08 |
 | R11 | Combat VFX & Enemy Death Presentation (user chốt 2026-12-08): hướng Combat VFX là Playful Scribble Splash, vẫn trong Childlike Scribble Cartoon; quái chết mặc định Melt Down + Ink Pop, bị hạ bởi vũ khí gôm tẩy (W02 Eraser, W05 Erasing Hand) thì Erase Away; chỉ là hình ảnh, không đổi luật chiến đấu | 2026-12-08 |
 | R12 | Game Feel Direction (user chốt 2026-12-08): GF01 Bouncy & Punchy, GF02 Responsive Movement, GF03 Selective Camera Shake, GF04 Selective Local Visual Hitstop, GF05 Destruction Satisfaction, GF06 Dash Feedback, GF07 Feedback Stacking; chỉ là presentation, không đổi luật gameplay | 2026-12-08 |
+| R13 | Map Layout (user chốt 2026-12-08): ML01 Jungle Forest Islands, ML02 Desert Scattered Ruins, ML03 kích thước pilot 4 × 4 viewport, ML04 mật độ vật cản pilot, ML05 map thủ công cố định, ML06 boss đánh trong map, ML07 điểm xuất phát Hero cố định, ML08 biên Ink River cố định | 2026-12-08 |
 
 ## 1. Vision, pillars, core loop
 Vision: player bắt đầu yếu, phải né và giết quái để sống. Trong lượt, player nhặt EXP, nhận Weapon và Tome, nâng Build; dần chuyển từ bị săn đuổi sang tiêu diệt hàng loạt. Áp lực quái tiếp tục tăng tới khi player không sống nổi (R2).
@@ -269,8 +270,10 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 ## 14. Map `MAP`
 - Mục đích: pillar 4 (R2).
-- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map: một dải sông (bề rộng B53) nằm giữa vùng Hero đi được và mép map; quái đi được trong sông, Hero không vào được, kể cả khi dash; camera bám theo Hero và khi Hero sát biên thì thấy trọn dải sông (R3, R4). Map thiết kế tay không đặt vật cản trong sông. Mỗi map có các Spawn Puddle (`SPW-5`) và Boss Gate (`SPW-7`) đặt tay, số lượng và vị trí theo layout (P34). Vũng mực khi quái chết (Death Puddle) chỉ là VFX, không phải nguồn spawn. Mỗi map có hình dạng, kích thước, layout thiết kế sẵn (không random layout mỗi lượt); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng.
-- `MAP-2` Ràng buộc layout: không có chỗ an toàn tuyệt đối mà quái không tới được; khu chơi có đường đi hợp lý; hạn chế ngõ cụt gây chết không tránh được; đủ chỗ cho boss dùng skill và cho quái spawn, di chuyển; vật cản dễ nhận diện.
+- `MAP-1` Map top-down hữu hạn, có biên. Biên map là **Ink River** bao quanh toàn bộ map: một dải sông (bề rộng B53) nằm giữa vùng Hero đi được và mép map; quái đi được trong sông, Hero không vào được, kể cả khi dash; camera bám theo Hero và khi Hero sát biên thì thấy trọn dải sông (R3, R4). Map thiết kế tay không đặt vật cản trong sông. Mỗi map có các Spawn Puddle (`SPW-5`) và Boss Gate (`SPW-7`) đặt tay, số lượng và vị trí theo layout (P34). Vũng mực khi quái chết (Death Puddle) chỉ là VFX, không phải nguồn spawn. Mỗi map có hình dạng, kích thước, layout thiết kế thủ công, cố định: không sinh thủ tục (procedural), không đặt vật cản ngẫu nhiên giữa các lượt (ML05); điểm xuất phát cố định của player, Map ID ổn định, Boss Pool riêng, leaderboard riêng. Map cố định không có nghĩa thứ tự spawn cố định: quái, boss, pickup vẫn theo hệ thống hiện hành (`SPW`, `ITM`). Biên Ink River cố định suốt lượt: không thu hẹp theo thời gian, không mở rộng theo wave, không đổi khi boss xuất hiện, không có vùng thu hẹp (ML08).
+- `MAP-2` Ràng buộc layout: không có chỗ an toàn tuyệt đối mà quái không tới được; khu chơi có đường đi hợp lý; hạn chế ngõ cụt gây chết không tránh được; đủ chỗ cho boss dùng skill và cho quái spawn, di chuyển; vật cản dễ nhận diện. Thêm (R13): Hero tới được mọi vùng gameplay chính; không có vùng chơi bị cô lập ngoài chủ đích; không có ngõ cụt do đặt collider; Normal, Heavy luôn có đường tới Hero; Decoration không tạo collision ngoài ý muốn. Kiểm tra điều hướng bằng vùng va chạm thật của vật cản, không bằng hình sprite.
+- `MAP-5` Boss đánh ngay trong map, dùng khoảng trống tự nhiên giữa các cụm vật cản: không có đấu trường riêng, không khóa cửa, không dịch chuyển Hero, không dọn vật cản, không đổi biên map khi boss xuất hiện; spawn, điều hướng, skill boss, wave theo luật hiện hành (ML06). Khoảng trống cần cho boss: P31, P34.
+- `MAP-6` Mỗi map có một điểm xuất phát Hero cố định: trong vùng chơi, không chồng vật cản, đủ chỗ di chuyển, có đường tới các vùng chính, theo luật an toàn spawn hiện hành; không thêm thời gian bất tử hay vùng cấm spawn mới (ML07). Khoảng cách với vật cản, vũng, cổng: P59.
 - `MAP-3` Nhóm đối tượng trên map (R8). Mọi map dùng chung các nhóm và luật này; mỗi map chỉ khác môi trường và hình ảnh:
 
 | Nhóm | Là gì | Cản di chuyển | Tác dụng gameplay |
@@ -288,11 +291,13 @@ Core loop: di chuyển và ngắm bắn → giết quái → nhận EXP, sao, v�
 
 | ID | Map | Theme | Layout | Vật cản | Mật độ thử | Lối chơi | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| M01 | Jungle | Rừng rậm | Vật cản rải rác, hình bất quy tắc, nhiều cụm vật cản | Cây, đá, bụi cây, cụm vật cản (nhóm nào là Obstacle: P57) | B40 | Ưu tiên di chuyển, né tránh, kéo quái | Mở |
-| M02 | Desert | Sa mạc | Không gian rộng, hình chữ nhật | Xương rồng, đá sa thạch, tàn tích (P57) | B40 | Ưu tiên giao tranh trực diện, đàn quái lớn | Mở |
+| M01 | Jungle | Rừng rậm | Forest Islands (ML01): bán mở; cây, đá, vật cản gom thành cụm rải rác; nhiều đường vòng quanh cụm; không mê cung, không hành lang hẹp toàn map | Cây, đá, bụi cây, cụm vật cản (nhóm nào là Obstacle: P57) | B40 | Ưu tiên di chuyển, né tránh, kéo quái | Mở |
+| M02 | Desert | Sa mạc | Scattered Ruins (ML02): mở; đá, xương rồng, tàn tích phân bố thưa; có landmark và vài cụm nhỏ; phần lớn diện tích để di chuyển, giao tranh; mật độ thấp hơn Jungle | Xương rồng, đá sa thạch, tàn tích (P57) | B40 | Ưu tiên giao tranh trực diện, đàn quái lớn | Mở |
 | M03 | Dungeon | Hầm ngục | Nhiều phòng nối nhau | Tường, cột đá | B40 | Kiểm soát không gian, lối hẹp | Khóa "Sắp ra mắt" (D05); Future, không mở ở bản đầu (R7) |
 
-- Kích thước, hình dạng, mật độ, độ rộng lối đi là thử (B40, P34); mốc thử khoảng 4 × 4 khung camera. Khoảng cách giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero: P59.
+- Kích thước pilot Jungle, Desert (ML03, Provisional): rộng = 4 × bề rộng viewport camera gameplay tham chiếu, cao = 4 × bề cao viewport đó, tại tỉ lệ màn hình mục tiêu. Chưa chốt orthographic size, kích thước theo unit (P34).
+- Mật độ vật cản pilot (ML04, Provisional, B40): Jungle 10–20%, Desert 5–10%. Đo đề xuất: diện tích hợp nhất các vùng va chạm vật cản (không cộng trùng chỗ chồng nhau) chia diện tích vùng chơi trong biên; không tính Decoration không có collision, Ink Stain, bóng, phần tán cây hay sprite vượt ra ngoài collider, Ink River ngoài biên vùng chơi.
+- Kích thước, hình dạng, mật độ, độ rộng lối đi còn chờ playtest (B40, P34). Khoảng cách giữa Obstacle, Spawn Puddle, Boss Gate và điểm xuất phát của Hero: P59. Dungeon (M03) vẫn là Future; không có phòng, cửa, bẫy, mê cung trong phạm vi hiện tại.
 
 ## 15. Vật cản và điều hướng `NAV`
 - Mục đích: pillar 4 (R2).
@@ -474,7 +479,7 @@ Một thông tin, một nguồn: luật (ví dụ Water Gun phóng to khi Star P
 | P31 | Trung bình | BOS, NAV | Boss di chuyển và dùng skill trong địa hình: đi vòng hay xuyên vật cản; boss to có lọt lối hẹp không; Charge / Body Slam va vật cản; projectile, beam bị chặn không; Phantom King xuyên vật cản; skill cần chỗ trống (Burrow, Ground Smash) khi đứng giữa vật cản | Provisional (boss prototype): boss đi vòng như quái thường; dash dừng khi chạm vật cản; cây ném bị chặn. Boss catalog chưa có hướng thử | `BOS-1` trên map có vật cản | 2026-12-04 | |
 | P32 | Trung bình | BOS, SPW | Tần suất boss, scaling boss, thưởng boss (giá trị) | Giữ baseline `SPW-3`, B15, B20 | Cân bằng boss | 2026-12-04 | |
 | P33 | Trung bình | SPW | Wave scaling, đường cong độ khó, thành phần quái, tương quan sức mạnh player với quái | Giữ baseline v1.x tới khi playtest weapon/Tome | Cân bằng | 2026-12-04 | |
-| P34 | Trung bình | MAP | Kích thước, layout cuối, mật độ vật cản, độ rộng lối đi tối thiểu của từng map; Dungeon có mở ở bản đầu không | Provisional: khoảng 4 × 4 khung camera; Dungeon khóa | Map production | 2026-12-04 | v2.6 (R7): Dungeon là Future, không mở ở bản đầu; kích thước, layout Jungle, Desert vẫn mở |
+| P34 | Trung bình | MAP | Kích thước theo unit, layout cuối, tọa độ vật cản, mật độ vật cản, độ rộng lối đi tối thiểu, khoảng trống cho boss, số lượng và vị trí Spawn Puddle, Boss Gate của từng map; Dungeon có mở ở bản đầu không | Provisional: 4 × 4 viewport camera tham chiếu (ML03); mật độ theo `MAP` (ML04); Dungeon khóa | Map production | 2026-12-04 | v2.6 (R7): Dungeon là Future, không mở ở bản đầu; kích thước, layout Jungle, Desert vẫn mở |
 | P35 | Thấp | LDB | Reset, lưu trữ, tách leaderboard theo phiên bản game khi đổi cân bằng | (a) Một bảng, lọc theo phiên bản khi cần; (b) bảng mới mỗi phiên bản lớn | — | 2026-12-04 | |
 | P36 | Thấp | LVL | Pool không đủ 3 lựa chọn hợp lệ | Provisional: hiện số thẻ có được; không có thẻ nào thì bỏ qua popup | `LVL-2` | 2026-12-04 | |
 | P37 | Trung bình | WPN | Tầm tìm mục tiêu của Sub Weapon (địch ngoài màn hình có bị nhắm không) | Provisional: chỉ nhắm địch trong tầm (B43), xấp xỉ khung camera | `WPN-6` | 2026-12-04 | v2.2 (tạm, R2.10): Targeting Range riêng mỗi vũ khí cần mục tiêu → `WPN-6` |
@@ -548,7 +553,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 | B37 | WPN | Water Zone (W03, trong code: Magic Aura) gốc: sát thương, nhịp sát thương, bán kính, knockback | HP, s, unit, lực | Không | Như B35 |
 | B38 | WPN | (đã thay bằng B44–B46) | — | — | — |
 | B39 | STP | Modifier khi Powered của từng vũ khí (Main: Damage, Attack Speed; các vũ khí khác theo `STP-4`) và tỉ lệ phóng to hình Pistol | hệ số, cộng thẳng | Không | DPS khi Powered |
-| B40 | MAP | Kích thước, mật độ vật cản, độ rộng lối đi tối thiểu từng map (thử mật độ: Jungle 10–20%, Desert 5–10%, Dungeon 20–35%; lối đi chưa có số) | unit, %, unit | Không | Tỉ lệ kẹt, cảm giác không gian |
+| B40 | MAP | Kích thước, mật độ vật cản, độ rộng lối đi tối thiểu từng map (pilot mật độ: Jungle 10–20%, Desert 5–10% theo ML04, cách đo ở `MAP`; Dungeon 20–35% thử; lối đi chưa có số) | unit, %, unit | Không | Tỉ lệ kẹt, cảm giác không gian |
 | B41 | ENM | Thông số (HP, sát thương) và wave xuất hiện của Phasing; tốc độ = Normal (R7) | HP, unit/s, wave | Không | — |
 | B42 | CMB | Hệ số kháng knockback từng loại quái, boss (`Final = Raw × (1 − kháng)`) | 0–1 | Không | Boss có bị đẩy khỏi vị trí skill không |
 | B43 | WPN | Targeting Range của Splash Boomerang, Eraser, Splash Chain (riêng từng vũ khí); phạm vi của Erasing Hand, Water Balloon ở B54, B55 | unit | Không | — |
@@ -627,6 +632,7 @@ Giá trị thử nằm trong data (prefab, ScriptableObject); xem `docs/TDD.md` 
 ## Changelog
 | Phiên bản | Ngày | Thay đổi | Luật cũ → luật mới | Nguồn |
 | --- | --- | --- | --- | --- |
+| v2.9 Draft | 2026-12-08 | Map Layout (R13, ML01–ML08): bố cục Jungle Forest Islands, Desert Scattered Ruins; `MAP-1` map thủ công cố định, biên cố định; `MAP-2` thêm ràng buộc điều hướng; thêm `MAP-5` boss đánh trong map, `MAP-6` điểm xuất phát Hero; kích thước pilot 4 × 4 viewport, cách đo mật độ; mở rộng P34, B40 | Bố cục chỉ mô tả chung → Forest Islands, Scattered Ruins; "khoảng 4 × 4 khung camera" → định nghĩa theo viewport tham chiếu; mật độ chưa có cách đo → diện tích hợp nhất vùng va chạm / vùng chơi | R13 |
 | v2.8 Draft | 2026-12-08 | Hero Design (R9): `PLY-2` thêm Water Bubble hiện đúng lúc bất tử, dash dùng Jetpack nước; `FLW-3` gameplay dừng ngay khi chết, không chờ animation; non-goal không có hệ thống trang bị; Art Vision tư thế thua đầy đủ | Bất tử không có chỉ báo → Water Bubble; thua: sặc mực, ngồi bệt, chóng mặt → thêm mắt xoáy, Jetpack rỉ nước | R9 |
 | v2.7 Draft | 2026-12-06 | Map Environment (R8): thêm `MAP-3` nhóm đối tượng map, `MAP-4` không có cơ chế địa hình; sửa `NAV-1`, `NAV-2`, `NAV-4`, bảng Map (Jungle, Desert, Dungeon); mở rộng P17, P31, P34, B40; thêm P56–P59; thuật ngữ | Đối tượng map chỉ có vật cản / sông / vũng / cổng → thêm Ground, Decoration, Ink Stain không cản, không tác dụng; Phasing xuyên vật cản (không nói về biên) → không vượt biên map; Desert "xương" → xương rồng, đá sa thạch | R8 |
 | v2.6 Draft | 2026-12-06 | Enemy & Boss Catalog (R7): `ENM-5` 3 archetype Normal / Heavy / Phasing, thêm `ENM-7` ngoại hình theo map; `BOS-1` pool 3 boss mỗi map, thêm `BOS-4` catalog B01–B09 kèm hướng skill Proposed; `BOS-2` đổi thành boss prototype chỉ để thử; Scope, bảng Map, Future (F02, F03); thu hẹp P29, P30, P34; sửa P31, P32, P42; thêm P49–P55, B56; sửa B11–B14, B17, B41 | Quái thường / quái khó / quái xuyên vật cản chung chung → 3 archetype có ràng buộc tốc độ, HP, Phasing không miễn nhiễm; boss hiện có là baseline của mọi pool → boss prototype không thuộc catalog, catalog 9 boss; Dungeon "có mở ở bản đầu không" (P34) → Future; concept boss Brute, Summoner, Phantom, Destroyer → catalog `BOS-4`; quái Runner, Ranged... chờ P29 → ngoài phạm vi hiện tại | R7 |
@@ -666,7 +672,7 @@ Không phạm vi nào Ready for Production. "Ready for TDD" chỉ nghĩa là thi
 | SPW: Hybrid Spawning, Emerging (`SPW-5`, `SPW-6`) | Ready for TDD | — | B48–B53 Provisional. Spawn Puddle và biên sông trên Jungle, Desert chờ map production (P34), không chặn code |
 | SPW: Boss Gate (`SPW-7`) | Ready for TDD | — | P46 Provisional; Boss Gate trên map chờ map production |
 | Settings: Quality (D17) | Ready for TDD | — | Chỉ hình ảnh; kỹ thuật ở TDD |
-| MAP, NAV | Baseline | P34 (layout), P31, P56–P59 | Hạ tầng map, vật cản, điều hướng làm được; dải Ink River theo B53; nhóm đối tượng `MAP-3` đã chốt |
+| MAP, NAV | Baseline | P34 (layout), P31, P56–P59 | Hạ tầng map, vật cản, điều hướng làm được; dải Ink River theo B53; nhóm đối tượng `MAP-3`, bố cục và luật layout ML01–ML08 đã chốt; kích thước, mật độ là pilot |
 | ITM | Baseline | — | |
 | RUN | Ready for TDD | — | |
 | LDB: gửi, xếp hạng, hiển thị (`LDB-1..8`) | Ready for TDD | — | P35 không chặn |
