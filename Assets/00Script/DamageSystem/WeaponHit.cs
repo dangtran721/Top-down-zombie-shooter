@@ -27,6 +27,13 @@ public static class WeaponHit
     // Sát thương đồng đều cho mọi địch trong vùng, mỗi địch một lần dù có nhiều collider (GDD W02, W03)
     public static int DealArea(Vector2 center, float radius, float damage, float knockback, WeaponDefinition weapon)
     {
+        return DealArea(center, radius, damage, knockback, weapon, null);
+    }
+
+    // Same, and copies the enemies hit into hits (when not null) for callers that react per enemy
+    public static int DealArea(Vector2 center, float radius, float damage, float knockback, WeaponDefinition weapon,
+        List<DamageReceiverControl> hits)
+    {
         int found = Physics2D.OverlapCircle(center, radius, _filter, _overlapBuffer);
         _hitThisQuery.Clear();
         for (int i = 0; i < found; i++)
@@ -35,6 +42,11 @@ public static class WeaponHit
             if (_hitThisQuery.Contains(enemy)) continue;
             _hitThisQuery.Add(enemy);
             Deal(enemy, damage, center, knockback, weapon);
+        }
+        if (hits != null)
+        {
+            hits.Clear();
+            hits.AddRange(_hitThisQuery);
         }
         return _hitThisQuery.Count;
     }

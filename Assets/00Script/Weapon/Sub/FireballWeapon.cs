@@ -1,10 +1,9 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-// W02 Fireball: mỗi lượt bắn N quả về N địch gần nhất (P27 Provisional)
+// W02 Eraser: every attack fires all Projectile Count erasers at the single nearest enemy in range
+// (GDD WR04, replaces the old N nearest targets)
 public class FireballWeapon : SubWeaponBehaviour
 {
-    readonly List<DamageReceiverControl> _targets = new();
     AttackTimer _timer;
 
     protected override void OnInit()
@@ -21,8 +20,8 @@ public class FireballWeapon : SubWeaponBehaviour
         Vector2 origin = Owner.position;
         int count = Runtime.GetProjectileCount();
         float range = Runtime.Definition.TargetRange;
-        EnemyRegistry.FindNearest(origin, range, count, _targets);
-        if (_targets.Count == 0)
+        DamageReceiverControl nearest = EnemyRegistry.FindNearest(origin, range);
+        if (nearest == null)
         {
             _timer.HoldReady(interval);
             return;
@@ -31,9 +30,9 @@ public class FireballWeapon : SubWeaponBehaviour
         int volleys = _timer.Consume(interval);
         for (int volley = 0; volley < volleys; volley++)
         {
+            Vector2 target = nearest.transform.position;
             for (int i = 0; i < count; i++)
             {
-                Vector2 target = _targets[i % _targets.Count].transform.position;
                 this.Launch(origin, target - origin, range);
             }
         }

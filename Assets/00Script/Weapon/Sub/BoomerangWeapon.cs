@@ -1,10 +1,9 @@
-using System.Collections.Generic;
 using UnityEngine;
 
-// W01 Boomerang: nhắm địch gần nhất, mỗi lượt phóng N boomerang vào N địch gần nhất (P27 Provisional)
+// W01 Splash Boomerang: every attack sends all Projectile Count boomerangs at the single nearest enemy in range
+// (GDD WR04, replaces the old N nearest targets)
 public class BoomerangWeapon : SubWeaponBehaviour
 {
-    readonly List<DamageReceiverControl> _targets = new();
     AttackTimer _timer;
 
     protected override void OnInit()
@@ -20,8 +19,8 @@ public class BoomerangWeapon : SubWeaponBehaviour
 
         Vector2 origin = Owner.position;
         int count = Runtime.GetProjectileCount();
-        EnemyRegistry.FindNearest(origin, Runtime.Definition.TargetRange, count, _targets);
-        if (_targets.Count == 0)
+        DamageReceiverControl nearest = EnemyRegistry.FindNearest(origin, Runtime.Definition.TargetRange);
+        if (nearest == null)
         {
             _timer.HoldReady(interval);
             return;
@@ -30,9 +29,9 @@ public class BoomerangWeapon : SubWeaponBehaviour
         int volleys = _timer.Consume(interval);
         for (int volley = 0; volley < volleys; volley++)
         {
+            Vector2 target = nearest.transform.position;
             for (int i = 0; i < count; i++)
             {
-                Vector2 target = _targets[i % _targets.Count].transform.position;
                 this.Launch(origin, target - origin);
             }
         }

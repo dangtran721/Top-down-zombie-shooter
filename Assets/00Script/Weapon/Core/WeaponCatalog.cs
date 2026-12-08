@@ -138,6 +138,8 @@ public static class WeaponCatalog
                 new UpgradeAttribute(StatType.Knockback, 0.5f, false),
             },
             false, new Color(0.6f, 0.3f, 1f), "Damages nearby enemies over time.")
+            // Knockback per enemy at most every 0.5 s, on a valid damage tick, not scaled by speed (GDD WR03, trial)
+            .WithKnockbackCooldown(0.5f)
             // The Attack Speed sticker raises Tick Rate (GDD WS01)
             .WithStickers(StatType.Damage, StatType.AttackSpeed, StatType.Knockback, StatType.Area)
             .WithStickerAliases(new StatAlias(StatType.AttackSpeed, StatType.TickRate))

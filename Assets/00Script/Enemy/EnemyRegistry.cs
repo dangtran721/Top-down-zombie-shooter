@@ -69,32 +69,4 @@ public static class EnemyRegistry
         }
         return nearest;
     }
-
-    // Lấy tối đa count địch gần nhất trong tầm, gần trước; results được xóa trước khi điền
-    public static void FindNearest(Vector2 origin, float range, int count, List<DamageReceiverControl> results)
-    {
-        results.Clear();
-        float rangeSqr = range * range;
-        for (int i = 0; i < _enemies.Count; i++)
-        {
-            DamageReceiverControl enemy = _enemies[i];
-            if (enemy == null || enemy.Hp <= 0) continue;
-            float sqr = ((Vector2)enemy.transform.position - origin).sqrMagnitude;
-            if (sqr > rangeSqr) continue;
-
-            int index = results.Count;
-            while (index > 0 && SqrDistance(results[index - 1], origin) > sqr)
-            {
-                index--;
-            }
-            if (index >= count) continue;
-            results.Insert(index, enemy);
-            if (results.Count > count) results.RemoveAt(results.Count - 1);
-        }
-    }
-
-    static float SqrDistance(DamageReceiverControl enemy, Vector2 origin)
-    {
-        return ((Vector2)enemy.transform.position - origin).sqrMagnitude;
-    }
 }

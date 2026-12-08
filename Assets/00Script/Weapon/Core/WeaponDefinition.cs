@@ -94,6 +94,9 @@ public class WeaponDefinition : ScriptableObject
     [SerializeField] StatType[] _stickerStats = new StatType[0];
     [Tooltip("Sticker stats that raise a differently named weapon stat (GDD TOM-6, WS01–WS03)")]
     [SerializeField] StatAlias[] _stickerAliases = new StatAlias[0];
+    [Tooltip("Seconds before the same enemy can be knocked back by this weapon again; 0 = every hit (W03, GDD WR03)")]
+    [Min(0f)]
+    [SerializeField] float _knockbackCooldown;
     [Tooltip("Death presentation when this weapon lands the killing hit (GDD R11: erasers use Erase Away)")]
     [SerializeField] EnemyDeathStyle _deathStyle = EnemyDeathStyle.MeltDown;
     [SerializeField] Color _placeholderColor = Color.white;
@@ -115,6 +118,7 @@ public class WeaponDefinition : ScriptableObject
     public string Description => _description;
     public float ImpactDelay => _impactDelay;
     public EnemyDeathStyle DeathStyle => _deathStyle;
+    public float KnockbackCooldown => _knockbackCooldown;
 
     public float GetBase(StatType stat)
     {
@@ -197,6 +201,12 @@ public class WeaponDefinition : ScriptableObject
     public WeaponDefinition WithImpactDelay(float seconds)
     {
         _impactDelay = seconds;
+        return this;
+    }
+
+    public WeaponDefinition WithKnockbackCooldown(float seconds)
+    {
+        _knockbackCooldown = seconds;
         return this;
     }
 

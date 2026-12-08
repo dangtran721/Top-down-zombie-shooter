@@ -164,11 +164,17 @@ public static class SmokeTest
         yield return SlotFullChecks();
         yield return PauseChecks(ui);
         yield return StarPowerChecks();
+        // Weapons picked at random during the level-up checks would add their own hands, balloons and knockback to
+        // the weapon checks below; switch them off and let their attacks in flight finish
+        SetHeroSubWeapons(false);
+        yield return Game(1.5f);
         yield return ErasingHandChecks();
         yield return StickerChecks();
         yield return WaterBalloonChecks();
         yield return DeathEventChecks();
+        yield return WeaponRuleChecks();
         yield return ContactDamageChecks();
+        SetHeroSubWeapons(true);
         yield return SpawnChecks();
         yield return BossChecks();
         yield return PhasingChecks();
@@ -492,13 +498,18 @@ public static class SmokeTest
         float timeScale = Time.timeScale;
         Time.timeScale = 0f;
         GameObject holder = new("SmokeWaterBalloon");
+        // A separate owner at the hero's position, so balloons of a Water Balloon the hero picked are not counted
+        holder.transform.position = hero.position;
         WaterBalloonWeapon weapon = holder.AddComponent<WaterBalloonWeapon>();
-        weapon.Init(runtime, hero);
+        weapon.Init(runtime, holder.transform);
         yield return null;
         List<WaterBalloon> balloons = new();
         foreach (WaterBalloon balloon in UnityEngine.Object.FindObjectsByType<WaterBalloon>(FindObjectsSortMode.None))
         {
-            if (balloon.isActiveAndEnabled) balloons.Add(balloon);
+            if (balloon.isActiveAndEnabled && GetField<Transform>(balloon, "_owner") == holder.transform)
+            {
+                balloons.Add(balloon);
+            }
         }
         float radius = runtime.Get(StatType.Area);
         List<DamageReceiverControl> nearby = new();
@@ -534,12 +545,12 @@ public static class SmokeTest
         Time.timeScale = timeScale;
 
         Vector2 landing = balloons.Count > 0 ? GetField<Vector2>(balloons[0], "_landing") : Vector2.zero;
-        Vector3 heroStart = hero.position;
-        hero.position += new Vector3(1f, 1f, 0f);
+        Vector3 heroStart = holder.transform.position;
+        holder.transform.position += new Vector3(1f, 1f, 0f);
         yield return Game(0.2f);
         Check(balloons.Count > 0 && GetField<Vector2>(balloons[0], "_landing") == landing,
             "W06 landing stays fixed when the Hero moves");
-        hero.position = heroStart;
+        holder.transform.position = heroStart;
         yield return Game(1f);
         int flying = 0;
         foreach (WaterBalloon balloon in balloons)
@@ -605,6 +616,114 @@ public static class SmokeTest
         }
     }
 
+    // E6. Weapon Final Rules: W01 / W02 focus the nearest enemy (WR04), W03 knockback cooldown (WR03),
+    // Projectile Count sums whole numbers (WR08)
+    static IEnumerator WeaponRuleChecks()
+    {
+        Transform hero = PlayerBuild.Active.transform;
+        yield return Until(() => ActiveEnemies().Count >= 3, 15);
+        List<EnemyController> held = ActiveEnemies().GetRange(0, 3);
+        Vector3[] offsets = { new(1.5f, 0f, 0f), new(0f, 2.5f, 0f), new(-3f, -1f, 0f) };
+        for (int i = 0; i < held.Count; i++)
+        {
+            if (held[i].TryGetComponent(out DamageReceiverControl health)) SetField(health, "_currentHeal", 1e5f);
+            held[i].transform.position = hero.position + offsets[i];
+        }
+
+        float timeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        foreach (WeaponKind kind in new[] { WeaponKind.Boomerang, WeaponKind.Fireball })
+        {
+            WeaponDefinition definition = WeaponCatalog.FindSub(kind);
+            WeaponRuntime runtime = new(definition, null);
+            runtime.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+            runtime.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+            GameObject holder = new("SmokeFocus" + kind);
+            holder.transform.position = hero.position;
+            SubWeaponBehaviour weapon = kind == WeaponKind.Boomerang
+                ? holder.AddComponent<BoomerangWeapon>()
+                : holder.AddComponent<FireballWeapon>();
+            weapon.Init(runtime, holder.transform);
+            yield return null;
+            DamageReceiverControl nearest = EnemyRegistry.FindNearest(hero.position, definition.TargetRange);
+            Vector2 expected = ((Vector2)(nearest.transform.position - hero.position)).normalized;
+            int launched = 0;
+            bool focused = true;
+            foreach (Component projectile in ActiveProjectiles(kind))
+            {
+                if (GetField<Transform>(projectile, "_owner") != holder.transform) continue;
+                launched++;
+                if (Vector2.Distance(GetField<Vector2>(projectile, "_direction"), expected) > 0.01f) focused = false;
+            }
+            Check(launched == 3 && focused,
+                $"{definition.Id} sends all {launched} projectiles at the nearest enemy (WR04)");
+            UnityEngine.Object.Destroy(holder);
+        }
+        Time.timeScale = timeScale;
+
+        WeaponDefinition zone = WeaponCatalog.FindSub(WeaponKind.MagicAura);
+        WeaponRuntime zoneRuntime = new(zone, PlayerStats.Active);
+        GameObject zoneHolder = new("SmokeZoneKnockback");
+        MagicAuraWeapon aura = zoneHolder.AddComponent<MagicAuraWeapon>();
+        aura.Init(zoneRuntime, hero);
+        DamageReceiverControl pushed = held[0].GetComponent<DamageReceiverControl>();
+        MethodInfo knockBack = typeof(MagicAuraWeapon).GetMethod("KnockBack", k_AnyInstance);
+        Dictionary<DamageReceiverControl, float> readyAt =
+            GetField<Dictionary<DamageReceiverControl, float>>(aura, "_knockbackReadyAt");
+        List<DamageReceiverControl> hits = GetField<List<DamageReceiverControl>>(aura, "_hits");
+        hits.Clear();
+        hits.Add(pushed);
+        knockBack.Invoke(aura, new object[] { (Vector2)hero.position, 1f });
+        float first = readyAt.TryGetValue(pushed, out float value) ? value : -1f;
+        knockBack.Invoke(aura, new object[] { (Vector2)hero.position, 1f });
+        bool held05 = readyAt.TryGetValue(pushed, out value) && Mathf.Approximately(value, first);
+        Check(first > 0f && held05 && Mathf.Approximately(first - Time.time, 0.5f),
+            "W03 knockback waits 0.5 s per enemy between pushes (WR03)");
+        yield return Game(0.6f);
+        hits.Clear();
+        hits.Add(pushed);
+        knockBack.Invoke(aura, new object[] { (Vector2)hero.position, 1f });
+        Check(readyAt.TryGetValue(pushed, out value) && value > first + 0.5f, "W03 knockback is ready again after 0.5 s");
+        float intervalBefore = zoneRuntime.GetInterval();
+        PlayerStats.Active.AddPercent(StatType.AttackSpeed, 1f);
+        bool cooldownFixed = zoneRuntime.GetInterval() < intervalBefore && Mathf.Approximately(zone.KnockbackCooldown, 0.5f);
+        PlayerStats.Active.AddPercent(StatType.AttackSpeed, -1f);
+        Check(cooldownFixed, "Attack Speed shortens W03 ticks but not its knockback cooldown");
+        UnityEngine.Object.Destroy(zoneHolder);
+
+        WeaponRuntime counted = new(WeaponCatalog.FindSub(WeaponKind.Boomerang), PlayerStats.Active);
+        int countBefore = counted.GetProjectileCount();
+        counted.ApplyUpgrade(new UpgradeAttribute(StatType.ProjectileCount, 1f, false));
+        PlayerStats.Active.AddFlat(StatType.ProjectileCount, 1f);
+        counted.SetPowered(true);
+        int countAfter = counted.GetProjectileCount();
+        PlayerStats.Active.AddFlat(StatType.ProjectileCount, -1f);
+        Check(countAfter == countBefore + 3,
+            $"Projectile Count adds base + upgrade + sticker + Powered as whole numbers ({countBefore} -> {countAfter})");
+    }
+
+    static void SetHeroSubWeapons(bool isEnabled)
+    {
+        if (PlayerBuild.Active == null) return;
+        foreach (SubWeaponBehaviour weapon in PlayerBuild.Active.GetComponentsInChildren<SubWeaponBehaviour>(true))
+        {
+            weapon.enabled = isEnabled;
+        }
+    }
+
+    static HashSet<Component> ActiveProjectiles(WeaponKind kind)
+    {
+        HashSet<Component> result = new();
+        Component[] found = kind == WeaponKind.Boomerang
+            ? UnityEngine.Object.FindObjectsByType<BoomerangProjectile>(FindObjectsSortMode.None)
+            : UnityEngine.Object.FindObjectsByType<FireballProjectile>(FindObjectsSortMode.None);
+        foreach (Component projectile in found)
+        {
+            if (projectile.gameObject.activeInHierarchy) result.Add(projectile);
+        }
+        return result;
+    }
+
     // D. An enemy held on the hero hits on a rhythm, not only once (GDD CMB-2)
     static IEnumerator ContactDamageChecks()
     {
@@ -615,6 +734,13 @@ public static class SmokeTest
         Transform hero = PlayerBuild.Active.transform;
         // The hero's weapons would kill the held enemy before the rhythm shows; keep it alive for the check
         if (enemy.TryGetComponent(out DamageReceiverControl health)) SetField(health, "_currentHeal", 1e9f);
+        // Knockback from weapons picked at level up would push the held enemy out of range between frames
+        if (!enemy.TryGetComponent(out KnockbackReceiver knockback))
+        {
+            knockback = enemy.gameObject.AddComponent<KnockbackReceiver>();
+        }
+        float resistance = GetField<float>(knockback, "_resistance");
+        SetField(knockback, "_resistance", 1f);
         int drops = _hpDrops;
         float end = Time.time + 3f;
         while (Time.time < end && enemy != null && enemy.isActiveAndEnabled)
@@ -623,7 +749,10 @@ public static class SmokeTest
             yield return null;
         }
         Check(_hpDrops - drops >= 2,
-            $"Contact damage repeats while the enemy stays in range ({_hpDrops - drops} hits in 3 s)");
+            $"Contact damage repeats while the enemy stays in range ({_hpDrops - drops} hits in 3 s)",
+            $"enemy active {enemy != null && enemy.isActiveAndEnabled}, timeScale {Time.timeScale}, " +
+            $"hero hp {PlayerBuild.Active.GetComponent<DamageReceiverControl>().Hp}");
+        if (knockback != null) SetField(knockback, "_resistance", resistance);
     }
 
     // F. Hero at the river edge: in-view spawns must be emerging, the hero cannot enter the river (GDD SPW-5, SPW-6)
