@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="973" height="712" viewBox="0 0 973 712" font-family="DejaVu Sans, sans-serif">
+<rect width="973" height="712" fill="#ffffff"/>
+<rect x="0" y="0" width="973" height="547" fill="#49334F" opacity="0.85"/>
+<rect x="50" y="50" width="873" height="447" fill="#E8EFC9" stroke="#302630" stroke-width="2"/>
+<circle cx="50" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="70" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="90" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="110" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="130" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="150" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="170" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="190" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="210" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="230" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="250" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="270" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="290" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="310" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="330" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="350" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="370" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="390" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="410" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="430" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="450" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="470" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="490" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="510" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="530" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="550" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="570" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="590" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="610" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="630" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="650" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="670" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="690" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="710" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="730" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="750" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="770" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="790" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="810" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="830" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="850" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="870" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="890" cy="50" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="910" cy="497" r="12" fill="#49334F" opacity="0.35"/>
+<circle cx="486" cy="274" r="90" fill="#F5D45C" opacity="0.35" stroke="#C9A227" stroke-dasharray="8 6"/>
+<text x="486" y="200" font-size="14" text-anchor="middle" fill="#7a5d00">C1 center</text>
+<circle cx="276" cy="324" r="70" fill="#F5D45C" opacity="0.35" stroke="#C9A227" stroke-dasharray="8 6"/>
+<text x="276" y="270" font-size="14" text-anchor="middle" fill="#7a5d00">C2 west</text>
+<circle cx="706" cy="330" r="70" fill="#F5D45C" opacity="0.35" stroke="#C9A227" stroke-dasharray="8 6"/>
+<text x="706" y="276" font-size="14" text-anchor="middle" fill="#7a5d00">C3 east</text>
+<circle cx="516" cy="104" r="52" fill="#F5D45C" opacity="0.35" stroke="#C9A227" stroke-dasharray="8 6"/>
+<text x="516" y="68" font-size="14" text-anchor="middle" fill="#7a5d00">C4 north</text>
+<polygon points="275,155 237,137 197,122 159,138 119,153 127,183 149,208 195,210 240,207 263,183" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="196" y="175" font-size="13" text-anchor="middle" fill="#ffffff">I1</text>
+<polygon points="420,113 390,116 361,120 356,138 350,156 376,167 404,172 426,160 444,146 436,129" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="396" y="147" font-size="13" text-anchor="middle" fill="#ffffff">I2</text>
+<polygon points="604,112 581,135 563,159 592,178 621,199 665,190 702,175 698,149 689,125 650,115" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="636" y="159" font-size="13" text-anchor="middle" fill="#ffffff">I3</text>
+<polygon points="847,184 824,176 802,172 790,196 776,221 789,247 807,267 828,256 848,243 851,214" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="816" y="223" font-size="13" text-anchor="middle" fill="#ffffff">I4</text>
+<polygon points="128,342 123,373 122,402 155,414 189,429 219,408 240,383 222,357 201,334 165,334" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="176" y="383" font-size="13" text-anchor="middle" fill="#ffffff">I5</text>
+<polygon points="419,396 401,383 381,373 359,381 336,389 338,407 347,423 372,425 396,426 411,412" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="376" y="407" font-size="13" text-anchor="middle" fill="#ffffff">I6</text>
+<polygon points="614,358 580,372 551,387 563,408 576,431 618,433 659,428 672,407 679,385 651,369" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="616" y="403" font-size="13" text-anchor="middle" fill="#ffffff">I7</text>
+<polygon points="828,386 804,385 780,386 772,401 762,418 779,430 801,439 821,430 839,419 837,403" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="802" y="415" font-size="13" text-anchor="middle" fill="#ffffff">I8</text>
+<polygon points="325,235 315,229 305,225 296,231 287,237 290,248 296,256 308,256 318,254 323,245" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="306" y="247" font-size="13" text-anchor="middle" fill="#ffffff">R1</text>
+<polygon points="690,241 683,249 677,258 684,266 690,275 702,273 712,268 712,257 711,248 701,243" fill="#6E8B3D" stroke="#2E3A12" stroke-width="2"/>
+<text x="696" y="263" font-size="13" text-anchor="middle" fill="#ffffff">R2</text>
+<polyline points="106,104 306,88 526,74 746,84 876,154" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<polyline points="96,454 286,466 506,464 706,466 876,454" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<polyline points="96,264 246,244 386,224 486,274 586,224 746,254 876,274" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<polyline points="466,74 486,214 486,334 466,474" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<polyline points="266,104 296,204 276,324 266,454" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<polyline points="726,88 736,214 706,330 716,464" fill="none" stroke="#619FD3" stroke-width="4" stroke-dasharray="14 8" opacity="0.9"/>
+<ellipse cx="106" cy="254" rx="24" ry="16" fill="#49334F" stroke="#ffffff" stroke-width="2"/><text x="106" y="232" font-size="13" text-anchor="middle" fill="#49334F">SP1</text>
+<ellipse cx="506" cy="460" rx="24" ry="16" fill="#49334F" stroke="#ffffff" stroke-width="2"/><text x="506" y="438" font-size="13" text-anchor="middle" fill="#49334F">SP2</text>
+<ellipse cx="876" cy="324" rx="24" ry="16" fill="#49334F" stroke="#ffffff" stroke-width="2"/><text x="876" y="302" font-size="13" text-anchor="middle" fill="#49334F">SP3</text>
+<ellipse cx="296" cy="94" rx="24" ry="16" fill="#49334F" stroke="#ffffff" stroke-width="2"/><text x="296" y="72" font-size="13" text-anchor="middle" fill="#49334F">SP4</text>
+<rect x="242" y="430" width="48" height="48" fill="none" stroke="#E56D65" stroke-width="4"/><text x="266" y="459" font-size="13" text-anchor="middle" fill="#E56D65">BG1</text>
+<rect x="692" y="66" width="48" height="48" fill="none" stroke="#E56D65" stroke-width="4"/><text x="716" y="95" font-size="13" text-anchor="middle" fill="#E56D65">BG2</text>
+<rect x="842" y="80" width="48" height="48" fill="none" stroke="#E56D65" stroke-width="4"/><text x="866" y="109" font-size="13" text-anchor="middle" fill="#E56D65">BG3</text>
+<rect x="365" y="215" width="243" height="137" fill="none" stroke="#302630" stroke-width="3" stroke-dasharray="4 4"/>
+<circle cx="486" cy="284" r="10" fill="#E78049" stroke="#302630" stroke-width="3"/><text x="486" y="312" font-size="14" text-anchor="middle" fill="#302630">Hero Start</text>
+<line x1="0" y1="0" x2="0" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="0" y1="0" x2="973" y2="0" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="243" y1="0" x2="243" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="0" y1="137" x2="973" y2="137" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="486" y1="0" x2="486" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="0" y1="274" x2="973" y2="274" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="729" y1="0" x2="729" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="0" y1="410" x2="973" y2="410" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="973" y1="0" x2="973" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<line x1="0" y1="547" x2="973" y2="547" stroke="#ffffff" stroke-width="1" opacity="0.35"/>
+<rect x="20" y="563" width="18" height="18" fill="#49334F"/><text x="46" y="577" font-size="15" fill="#222">Ink River band 2.5u (Hero clamp; enemies walk, River spawn)</text>
+<rect x="506" y="563" width="18" height="18" fill="#6E8B3D"/><text x="532" y="577" font-size="15" fill="#222">Obstacle island collision footprint (canopy not counted)</text>
+<rect x="20" y="593" width="18" height="18" fill="#F5D45C"/><text x="46" y="607" font-size="15" fill="#222">Natural combat space</text>
+<rect x="506" y="593" width="18" height="18" fill="#619FD3"/><text x="532" y="607" font-size="15" fill="#222">Main movement route</text>
+<rect x="20" y="623" width="18" height="18" fill="#E56D65"/><text x="46" y="637" font-size="15" fill="#222">Boss Gate candidate</text>
+<rect x="506" y="623" width="18" height="18" fill="#302630"/><text x="532" y="637" font-size="15" fill="#222">Reference viewport 12.16x6.84u at Hero Start</text>
+<rect x="20" y="653" width="18" height="18" fill="#2B1F33"/><text x="46" y="667" font-size="15" fill="#222">SP = Spawn Puddle candidate (walkable marker)</text>
+<text x="20" y="695" font-size="15" fill="#222">M01 Jungle Forest Islands - Functional Layout Pilot v0.1 (Provisional) | map 48.6x27.4u | playable 43.6x22.4u | density 12.7% | grid = viewport</text>
+</svg>

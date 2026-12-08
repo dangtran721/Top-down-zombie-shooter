@@ -128,7 +128,7 @@ Quyển vở mở; chọn card bằng vòng khoanh bút. Tên điền sẵn tên
 | NameLabel | 560,184,240,56 | TC | TMP |
 | NameInput | 800,176,560,72 | TC | C08 input |
 | NameError | 800,252,560,40 | TC | TMP (lỗi từ `TrySetName`) |
-| MapCard[i] | 120+568*i,320,544,480 (i=0..2) | C | C05 + A05 map art |
+| MapCard[i] | 120+568*i,320,544,480 (i=0..2) | C | C05 + A05 map art (thể hiện Forest Islands / Scattered Ruins: `docs/Map-Layout-Spec/10`) |
 | Start | 720,868,480,104 | BC | C01 |
 
 ### UI-03 Gameplay HUD

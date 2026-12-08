@@ -35,7 +35,7 @@ Trạng thái: **Queued** (tài liệu đã chuẩn bị, chưa viết prompt, c
 | `03-Spawn-Boss-Gate.md` | Spawn Puddle, Boss Gate | Chờ |
 | `04-Jungle-Environment.md` | J01–J18 | Chờ |
 | `05-Desert-Environment.md` | D01–D18 | Chờ |
-| `06-Map-Layout.md` | Bố cục hình ảnh, placement, mockup | Chờ |
+| `06-Map-Layout.md` | Bố cục hình ảnh; layout chức năng ở `docs/Map-Layout-Spec/` | Chờ |
 | `07-Map-Selection-Art.md` | Thumbnail, tích hợp UI | Chờ |
 | `08-Dungeon-Future.md` | Future | Không làm |
 | `09-Production-Manifest.md` | Theo dõi asset | Sẵn |

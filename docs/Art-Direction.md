@@ -39,6 +39,7 @@ Trạng thái: **Designed**; chưa có asset production nào trong Unity.
 - **Spawn Puddle**: vũng mực nằm trong map, nơi quái trồi lên (GDD `SPW-5`).
 - Camera theo Hero (GDD mục 0). Sông mực có thể hiện ở mọi mép camera, nên HUD không đặt panel đặc ở mép (UI-03).
 - Vật cản vẽ theo theme (cây, đá, tàn tích, tường), dễ nhận ra là không đi qua được (GDD `MAP-2`).
+- Bố cục (user chốt ML01–ML08, 2026-12-08): Jungle là Forest Islands (đảo cây, đá giữa vùng trống), Desert là Scattered Ruins (mở, tàn tích thưa); map làm tay cố định; chi tiết `docs/Map-Layout-Spec/`.
 
 ## 4. Hero: Water Kid
 - Đứa trẻ chiến đấu bằng đồ chơi nước. Cầm Water Gun (Main Weapon).

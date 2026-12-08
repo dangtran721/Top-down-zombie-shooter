@@ -1,5 +1,7 @@
 # 06 – Map visual layout
 
+> Layout chức năng (kích thước, mật độ, footprint, Hero Start, spawn, combat space, placement) đã chuyển sang `docs/Map-Layout-Spec/` (ML01–ML08 chốt 2026-12-08). Module này chỉ còn quy tắc hình ảnh cho bố cục.
+
 Phụ thuộc: 02–05 đã duyệt; GDD `MAP-1` (biên sông, Spawn Puddle, Boss Gate đặt tay, điểm xuất phát cố định), `MAP-2`, P34 (kích thước thử khoảng 4 × 4 khung camera, layout chưa chốt), B53; code hiện có: `MapRuntime`, `NavGrid`, vật cản placeholder (Project Status Batch 07a), prefab `Assets/01Prefaps/Map/Jungle (new)`, `Desert`; map production là Batch 07c (chờ asset).
 
 Thiết kế theo GDD hiện hành; không tự đổi hình dạng, kích thước hay yêu cầu gameplay đã chốt. Module này chỉ làm mockup hình ảnh và quy tắc placement; tọa độ production chờ Logic (MA5).
