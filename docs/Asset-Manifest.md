@@ -137,6 +137,8 @@ Output one asset.
 | A08 `bar_fill_hp` | `Assets/06Art/UI/Common/bar_fill_hp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD HP |
 | A08 `bar_fill_exp` | `Assets/06Art/UI/Common/bar_fill_exp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD EXP |
 | A08 `star_icon` (`star_master`) | `Assets/06Art/UI/Common/star_master.png` | giữa | – | Đã duyệt | HUD đếm sao |
+| A06 `card_upgrade` | `Assets/06Art/UI/Common/card_upgrade.png` | giữa | 48 mọi cạnh | Đã duyệt | Level Up thẻ (2026-12-08) |
+| A06 `card_tape` | `Assets/06Art/UI/Common/card_tape.png` | giữa | – | Đã duyệt | Level Up, băng dính trên thẻ |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |

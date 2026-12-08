@@ -6,11 +6,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
-// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
+// (docs/UI-Design.md UI-01 Main Menu, UI-03 HUD, UI-04 Level Up, UI-05 Pause, UI-06 Settings). Runs only from the menu or batch mode; every change is undoable and the
 // old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildHudBatch -quit -logFile <log>
+//   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildLevelUpBatch -quit -logFile <log>
 public static class UiSkinBuilder
 {
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
@@ -35,6 +36,8 @@ public static class UiSkinBuilder
         { "bar_fill_hp", new Vector4(28, 0, 28, 0) },
         { "bar_fill_exp", new Vector4(28, 0, 28, 0) },
         { "star_master", Vector4.zero },
+        { "card_upgrade", new Vector4(48, 48, 48, 48) },
+        { "card_tape", Vector4.zero },
         { "MainMenu/paper_bg", Vector4.zero },
         { "MainMenu/menu_jungle_stage", Vector4.zero },
         { "MainMenu/ink_border", Vector4.zero },
@@ -86,6 +89,25 @@ public static class UiSkinBuilder
     {
         EditorSceneManager.OpenScene(k_ScenePath);
         BuildHudScreen();
+        EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+        AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("INK PANIC/UI/Apply Skin to Level Up")]
+    static void BuildLevelUpFromMenu()
+    {
+        if (!EditorUtility.DisplayDialog("Apply UI skin",
+                "Restyle the Level Up popup in NewScene? You can undo it with Ctrl+Z.", "Apply", "Cancel"))
+        {
+            return;
+        }
+        BuildLevelUpScreen();
+    }
+
+    public static void BuildLevelUpBatch()
+    {
+        EditorSceneManager.OpenScene(k_ScenePath);
+        BuildLevelUpScreen();
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
         AssetDatabase.SaveAssets();
     }
@@ -147,6 +169,22 @@ public static class UiSkinBuilder
         BuildHud(manager);
         EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
         Debug.Log("UiSkinBuilder: HUD restyled");
+    }
+
+    static void BuildLevelUpScreen()
+    {
+        ConfigureSprites();
+        UIStateMain stateMain = Object.FindFirstObjectByType<UIStateMain>(FindObjectsInactive.Include);
+        GameObject hub = stateMain != null ? FindHub(stateMain, UIState.LevelPopUp) : null;
+        LevelPopUp popUp = Object.FindFirstObjectByType<LevelPopUp>(FindObjectsInactive.Include);
+        if (hub == null || popUp == null)
+        {
+            Debug.LogError("UiSkinBuilder: Level Up hub or LevelPopUp not found");
+            return;
+        }
+        BuildLevelUp(hub, popUp);
+        EditorSceneManager.MarkSceneDirty(hub.scene);
+        Debug.Log("UiSkinBuilder: Level Up restyled");
     }
 
     #region Sprites
@@ -300,6 +338,78 @@ public static class UiSkinBuilder
         SetButton(back, "button_secondary", "BACK", 720, 770, 480, 80);
     }
     #endregion
+
+    // UI-04: Dim, Panel 120,100,1680,880, Title, three cards 192+520*i,300,496,580 (C04). The cards still show the
+    // text written by UpgradeOption; the level line, category tag and icon need new bindings and come later.
+    static void BuildLevelUp(GameObject hub, LevelPopUp popUp)
+    {
+        Transform root = hub.transform;
+        SerializedObject data = new SerializedObject(popUp);
+        string[] fields = { "_Button1", "_Button2", "_Button3" };
+
+        Image dim = EnsureImage(root, "Dim", 0, "panel_paper");
+        Undo.RecordObject(dim, "Dim");
+        dim.sprite = null;
+        dim.color = k_Dim;
+        dim.raycastTarget = true;
+        Stretch(dim.rectTransform);
+        Image panel = EnsureImage(root, "Panel", 1, "panel_paper", Image.Type.Sliced);
+        Place(panel.rectTransform, 120, 100, 1680, 880);
+
+        for (int i = 0; i < fields.Length; i++)
+        {
+            UpgradeOption option = (UpgradeOption)data.FindProperty(fields[i]).objectReferenceValue;
+            if (option == null)
+            {
+                continue;
+            }
+            if (i == 0 && option.transform.parent != root)
+            {
+                // The card container must cover the screen so the UI-Design rects map 1:1
+                Stretch((RectTransform)option.transform.parent);
+            }
+            SetCard(option, 192 + 520 * i, 300, 496, 580);
+        }
+
+        UpgradeOption first = (UpgradeOption)data.FindProperty(fields[0]).objectReferenceValue;
+        TMP_Text title = first != null ? EnsureText(root, "Title", first.GetComponent<Button>()) : null;
+        if (title != null)
+        {
+            StyleText(title, "LEVEL UP!", 72);
+            Place((RectTransform)title.transform, 480, 132, 960, 88);
+        }
+    }
+
+    static void SetCard(UpgradeOption option, float x, float y, float w, float h)
+    {
+        Image image = option.GetComponent<Image>();
+        Undo.RecordObject(image, "Card skin");
+        image.sprite = LoadSprite("card_upgrade");
+        image.type = Image.Type.Sliced;
+        image.color = Color.white;
+        image.pixelsPerUnitMultiplier = 1f;
+        Place((RectTransform)option.transform, x, y, w, h);
+
+        Image tape = EnsureImage(option.transform, "Tape", option.transform.childCount, "card_tape");
+        RectTransform tapeRect = tape.rectTransform;
+        Undo.RecordObject(tapeRect, "Tape rect");
+        tapeRect.anchorMin = tapeRect.anchorMax = new Vector2(0.5f, 1f);
+        tapeRect.pivot = new Vector2(0.5f, 0.5f);
+        tapeRect.anchoredPosition = Vector2.zero;
+        tapeRect.sizeDelta = new Vector2(200f, 75f);
+
+        TMP_Text label = option.GetComponentInChildren<TMP_Text>(true);
+        if (label != null)
+        {
+            StyleText(label, label.text, 34);
+            RectTransform labelRect = (RectTransform)label.transform;
+            Stretch(labelRect);
+            // C04 content area: 24 px side padding, below the tape
+            labelRect.offsetMin = new Vector2(24f, 24f);
+            labelRect.offsetMax = new Vector2(-24f, -64f);
+            label.enableWordWrapping = true;
+        }
+    }
 
     // UI-03, only the elements that exist today: EXP, HP, wave number, star count. Weapon / Sticker rows, timer,
     // Star Power progress, dash and boss list need new bindings and come later. The HUD is not a minimap (UI-03).
