@@ -25,7 +25,7 @@ Trạng thái:
 | Pending | Chưa chốt thiết kế |
 
 Nguồn có sẵn:
-- Repo: `Assets/Pixel UI pack 3/`, `Assets/2D Gore UI/`, `Assets/ZombieShooter/Sprites/`, `Assets/JMO Assets/Cartoon FX Remaster/`.
+- Repo: `Assets/Pixel UI pack 3/`, `Assets/ZombieShooter/Sprites/`, `Assets/JMO Assets/Cartoon FX Remaster/`.
 - Gói art ngoài repo: `~/Personal/JustSurvive_Art/` (concept scribble, SVG prototype, sprite sheet quái sáp màu), `~/Personal/Just Survive Scribble Art Atlas.png` (concept, không phải sprite sheet production).
 
 ## 1. UI asset (theo `docs/UI-Design.md`)
@@ -105,11 +105,10 @@ Hero (A14, G09 phần dash và giọt rỉ): `docs/Hero-Art-Spec/` (Active). Pic
 ## 3. Obsolete khi asset mới vào scene
 Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
 - `Assets/Pixel UI pack 3/` (panel, nút, checkmark).
-- `Assets/2D Gore UI/` (nút, gauge).
 - `Assets/ZombieShooter/Sprites/Objects&Tiles/UI.png`, `Assets/ZombieShooter/Sprites/Character/crosshair.png`.
 - Sprite zombie, Rifle trong `Assets/ZombieShooter/` (sau khi G03 và W00 thay).
 - Font mặc định LiberationSans SDF: các màn đã dựng dùng Mali (2026-12-09); gỡ khi không còn text nào tham chiếu.
-- 2D Gore UI còn 6 sprite, chỉ trên object Main Menu cũ đã tắt (`Quit`, `LEFT`, `TOP_LEFT`, `TOP`, `BOTTOM_RIGHT`); Map Selection đã sạch (2026-12-09). Gỡ pack khi user duyệt xóa các object đó. Pixel UI pack 3 còn ở `LittleStar` (prefab, anim; chờ Pickup art) và `BossZombie`.
+- `Assets/2D Gore UI/` đã gỡ (2026-12-09, user duyệt xóa object Main Menu cũ `Quit`, `LEFT`, `TOP_LEFT`, `TOP`, `BOTTOM_RIGHT`). Pixel UI pack 3 còn ở `LittleStar` (prefab, anim; chờ Pickup art) và `BossZombie`.
 
 ## 4. Prompt template (mỗi asset một prompt)
 ```

@@ -11,7 +11,8 @@ using UnityEngine.UI;
 // Editor-only tool: applies the Scribble Splash skin to existing screens of NewScene
 // (docs/UI-Design.md UI-01 Main Menu, UI-02 Map Selection, UI-03 HUD, UI-04 Level Up, UI-05 Pause,
 // UI-06 Settings, UI-07 Game Over). Runs only from the menu or batch mode; every change is undoable and the
-// old objects it no longer needs are deactivated, not deleted. Runtime scripts keep their references.
+// old objects it no longer needs are deactivated, not deleted (except the old Main Menu decor, see BuildMainMenu).
+// Runtime scripts keep their references.
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildPauseAndSettingsBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildMainMenuBatch -quit -logFile <log>
 //   Unity -batchmode -projectPath <project> -executeMethod UiSkinBuilder.BuildHudBatch -quit -logFile <log>
@@ -555,13 +556,14 @@ public static class UiSkinBuilder
             image.color = Color.white;
             Stretch((RectTransform)background);
         }
+        // Old 2D Gore UI decor and the Quit button (D15): deleted with user approval (2026-12-09) so the pack can go;
+        // no script field points at them
         foreach (string old in new[] { "LEFT", "TOP_LEFT", "BOTTOM_RIGHT", "TOP", "Quit" })
         {
             Transform target = Child(root, old);
             if (target != null)
             {
-                Undo.RecordObject(target.gameObject, "Hide old menu object");
-                target.gameObject.SetActive(false);
+                Undo.DestroyObjectImmediate(target.gameObject);
             }
         }
 
