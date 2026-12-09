@@ -380,6 +380,7 @@ public static class UiSkinBuilder
             return;
         }
         BuildHud(manager);
+        BuildCrosshair();
         EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
         Debug.Log("UiSkinBuilder: HUD restyled");
     }
@@ -647,12 +648,25 @@ public static class UiSkinBuilder
         SetTitle(Child(root, "Settings"), "SETTINGS", 600, 180, 720, 80);
 
         string[] fields = { "_masterSD", "_musicSD", "_sfxSD" };
+        string[] valueFields = { "_masterValue", "_musicValue", "_sfxValue" };
         string[] labels = { "MASTER", "MUSIC", "SFX" };
         for (int i = 0; i < fields.Length; i++)
         {
             Slider slider = (Slider)data.FindProperty(fields[i]).objectReferenceValue;
             SetSliderRow(slider, labels[i], 600, 290 + 125 * i);
+            if (slider == null)
+            {
+                continue;
+            }
+            // C11 value 560,0,160,40 of the row, as a sibling so it is not stretched with the 480 px label
+            TMP_Text rowLabel = slider.transform.parent.GetComponent<TMP_Text>();
+            TMP_Text value = EnsureText(root, labels[i] + "Value", rowLabel);
+            StyleText(value, "100%", 32, "SemiBold");
+            value.alignment = TextAlignmentOptions.Right;
+            Place((RectTransform)value.transform, 1160, 290 + 125 * i, 160, 40);
+            data.FindProperty(valueFields[i]).objectReferenceValue = value;
         }
+        data.ApplyModifiedProperties();
 
         Button back = (Button)data.FindProperty("_back").objectReferenceValue;
         SetButton(back, "button_secondary", "BACK", 720, 800, 480, 80);
@@ -874,9 +888,8 @@ public static class UiSkinBuilder
         return input;
     }
 
-    // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home at y 840.
-    // HeroStage stays empty until the defeat Hero exists; the full stats, build row and submit status need new
-    // bindings.
+    // UI-07: InkFrame, Panel 96,64,1728,952, Title, Stats, Rank, BuildLabel, BuildRow, SubmitStatus, Resubmit,
+    // Retry / Scores / Home at y 840. HeroStage stays empty until the defeat Hero exists
     static void BuildGameOver(GameObject hub, GameOver gameOver)
     {
         Transform root = hub.transform;
@@ -908,31 +921,97 @@ public static class UiSkinBuilder
         // 40 px above UI-07 so the row clears the torn bottom edge of the panel
         SetButton(retry, "button_primary", "RETRY", 240, 840, 448, 96);
         SetButton(home, "button_secondary", "HOME", 1232, 840, 448, 96);
-        EnsureComingSoonButton(root, home, "Scores", "SCORES", 736, 840, 448, 96);
+        // Tag on the bottom corner: on top it would cover the SubmitStatus line just above the buttons
+        EnsureComingSoonButton(root, home, "Scores", "SCORES", 736, 840, 448, 96, isTagAtBottom: true);
 
-        // GameOver already writes "Wave {0}" into _waveText; the field was never assigned in the scene
-        TMP_Text wave = data.FindProperty("_waveText").objectReferenceValue as TMP_Text;
-        if (wave == null && retry != null)
+        if (retry == null)
         {
-            wave = EnsureText(root, "WaveStat", retry);
-            Undo.RecordObject(gameOver, "Link wave text");
-            data.FindProperty("_waveText").objectReferenceValue = wave;
-            data.ApplyModifiedProperties();
+            return;
         }
-        if (wave != null)
+        // Stats 840,224,880,280: four lines 70 high (Wave larger), then Rank, BuildLabel, BuildRow, SubmitStatus
+        TMP_Text wave = EnsureText(root, "WaveStat", retry);
+        StyleText(wave, "", 56);
+        TMP_Text time = EnsureText(root, "TimeStat", wave);
+        StyleText(time, "", 40, "SemiBold");
+        TMP_Text kills = EnsureText(root, "KillsStat", wave);
+        StyleText(kills, "", 40, "SemiBold");
+        TMP_Text level = EnsureText(root, "LevelStat", wave);
+        StyleText(level, "", 40, "SemiBold");
+        TMP_Text[] stats = { wave, time, kills, level };
+        for (int i = 0; i < stats.Length; i++)
         {
-            // Empty until GameOver can read the wave: _spawnerStats lives in the runtime map prefab, so the scene
-            // cannot assign it and GameOver returns before writing (needs a code binding)
-            StyleText(wave, "", 48);
-            wave.alignment = TextAlignmentOptions.Left;
-            Place((RectTransform)wave.transform, 840, 224, 880, 70);
+            stats[i].alignment = TextAlignmentOptions.Left;
+            Place((RectTransform)stats[i].transform, 840, 224 + 70 * i, 880, 70);
         }
+        TMP_Text rank = EnsureText(root, "Rank", wave);
+        StyleText(rank, "", 40);
+        rank.alignment = TextAlignmentOptions.Left;
+        Place((RectTransform)rank.transform, 840, 520, 880, 64);
+        TMP_Text buildLabel = EnsureText(root, "BuildLabel", wave);
+        StyleText(buildLabel, "FINAL BUILD", 30);
+        buildLabel.alignment = TextAlignmentOptions.Left;
+        Place((RectTransform)buildLabel.transform, 840, 600, 880, 40);
+
+        data.FindProperty("_waveText").objectReferenceValue = wave;
+        data.FindProperty("_timeText").objectReferenceValue = time;
+        data.FindProperty("_killsText").objectReferenceValue = kills;
+        data.FindProperty("_levelText").objectReferenceValue = level;
+        data.FindProperty("_rankText").objectReferenceValue = rank;
+
+        // BuildRow: 7 C06 slots 88 wide, gap 16, 16 more between the weapons and the Stickers
+        SerializedProperty slots = data.FindProperty("_buildSlots");
+        slots.arraySize = 7;
+        for (int i = 0; i < slots.arraySize; i++)
+        {
+            float x = 840 + 104 * i + (i >= 4 ? 16 : 0);
+            Image[] parts = EnsureSlot(root, "BuildSlot" + i, x, 656, buildLabel, "C");
+            SerializedProperty slot = slots.GetArrayElementAtIndex(i);
+            slot.FindPropertyRelative("Frame").objectReferenceValue = parts[0];
+            slot.FindPropertyRelative("Icon").objectReferenceValue = parts[1];
+            slot.FindPropertyRelative("Badge").objectReferenceValue = parts[3].gameObject;
+            slot.FindPropertyRelative("Level").objectReferenceValue =
+                parts[3].transform.Find("Level").GetComponent<TMP_Text>();
+        }
+        data.FindProperty("_weaponFrame").objectReferenceValue = LoadSprite("slot_weapon");
+        data.FindProperty("_stickerFrame").objectReferenceValue = LoadSprite("slot_sticker");
+        data.FindProperty("_emptyFrame").objectReferenceValue = LoadSprite("slot_empty");
+        data.FindProperty("_icons").objectReferenceValue = EnsureIconCatalog();
+
+        // C12 status 840,764,560,72: icon 48x48 on the left, text in the rest; hidden while Idle
+        Image status = EnsureImage(root, "SubmitStatus", SiblingFor(root, "SubmitStatus"), "status_loading");
+        status.enabled = false;
+        Place(status.rectTransform, 840, 764, 560, 72);
+        Image statusIcon = EnsureImage(status.transform, "Icon", 0, "status_success");
+        statusIcon.preserveAspect = true;
+        PlaceIn(statusIcon.rectTransform, 0, 12, 48, 48);
+        TMP_Text statusText = EnsureText(status.transform, "Label", wave);
+        StyleText(statusText, "Score submitted", 28, "SemiBold");
+        statusText.alignment = TextAlignmentOptions.Left;
+        PlaceIn((RectTransform)statusText.transform, 64, 0, 496, 72);
+        Undo.RecordObject(status.gameObject, "Submit status hidden");
+        status.gameObject.SetActive(false);
+        data.FindProperty("_submitStatus").objectReferenceValue = status.gameObject;
+        data.FindProperty("_submitIcon").objectReferenceValue = statusIcon;
+        data.FindProperty("_submitText").objectReferenceValue = statusText;
+        data.FindProperty("_loadingIcon").objectReferenceValue = LoadSprite("status_loading");
+        data.FindProperty("_successIcon").objectReferenceValue = LoadSprite("status_success");
+        data.FindProperty("_errorIcon").objectReferenceValue = LoadSprite("status_error");
+        data.FindProperty("_rejectedIcon").objectReferenceValue = LoadSprite("status_rejected");
+
+        // Resubmit 1424,764,296,72 (C02), shown by GameOver only after a network error
+        Button resubmit = EnsureButtonCopy(root, home, "Resubmit");
+        SetButton(resubmit, "button_secondary", "SEND AGAIN", 1424, 764, 296, 72);
+        Undo.RecordObject(resubmit.gameObject, "Resubmit hidden");
+        resubmit.gameObject.SetActive(false);
+        data.FindProperty("_resubmit").objectReferenceValue = resubmit;
+        data.ApplyModifiedProperties();
     }
 
-    // UI-04: Dim, Panel 72,56,1776,968, Title, three cards 192+520*i,300,496,580 (C04). The cards still show the
-    // text written by UpgradeOption; the level line, category tag and icon need new bindings and come later.
+    // UI-04: Dim, Panel 72,56,1776,968, Title, Level line, three C04 cards 192+520*i,300,496,580 filled by
+    // UpgradeOption (tag, icon, name, level, stat, description, PICK)
     static void BuildLevelUp(GameObject hub, LevelPopUp popUp)
     {
+        BuildIconCatalog icons = EnsureIconCatalog();
         Transform root = hub.transform;
         SerializedObject data = new SerializedObject(popUp);
         string[] fields = { "_Button1", "_Button2", "_Button3" };
@@ -960,7 +1039,7 @@ public static class UiSkinBuilder
                 // The card container must cover the screen so the UI-Design rects map 1:1
                 Stretch((RectTransform)option.transform.parent);
             }
-            SetCard(option, 192 + 520 * i, 300, 496, 580);
+            SetCard(option, icons, 192 + 520 * i, 300, 496, 580);
         }
 
         UpgradeOption first = (UpgradeOption)data.FindProperty(fields[0]).objectReferenceValue;
@@ -971,10 +1050,20 @@ public static class UiSkinBuilder
             // 18 px lower than UI-04 so the title clears the torn paper edge of the panel sprite
             // Inside the centered panel: center anchor keeps it on the panel on every aspect ratio
             Place((RectTransform)title.transform, 480, 150, 960, 88);
+
+            // UI-04 says TC; C like the title so it stays on the panel on 4:3
+            TMP_Text level = EnsureText(root, "Level", title);
+            StyleText(level, "LEVEL 5 → 6", 36, "SemiBold");
+            Place((RectTransform)level.transform, 720, 224, 480, 48);
+            data.FindProperty("_levelText").objectReferenceValue = level;
+            data.ApplyModifiedProperties();
         }
     }
 
-    static void SetCard(UpgradeOption option, float x, float y, float w, float h)
+    // C04 card 496x580: tag 24,20,448,44; icon 148,80,200,200; name 24,292,448,48; level 24,344,448,40; stat
+    // 24,392,448,64 (the card's old label); description 24,460,448,48; PICK 24,516,448,48. The whole card is the
+    // button, so PICK is only a label on a button sprite
+    static void SetCard(UpgradeOption option, BuildIconCatalog icons, float x, float y, float w, float h)
     {
         Image image = option.GetComponent<Image>();
         Undo.RecordObject(image, "Card skin");
@@ -992,17 +1081,88 @@ public static class UiSkinBuilder
         tapeRect.anchoredPosition = Vector2.zero;
         tapeRect.sizeDelta = new Vector2(200f, 75f);
 
-        TMP_Text label = option.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
+        SerializedObject data = new SerializedObject(option);
+        TMP_Text stat = (TMP_Text)data.FindProperty("_text").objectReferenceValue;
+        if (stat == null)
         {
-            StyleText(label, label.text, 34, "SemiBold");
-            RectTransform labelRect = (RectTransform)label.transform;
-            Stretch(labelRect);
-            // C04 content area: 24 px side padding, below the tape
-            labelRect.offsetMin = new Vector2(24f, 24f);
-            labelRect.offsetMax = new Vector2(-24f, -64f);
-            label.enableWordWrapping = true;
+            return;
         }
+        StyleText(stat, "10 → 12", 52);
+        stat.enableWordWrapping = false;
+        PlaceIn((RectTransform)stat.transform, 24, 392, 448, 64);
+
+        TMP_Text tag = EnsureText(option.transform, "Tag", stat);
+        StyleText(tag, "UPGRADE", 24);
+        PlaceIn((RectTransform)tag.transform, 24, 20, 448, 44);
+        Image icon = EnsureImage(option.transform, "Icon", SiblingFor(option.transform, "Icon"),
+            "Icons/Weapon/weapon_icon_W00");
+        icon.preserveAspect = true;
+        PlaceIn(icon.rectTransform, 148, 80, 200, 200);
+        TMP_Text itemName = EnsureText(option.transform, "Name", stat);
+        StyleText(itemName, "Water Gun", 36);
+        PlaceIn((RectTransform)itemName.transform, 24, 292, 448, 48);
+        TMP_Text level = EnsureText(option.transform, "Level", stat);
+        StyleText(level, "Lv. 2 → 3", 30, "SemiBold");
+        PlaceIn((RectTransform)level.transform, 24, 344, 448, 40);
+        TMP_Text description = EnsureText(option.transform, "Description", stat);
+        StyleText(description, "Damage", 28, "Medium");
+        PlaceIn((RectTransform)description.transform, 24, 460, 448, 48);
+        // A new weapon's description replaces the attribute name and may be longer than one line
+        description.textWrappingMode = TextWrappingModes.Normal;
+        description.enableAutoSizing = true;
+        description.fontSizeMin = 18f;
+        description.fontSizeMax = 28f;
+
+        Image pick = EnsureImage(option.transform, "Pick", SiblingFor(option.transform, "Pick"), "button_primary",
+            Image.Type.Sliced);
+        pick.pixelsPerUnitMultiplier = pick.sprite != null ? pick.sprite.rect.height / 48f : 1f;
+        PlaceIn(pick.rectTransform, 24, 516, 448, 48);
+        TMP_Text pickLabel = EnsureText(pick.transform, "Label", stat);
+        StyleText(pickLabel, "PICK", 24);
+        Stretch((RectTransform)pickLabel.transform);
+
+        // The tape stays on top of the card content
+        Undo.RecordObject(tape.transform, "Tape order");
+        tape.transform.SetAsLastSibling();
+
+        data.FindProperty("_tag").objectReferenceValue = tag;
+        data.FindProperty("_name").objectReferenceValue = itemName;
+        data.FindProperty("_level").objectReferenceValue = level;
+        data.FindProperty("_description").objectReferenceValue = description;
+        data.FindProperty("_icon").objectReferenceValue = icon;
+        data.FindProperty("_icons").objectReferenceValue = icons;
+        data.ApplyModifiedProperties();
+    }
+
+    // Item ID → icon table shared by the Level Up cards and the Game Over build row
+    static BuildIconCatalog EnsureIconCatalog()
+    {
+        const string path = "Assets/06Art/UI/Icons/BuildIconCatalog.asset";
+        BuildIconCatalog catalog = AssetDatabase.LoadAssetAtPath<BuildIconCatalog>(path);
+        if (catalog == null)
+        {
+            catalog = ScriptableObject.CreateInstance<BuildIconCatalog>();
+            AssetDatabase.CreateAsset(catalog, path);
+        }
+        string[] ids =
+        {
+            "main", "W01", "W02", "W03", "W04", "W05", "W06",
+            "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11", "T12",
+        };
+        SerializedObject data = new SerializedObject(catalog);
+        SerializedProperty entries = data.FindProperty("_entries");
+        entries.arraySize = ids.Length;
+        for (int i = 0; i < ids.Length; i++)
+        {
+            SerializedProperty entry = entries.GetArrayElementAtIndex(i);
+            entry.FindPropertyRelative("Id").stringValue = ids[i];
+            string sprite = i < 7 ? $"Icons/Weapon/weapon_icon_W{i:00}" : $"Icons/Sticker/sticker_icon_{ids[i]}";
+            entry.FindPropertyRelative("Icon").objectReferenceValue = LoadSprite(sprite);
+        }
+        data.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(catalog);
+        AssetDatabase.SaveAssets();
+        return catalog;
     }
 
     // UI-03, only the elements that exist today: EXP, HP, wave number, star count. Weapon / Sticker rows, timer,
@@ -1141,6 +1301,28 @@ public static class UiSkinBuilder
         data.ApplyModifiedProperties();
     }
 
+    // UI-03 Crosshair: A10 crosshair on the world-space cursor object, about 40 px tall at rest (the controller
+    // pulses 0.8x at rest, 1.2x while firing) for the scene camera's orthographic size
+    static void BuildCrosshair()
+    {
+        CrossHairController crosshair = Object.FindFirstObjectByType<CrossHairController>(FindObjectsInactive.Include);
+        Camera camera = Camera.main;
+        Sprite sprite = LoadSprite("crosshair");
+        if (crosshair == null || camera == null || sprite == null)
+        {
+            Debug.LogError("UiSkinBuilder: crosshair, main camera or crosshair sprite not found");
+            return;
+        }
+        SpriteRenderer renderer = crosshair.GetComponent<SpriteRenderer>();
+        Undo.RecordObject(renderer, "Crosshair sprite");
+        renderer.sprite = sprite;
+        renderer.color = Color.white;
+        float targetHeight = 40f / k_RefHeight * camera.orthographicSize * 2f;
+        float scale = targetHeight / (sprite.bounds.size.y * 0.8f);
+        Undo.RecordObject(crosshair.transform, "Crosshair scale");
+        crosshair.transform.localScale = new Vector3(scale, scale, 1f);
+    }
+
     // The scene's original star count object; copies made by older runs of this tool are named StarPowered
     static StarText FindStarText()
     {
@@ -1206,12 +1388,13 @@ public static class UiSkinBuilder
 
     // C06 build slot 88x88: frame full, icon 10,10,68,68, Powered outline as its own layer, level badge 30x28
     // bottom right. Shown empty until HudBuildView binds a build
-    static Image[] EnsureSlot(Transform hud, string name, float x, float y, TMP_Text labelSource)
+    static Image[] EnsureSlot(Transform hud, string name, float x, float y, TMP_Text labelSource,
+        string anchor = "TL")
     {
         Transform existing = hud.Find(name);
         Image frame = EnsureImage(hud, name, existing != null ? existing.GetSiblingIndex() : hud.childCount,
             "slot_empty");
-        Place(frame.rectTransform, x, y, 88, 88, "TL");
+        Place(frame.rectTransform, x, y, 88, 88, anchor);
         Image icon = EnsureImage(frame.transform, "Icon", 0, "Icons/Weapon/weapon_icon_W00");
         icon.preserveAspect = true;
         icon.enabled = false;
@@ -1312,32 +1495,9 @@ public static class UiSkinBuilder
     #region Elements
     // Disabled button with a taped "COMING SOON" tag: no click handler at all, so it can never open a missing screen
     static Button EnsureComingSoonButton(Transform root, Button template, string name, string text,
-        float x, float y, float w, float h, string anchor = "C")
+        float x, float y, float w, float h, string anchor = "C", bool isTagAtBottom = false)
     {
-        Transform existing = root.Find(name);
-        Button button;
-        if (existing != null)
-        {
-            button = existing.GetComponent<Button>();
-        }
-        else
-        {
-            GameObject copy = Object.Instantiate(template.gameObject, root);
-            copy.name = name;
-            Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
-            button = copy.GetComponent<Button>();
-            for (int i = button.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
-            {
-                UnityEditor.Events.UnityEventTools.RemovePersistentListener(button.onClick, i);
-            }
-            foreach (Transform child in copy.transform)
-            {
-                if (child.name == "ComingSoon")
-                {
-                    Object.DestroyImmediate(child.gameObject);
-                }
-            }
-        }
+        Button button = EnsureButtonCopy(root, template, name);
         SetButton(button, "button_secondary", text, x, y, w, h, anchor);
         Undo.RecordObject(button, "Coming soon");
         button.interactable = false;
@@ -1345,9 +1505,10 @@ public static class UiSkinBuilder
         Image tape = EnsureImage(button.transform, "ComingSoon", button.transform.childCount, "card_tape");
         RectTransform tapeRect = tape.rectTransform;
         Undo.RecordObject(tapeRect, "Coming soon tag");
-        tapeRect.anchorMin = tapeRect.anchorMax = new Vector2(1f, 1f);
+        tapeRect.anchorMin = tapeRect.anchorMax = new Vector2(1f, isTagAtBottom ? 0f : 1f);
         tapeRect.pivot = new Vector2(1f, 0.5f);
-        tapeRect.anchoredPosition = new Vector2(12f, 0f);
+        // A bottom tag sits lower so it does not cover the label
+        tapeRect.anchoredPosition = new Vector2(12f, isTagAtBottom ? -14f : 0f);
         tapeRect.sizeDelta = new Vector2(240f, 72f);
         tapeRect.localEulerAngles = new Vector3(0f, 0f, -6f);
         TMP_Text label = EnsureText(tape.transform, "Label", button);
@@ -1359,6 +1520,39 @@ public static class UiSkinBuilder
             label.overflowMode = TextOverflowModes.Overflow;
         }
         return button;
+    }
+
+    // Copy of a scene button without its persistent listeners or Coming soon tag; reused when it already exists
+    static Button EnsureButtonCopy(Transform root, Button template, string name)
+    {
+        Transform existing = root.Find(name);
+        if (existing != null)
+        {
+            return existing.GetComponent<Button>();
+        }
+        GameObject copy = Object.Instantiate(template.gameObject, root);
+        copy.name = name;
+        Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
+        Button button = copy.GetComponent<Button>();
+        for (int i = button.onClick.GetPersistentEventCount() - 1; i >= 0; i--)
+        {
+            UnityEditor.Events.UnityEventTools.RemovePersistentListener(button.onClick, i);
+        }
+        foreach (Transform child in copy.transform)
+        {
+            if (child.name == "ComingSoon")
+            {
+                Object.DestroyImmediate(child.gameObject);
+            }
+        }
+        return button;
+    }
+
+    // Keeps an existing child where it is so reruns do not reorder the hierarchy; new children go last
+    static int SiblingFor(Transform parent, string name)
+    {
+        Transform existing = parent.Find(name);
+        return existing != null ? existing.GetSiblingIndex() : parent.childCount;
     }
 
     // Reuses the child if it exists so the tool can run again without duplicating objects

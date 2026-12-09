@@ -3,9 +3,12 @@ using UnityEngine;
 public class CrossHairController : MonoBehaviour
 {
     SpriteRenderer _sr;
+    // Scene scale sizes the sprite (UiSkinBuilder sets it for 40 px); the click pulse scales relative to it
+    Vector3 _baseScale;
     void Awake()
     {
         _sr = this.GetComponent<SpriteRenderer>();
+        _baseScale = this.transform.localScale;
         UIStateMain.Instance.OnStateChanged += CursorInvisible;
         this.CursorInvisible(UIStateMain.Instance.CurrentState);
 
@@ -32,9 +35,9 @@ public class CrossHairController : MonoBehaviour
     {
         if (Input.GetMouseButton(0))
         {
-            this.gameObject.transform.localScale = new Vector3(1.2f, 1.2f);
+            this.gameObject.transform.localScale = _baseScale * 1.2f;
             return;
         }
-        this.gameObject.transform.localScale = new Vector3(0.8f,0.8f);
+        this.gameObject.transform.localScale = _baseScale * 0.8f;
     }
 }

@@ -146,35 +146,62 @@ public static class UiScreenshots
                 }
                 break;
             case "LevelPopUp":
-                string[] cards =
+                // Through UpgradeOption.Bind so the capture shows what the view really writes
+                UpgradeChoice[] choices =
                 {
-                    "NEW\nSplash Boomerang\nLv 1\nThrows a water boomerang",
-                    "UPGRADE\nWater Gun\nLv 2 > 3\nDamage +10%",
-                    "NEW STICKER\nAttack Speed\nLv 1\nAttack speed +8%",
+                    new UpgradeChoice(UpgradeCategory.NewWeapon, "W01", "Splash Boomerang", 0, false, default, 0f, 0f,
+                        false, "Throws a water boomerang that comes back", null, null, default),
+                    new UpgradeChoice(UpgradeCategory.WeaponUpgrade, "main", "Water Gun", 2, true, StatType.Damage,
+                        10f, 12.5f, false, "", null, null, default),
+                    new UpgradeChoice(UpgradeCategory.NewTome, "T02", "Attack Speed Sticker", 0, true,
+                        StatType.AttackSpeed, 0f, 0.08f, true, "", null, null, default),
                 };
                 UpgradeOption[] options = canvas.GetComponentsInChildren<UpgradeOption>(true);
-                for (int i = 0; i < options.Length && i < cards.Length; i++)
+                for (int i = 0; i < options.Length && i < choices.Length; i++)
                 {
-                    TMP_Text label = options[i].GetComponentInChildren<TMP_Text>(true);
-                    if (label != null)
-                    {
-                        label.text = cards[i];
-                    }
+                    options[i].Bind(choices[i], i, null);
+                }
+                LevelPopUp popUp = canvas.GetComponentInChildren<LevelPopUp>(true);
+                if (popUp != null)
+                {
+                    SetText(new SerializedObject(popUp), "_levelText", "LEVEL 5 → 6");
                 }
                 break;
             case "GameOver":
-                Transform wave = canvas.transform.Find("WaveStat");
-                if (wave != null)
+                GameOver gameOver = Object.FindFirstObjectByType<GameOver>(FindObjectsInactive.Include);
+                if (gameOver == null)
                 {
-                    wave.GetComponent<TMP_Text>().text = "Wave 7";
+                    return;
                 }
+                RunResult result = new RunResult
+                {
+                    Wave = 12,
+                    SurvivalSeconds = 522f,
+                    Kills = 248,
+                    PlayerLevel = 16,
+                    Build = new FinalBuild
+                    {
+                        Main = new BuildEntry("main", 5),
+                        Subs = new[] { new BuildEntry("W01", 3), new BuildEntry("W03", 1) },
+                        Tomes = new[] { new BuildEntry("T01", 2) },
+                    },
+                };
+                Invoke(gameOver, "ShowResult", result);
+                Invoke(gameOver, "ShowSubmitStatus",
+                    new SubmitStatus { State = SubmitState.Submitted, Rank = 3 });
                 break;
             case "Settings":
                 float[] volumes = { 0.8f, 0.6f, 0.7f };
+                string[] valueFields = { "_masterValue", "_musicValue", "_sfxValue" };
                 Slider[] sliders = canvas.GetComponentsInChildren<Slider>(true);
+                Settings01 settings = Object.FindFirstObjectByType<Settings01>(FindObjectsInactive.Include);
                 for (int i = 0; i < sliders.Length && i < volumes.Length; i++)
                 {
                     sliders[i].SetValueWithoutNotify(volumes[i]);
+                    if (settings != null)
+                    {
+                        SetText(new SerializedObject(settings), valueFields[i], $"{volumes[i] * 100f:0}%");
+                    }
                 }
                 break;
         }
@@ -201,6 +228,14 @@ public static class UiScreenshots
         ((GameObject)slot.FindPropertyRelative("Badge").objectReferenceValue).SetActive(true);
         ((TMP_Text)slot.FindPropertyRelative("Level").objectReferenceValue).text = level.ToString();
         ((GameObject)slot.FindPropertyRelative("Powered").objectReferenceValue).SetActive(isPowered);
+    }
+
+    // Private view methods, called the way the game calls them
+    static void Invoke(object target, string method, object argument)
+    {
+        System.Reflection.MethodInfo info = target.GetType().GetMethod(method,
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        info.Invoke(target, new[] { argument });
     }
 
     static void SetFill(SerializedObject data, string field, float amount)

@@ -110,18 +110,18 @@ Trạng thái: **Xong** = đúng UI-Design; **Tạm** = có trên màn nhưng kh
 | StickerRow | 48,312,296,88 | TL | 3 slot, khung `slot_sticker`, icon T01–T12 | Xong | Như trên |
 | BossList | 600,208,720,60 | TC | Thanh boss | Chưa | Cần binding; giới hạn số thanh U05 chưa chốt |
 | Dash | 1696,792,176,200 | BR | `radial_frame` + `radial_fill` (Radial 360 từ đỉnh), `jetpack_empty` + `jetpack_fill` (đầy dần từ dưới) 32,32,112,112, nhãn "DASH  E" / "DASH" | Xong | `HudDashView` đọc hồi chiêu mỗi frame |
-| Crosshair | theo chuột, 40² | – | `crosshair` | Chưa | Còn crosshair cũ |
+| Crosshair | theo chuột, 40² | world | `crosshair` (A10) trên `CursorManager` | Xong | Sprite trong thế giới game, không phải UI: scale 0,247 cho cao ~40 px khi nghỉ theo orthographic size 3,42 của camera scene; `CrossHairController` co giãn 0,8 / 1,2 lần quanh scale này. Camera đổi zoom thì cỡ đổi theo. Chưa xem bằng mắt khi chơi |
 | Minimap | – | – | Đã tắt | – | U01: HUD không có minimap |
 | EnemyHP (world) | 0,65 × 0,1 unit trên đầu quái | world | `bar_empty` + fill `bar_fill_boss` + `bar_frame` (prefab `HpBar`, `MiniBossHPBar`) | Xong | Ảnh `_E`. Bản commit `5887830` thiếu sprite fill (ô trắng), đã sửa 2026-12-09 (chưa commit) |
 
-### UI-04 Level Up – skin xong, nội dung thẻ tạm
+### UI-04 Level Up – xong (2026-12-10; ảnh `~/Personal/INK-PANIC-Art/UI_Review/2026-12-10_screens/`)
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái | Lệch UI-Design và lý do |
 | --- | --- | --- | --- | --- | --- |
 | Dim | 0,0,1920,1080 | S | màu Dim | Xong | – |
 | Panel | 72,56,1776,968 | C | `panel_paper` | Xong | Nới từ 120,100,1680,880: mép rách của sprite ăn ~45–70 px, thẻ và tiêu đề sát mép |
 | Title | 480,150,960,88 | C | "LEVEL UP!" 72 px | Tạm | Doc 480,132 TC: dời 18 px để khỏi đè mép giấy; neo C để không tách panel ở 4:3 |
-| Level | 720,224,480,48 | TC | – | Chưa | Cần binding cấp |
-| Card[i] | 192+520*i,300,496,580 | C | `card_upgrade` + băng dính `card_tape` 200 × 75 giữa mép trên; chữ 34 px, lề 24 (trên 64) | Tạm | Doc C04 chia vùng: tag 24,20,448,44; icon 148,80,200,200; name 24,292,448,48; level 24,344,448,40; stat 24,392,448,64; description 24,460,448,48; pick 24,516,448,48. Hiện chỉ có một khối text do `UpgradeOption` ghi |
+| Level | 720,224,480,48 | C | "LEVEL n → n+1" 36 px SemiBold | Xong | Doc TC → C cùng panel. `LevelPopUp`: cấp của popup = `PlayerLevel.Level` − `RemainingAfterCurrent` (nhiều cấp chờ thì PlayerLevel đã ở cấp cuối) |
+| Card[i] | 192+520*i,300,496,580 | C | `card_upgrade` + `card_tape`; C04: tag 24 px (NEW WEAPON / NEW STICKER / UPGRADE), icon 200² theo `BuildIconCatalog`, tên 36, "Lv. a → b" 30, stat 52 ("cũ → mới", Sticker mới "+8%", vũ khí mới "NEW!"), description 28 tự co tới 18 (tên thuộc tính hoặc mô tả vũ khí mới), PICK trên `button_primary` | Xong | Cả thẻ là nút; PICK chỉ là nhãn. Chưa có tween hiện lần lượt, vòng khoanh khi chọn |
 
 ### UI-05 Pause – xong
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái |
@@ -138,21 +138,25 @@ Trạng thái: **Xong** = đúng UI-Design; **Tạm** = có trên màn nhưng kh
 | --- | --- | --- | --- | --- | --- |
 | Panel | 440,96,1040,888 | C | `panel_paper` | Xong | Nới (bản đầu 480,150,960,780) vì mép rách |
 | Title | 600,180,720,80 | C | "SETTINGS" | Xong | – |
-| SliderRow[i] | 600,290+125*i,720,104 | C | label 0,0,480,40 (36 px); track 0,52,720,32; thumb 56 rộng; Master, Music, SFX | Tạm | Chưa có ô giá trị 560,0,160,40 (C11) – cần code |
+| SliderRow[i] | 600,290+125*i,720,104 | C | label 0,0,480,40 (36 px); value 560,0,160,40 "n%" 32 px phải (`Settings01`); track 0,52,720,32; thumb 56 rộng; Master, Music, SFX | Xong | Track 32 / thumb 56 thay 24 / 48 của C11 (giữ từ bản trước) |
 | Quality | 720,680,480,80 | C | disabled + COMING SOON | Xong | GDD D17, code Batch 12 |
 | Back | 720,800,480,80 | C | `button_secondary` | Xong | – |
 
-### UI-07 Game Over – skin xong, thiếu nội dung
+### UI-07 Game Over – xong trừ HeroStage (2026-12-10; ảnh `~/Personal/INK-PANIC-Art/UI_Review/2026-12-10_screens/`)
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái | Lệch UI-Design và lý do |
 | --- | --- | --- | --- | --- | --- |
 | InkFrame | 0,0,1920,1080 | S | `ink_edge`, chặn click | Xong | – |
 | Panel | 96,64,1728,952 | C | `panel_paper` | Xong | – |
 | Title | 400,136,1120,96 | C | "TOO MUCH INK!" | Tạm | Doc 400,96 TC: dời 40 px khỏi mép giấy, neo C cùng panel |
 | HeroStage | 144,224,640,480 | C | – | Chưa | Chờ Hero lúc thua |
-| WaveStat | 840,224,880,70 | C | Text 48 px trái (ảnh mẫu "Wave 7" hiện in hoa do style font) | Tạm | Khi chơi đang trống: `GameOver._spawnerStats` không gán được nên code không ghi; cần sửa code |
-| Stats / Rank / BuildLabel / BuildRow / SubmitStatus / Resubmit | 840,224,880,280 / 840,520,880,64 / 840,600,880,40 / 840,656,880,88 / 840,764,560,72 / 1424,764,296,72 | C | – | Chưa | Cần binding (`RunResult`, `LeaderboardService`) |
+| Stats | 840,224+70*i,880,70 | C | "WAVE n" 56 px; "TIME mm:ss", "KILLS n", "LEVEL n" 40 px SemiBold; canh trái | Xong | `GameOver` đọc `RunResult` (`RunEnded`, `LastResult`); bỏ `_spawnerStats` |
+| Rank | 840,520,880,64 | C | "RANK #n" 40 px, trống khi chưa có hạng | Xong | `SubmitStatus.Rank` |
+| BuildLabel | 840,600,880,40 | C | "FINAL BUILD" 30 px | Xong | – |
+| BuildRow | 840+104*i (+16 từ ô 5),656,88,88 | C | 4 ô vũ khí + 3 ô Sticker như C06 HUD, icon theo `BuildIconCatalog`, badge cấp | Xong | Ô trống `slot_empty` |
+| SubmitStatus | 840,764,560,72 | C | C12: icon `status_*` 48² + chữ 28 px (Sending score... / Score submitted / Could not send the score / Score not accepted); ẩn khi Idle | Xong | `LeaderboardService.SubmitStatusChanged` |
+| Resubmit | 1424,764,296,72 | C | `button_secondary` "SEND AGAIN", chỉ hiện khi `NetworkError` | Xong | Gọi `RetrySubmit()` |
 | Retry | 240,840,448,96 | C | `button_primary` | Tạm | Doc BC → neo C cùng panel; nâng 40 px khỏi mép rách đáy |
-| Scores | 736,840,448,96 | C | disabled + COMING SOON | Tạm | Chưa có UI-08 |
+| Scores | 736,840,448,96 | C | disabled + COMING SOON (băng dính ở góc dưới) | Tạm | Chưa có UI-08. Băng dính đặt góc dưới vì ở góc trên nó đè dòng SubmitStatus |
 | Home | 1232,840,448,96 | C | `button_secondary` (nút Main Menu cũ) | Tạm | Doc BC → C |
 
 ### UI-08 Leaderboard, UI-09 Build Detail, UI-10 Feedback – Chưa

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcb19108e8ae817b1b4d17b3eab89434, type: 3}
+  m_Name: BuildIconCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BuildIconCatalog
+  _entries:
+  - Id: main
+    Icon: {fileID: 21300000, guid: ddc4634ec51dee50a9f5cce3daddc0b6, type: 3}
+  - Id: W01
+    Icon: {fileID: 21300000, guid: 5b42a0d39767d1e4fa2c37219b49f9f1, type: 3}
+  - Id: W02
+    Icon: {fileID: 21300000, guid: 3743cd37fca27d6d08eef3a52e386e9b, type: 3}
+  - Id: W03
+    Icon: {fileID: 21300000, guid: 1074b0b2df195e44f8a3d01ef9c497c6, type: 3}
+  - Id: W04
+    Icon: {fileID: 21300000, guid: e5d3b3d1d7d2935779aba6df1dc01db5, type: 3}
+  - Id: W05
+    Icon: {fileID: 21300000, guid: 83b14cf987f9a2328812a3b8a730e585, type: 3}
+  - Id: W06
+    Icon: {fileID: 21300000, guid: 29eccf7ea4c5a5098af103ac7809dd26, type: 3}
+  - Id: T01
+    Icon: {fileID: 21300000, guid: efcac886959913545992600177435bd1, type: 3}
+  - Id: T02
+    Icon: {fileID: 21300000, guid: 360835011682169d99efc08f36b7eac4, type: 3}
+  - Id: T03
+    Icon: {fileID: 21300000, guid: d0ab270c240a0801dbc67ef810b6da0b, type: 3}
+  - Id: T04
+    Icon: {fileID: 21300000, guid: bcd0a55e2932dc0f2b939f44f07a7df9, type: 3}
+  - Id: T05
+    Icon: {fileID: 21300000, guid: b65d6daa012ae9338bb352ebc2c18ec9, type: 3}
+  - Id: T06
+    Icon: {fileID: 21300000, guid: 75ff980847341c64fac4aa1da032f7d0, type: 3}
+  - Id: T07
+    Icon: {fileID: 21300000, guid: 5b613c2ca77355e8babdf1d013ecc89f, type: 3}
+  - Id: T08
+    Icon: {fileID: 21300000, guid: b09102322f419e407875ad7fb82f8b86, type: 3}
+  - Id: T09
+    Icon: {fileID: 21300000, guid: 6d6537b4ec59177088896322f2a15bd8, type: 3}
+  - Id: T10
+    Icon: {fileID: 21300000, guid: 9a821ac561915f7d8bf2791470126d46, type: 3}
+  - Id: T11
+    Icon: {fileID: 21300000, guid: 459a76137cb352e44913136bc40ea336, type: 3}
+  - Id: T12
+    Icon: {fileID: 21300000, guid: 678cb1f615d378804801507386ea9838, type: 3}
