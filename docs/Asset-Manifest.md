@@ -43,7 +43,7 @@ Nguồn có sẵn:
 | A10 | `crosshair`, `back`, `close`, `rank_gold`, `rank_silver`, `rank_bronze`, `row_bg`, `separator` | icon 128²; row / separator 512×64 | static | New | Crosshair thay `ZombieShooter/Sprites/Character/crosshair.png` (Obsolete) |
 | A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
 | A12 | `water_splash`, `ink_splash`, `starburst`, `ink_edge`, `banner_ink`, `banner_water`, `scribble_stamp` | hiệu ứng 512²; edge 1920×1080; banner 1024×256 | sprite / particle | New | Particle có thể mượn hệ thống của `JMO Assets/Cartoon FX Remaster` với texture mới (audit trước); ánh xạ Shared VFX (FX-*) và starburst (gen ở Style Pilot): `docs/Combat-VFX-Spec/01` |
-| A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | New | |
+| A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | New, prompt §4.1 (2026-12-09) | |
 | A14 | Hero modular: body parts H01–H19 (head, hat, eyes ×4, torso, arms, hands, legs, shoes); jetpack EQ01–EQ05 (twin tanks, connector, straps, nozzles); VFX HV01–HV09 (water jet, bubble, ink stains, dizzy stars, drips...). Súng là W00 (A15), không thuộc A14 | Theo `docs/Hero-Art-Spec/01`, `02`, `06`; pilot trước khi sinh hàng loạt | Spine (TDD `6-ANIM-BACKEND`) + sprite attachment | New | Character Lock: `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); ID con, tiến độ ở `docs/Hero-Art-Spec/` |
 | A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
 | A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
@@ -123,6 +123,20 @@ Output one asset.
 - Sprite sheet animation: ghi số frame / lưới, ô bằng nhau, pivot cố định, không nhãn, mô tả từng pose.
 - Hero modular: tư thế trung tính, tỉ lệ nhất quán, khớp chồng lên nhau, biểu cảm và vòi jetpack tách riêng; không bake tia nước.
 - Agent sinh prompt không tự quyết rig cuối, không ghi đã kiểm chứng runtime.
+
+### 4.1 Prompt A13 – mask chuyển màn (2026-12-09)
+Dùng cho layer Transition của UI-Design (0,0,1920,1080, trên cùng): shader / tween đọc độ xám của mask làm ngưỡng lộ dần (đen lộ trước, trắng lộ sau). Đích `Assets/06Art/UI/Transition/`; import Single channel (R), không nén, không mipmap. Mask là ảnh kỹ thuật nhưng nét phải là nét sáp, không vector trơn. Nếu AI gen hỏng gradient, đề xuất bake bằng code (cần user duyệt).
+```
+[INK PANIC! — A13 transition masks — SINGLE]
+OUTPUT PROTOCOL (strict): EXACTLY ONE image per reply, in order from #1; above it write "#<n> <filename> <width>x<height>"; no text, letters or numbers inside the image; wait for "next"; "redo" regenerates the same number.
+STYLE: grayscale threshold mask for a wipe effect, drawn with soft wax-crayon strokes and visible paper grain inside the gray values, edges wobbly and hand-made like a child's crayon drawing. Pure grayscale only (no color), full canvas, fully opaque, no frame, no objects, no text.
+
+#1 water_wipe_mask.png 1024x1024 — the value is the order in which a splash of water washes over the screen from LEFT to RIGHT: pure black at the left edge, a smooth gradient to pure white at the right edge, but the boundary bands are wavy splash shapes with round droplet bulges and a few separate droplets ahead of the wave, like water sloshing across paper. Use the whole 0–255 range evenly so the wipe moves at a steady speed.
+#2 ink_spill_mask.png 1024x1024 — the value is the order in which an ink blot spreads: pure black at the center, growing outward to pure white at the four corners, the iso-lines shaped like an irregular ink splat with drips and 6–8 tendril bulges, some small splatter islands slightly darker than their surroundings. Whole 0–255 range used evenly.
+#3 page_turn_layers.png 1920x1080 — a single notebook page curl overlay for a page-turn transition, seen from the front: the lower-right corner of a cream page (#FFF4DC, faint blue ruled lines) lifted and curling toward the upper-left along a diagonal, showing the slightly darker page back and a soft drop shadow under the curl; everything outside the page is transparent. This one is COLOR with transparent background (not a mask). No text.
+
+Acceptance: #1, #2 exact 1024x1024 grayscale, no flat plateaus larger than ~10 % of the image, smooth enough that thresholding at any level gives one connected organic shape; #3 1920x1080 RGBA with clean alpha.
+```
 
 ## 5. Theo dõi
 | ID | Đường dẫn Unity | Pivot | 9-slice | Duyệt style | Ghi chú |
