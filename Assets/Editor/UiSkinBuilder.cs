@@ -990,34 +990,14 @@ public static class UiSkinBuilder
         }
         if (waveText != null)
         {
-            // UIManager writes only the wave number here (a "WAVE" prefix needs a code change)
-            StyleText(waveText, waveText.text, 48);
+            StyleText(waveText, "WAVE 1", 48);
             Place((RectTransform)waveText.transform, 760, 76, 400, 64, "TC");
         }
 
         StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
         if (star != null)
         {
-            TMP_Text count = star.GetComponent<TMP_Text>();
-            StyleText(count, count.text, 56);
-            count.alignment = TextAlignmentOptions.Left;
-            // C09 star panel 1496,76,376,144: icon 96x96 on the left, count beside it
-            Place((RectTransform)star.transform, 1604, 100, 252, 96, "TR");
-            Image icon = star.GetComponentInChildren<Image>(true);
-            if (icon != null)
-            {
-                Undo.RecordObject(icon, "Star icon");
-                icon.sprite = LoadSprite("star_master");
-                icon.type = Image.Type.Simple;
-                icon.preserveAspect = true;
-                icon.color = Color.white;
-                RectTransform iconRect = icon.rectTransform;
-                Undo.RecordObject(iconRect, "Star icon rect");
-                iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
-                iconRect.pivot = new Vector2(1f, 0.5f);
-                iconRect.anchoredPosition = new Vector2(-12f, 0f);
-                iconRect.sizeDelta = new Vector2(96f, 96f);
-            }
+            BuildStarPanel(star);
         }
 
         Transform hud = hpFill != null ? hpFill.transform.parent : null;
@@ -1030,6 +1010,189 @@ public static class UiSkinBuilder
                 target.gameObject.SetActive(false);
             }
         }
+        if (hud == null || waveText == null)
+        {
+            return;
+        }
+
+        TMP_Text level = EnsureText(hud, "Level", waveText);
+        StyleText(level, "LEVEL 1", 32);
+        level.alignment = TextAlignmentOptions.Left;
+        Place((RectTransform)level.transform, 48, 140, 400, 48, "TL");
+        TMP_Text timer = EnsureText(hud, "Timer", waveText);
+        StyleText(timer, "00:00", 32, "SemiBold");
+        Place((RectTransform)timer.transform, 760, 144, 400, 48, "TC");
+        data.FindProperty("_levelText").objectReferenceValue = level;
+        data.FindProperty("_timerText").objectReferenceValue = timer;
+        data.ApplyModifiedProperties();
+
+        BuildBuildRows(hud, waveText);
+        BuildDash(hud, waveText);
+    }
+
+    // C09 star panel 1496,76,376,144 (TR): icon 0,8,96,96; progress bar 108,16,252,48 with "n / threshold" on it;
+    // Powered time 108,80,252,48 (StarText shows it only while Star Power is active)
+    static void BuildStarPanel(StarText star)
+    {
+        TMP_Text count = star.GetComponent<TMP_Text>();
+        Transform parent = star.transform.parent;
+        // No star fill sprite yet (A08 bar_fill_star): the EXP fill stands in
+        Image fill = EnsureImage(parent, "StarProgress", star.transform.GetSiblingIndex(), "bar_fill_exp",
+            Image.Type.Filled);
+        SetBar(fill, "bar_fill_exp", 1604, 92, 252, 48, "TR");
+        fill.fillAmount = 0.6f;
+        Undo.RecordObject(star.transform, "Star text order");
+        star.transform.SetSiblingIndex(fill.transform.GetSiblingIndex() + 1);
+        StyleText(count, "12 / 20", 28);
+        Place((RectTransform)star.transform, 1604, 92, 252, 48, "TR");
+
+        Image icon = star.GetComponentInChildren<Image>(true);
+        if (icon != null)
+        {
+            Undo.RecordObject(icon, "Star icon");
+            icon.sprite = LoadSprite("star_master");
+            icon.type = Image.Type.Simple;
+            icon.preserveAspect = true;
+            icon.color = Color.white;
+            RectTransform iconRect = icon.rectTransform;
+            Undo.RecordObject(iconRect, "Star icon rect");
+            // Left of the bar: x 1496 (12 px gap), centered on the panel row y 84..180
+            iconRect.anchorMin = iconRect.anchorMax = new Vector2(0f, 0.5f);
+            iconRect.pivot = new Vector2(1f, 0.5f);
+            iconRect.anchoredPosition = new Vector2(-12f, -16f);
+            iconRect.sizeDelta = new Vector2(96f, 96f);
+        }
+
+        TMP_Text powered = EnsureText(parent, "StarPowered", count);
+        StyleText(powered, "POWERED 3s", 28);
+        Place((RectTransform)powered.transform, 1604, 156, 252, 48, "TR");
+        Undo.RecordObject(powered.gameObject, "Star powered text");
+        powered.gameObject.SetActive(false);
+
+        SerializedObject data = new SerializedObject(star);
+        data.FindProperty("_progressFill").objectReferenceValue = fill;
+        data.FindProperty("_poweredText").objectReferenceValue = powered;
+        data.ApplyModifiedProperties();
+    }
+
+    // UI-03 WeaponRow 48,208 (Main + 3 Sub) and StickerRow 48,312 (3 Sticker = Tome): C06 slots 88x88, gap 16.
+    // HudBuildView fills them; icons are matched by Definition.Id (Main Weapon id "main" uses W00)
+    static void BuildBuildRows(Transform hud, TMP_Text labelSource)
+    {
+        HudBuildView view = hud.GetComponent<HudBuildView>();
+        if (view == null)
+        {
+            view = Undo.AddComponent<HudBuildView>(hud.gameObject);
+        }
+        SerializedObject data = new SerializedObject(view);
+        SerializedProperty weapons = data.FindProperty("_weaponSlots");
+        weapons.arraySize = 1 + 3;
+        for (int i = 0; i < weapons.arraySize; i++)
+        {
+            Image[] parts = EnsureSlot(hud, "WeaponSlot" + i, 48 + 104 * i, 208, labelSource);
+            SetSlot(weapons.GetArrayElementAtIndex(i), parts);
+        }
+        SerializedProperty stickers = data.FindProperty("_stickerSlots");
+        stickers.arraySize = 3;
+        for (int i = 0; i < stickers.arraySize; i++)
+        {
+            Image[] parts = EnsureSlot(hud, "StickerSlot" + i, 48 + 104 * i, 312, labelSource);
+            SetSlot(stickers.GetArrayElementAtIndex(i), parts);
+        }
+        data.FindProperty("_weaponFrame").objectReferenceValue = LoadSprite("slot_weapon");
+        data.FindProperty("_stickerFrame").objectReferenceValue = LoadSprite("slot_sticker");
+        data.FindProperty("_emptyFrame").objectReferenceValue = LoadSprite("slot_empty");
+
+        string[] weaponIds = { "main", "W01", "W02", "W03", "W04", "W05", "W06" };
+        SerializedProperty weaponIcons = data.FindProperty("_weaponIcons");
+        weaponIcons.arraySize = weaponIds.Length;
+        for (int i = 0; i < weaponIds.Length; i++)
+        {
+            SerializedProperty entry = weaponIcons.GetArrayElementAtIndex(i);
+            entry.FindPropertyRelative("Id").stringValue = weaponIds[i];
+            entry.FindPropertyRelative("Icon").objectReferenceValue = LoadSprite($"Icons/Weapon/weapon_icon_W{i:00}");
+        }
+        SerializedProperty stickerIcons = data.FindProperty("_stickerIcons");
+        stickerIcons.arraySize = 12;
+        for (int i = 0; i < 12; i++)
+        {
+            SerializedProperty entry = stickerIcons.GetArrayElementAtIndex(i);
+            entry.FindPropertyRelative("Id").stringValue = $"T{i + 1:00}";
+            entry.FindPropertyRelative("Icon").objectReferenceValue =
+                LoadSprite($"Icons/Sticker/sticker_icon_T{i + 1:00}");
+        }
+        data.ApplyModifiedProperties();
+    }
+
+    // C06 build slot 88x88: frame full, icon 10,10,68,68, Powered outline as its own layer, level badge 30x28
+    // bottom right. Shown empty until HudBuildView binds a build
+    static Image[] EnsureSlot(Transform hud, string name, float x, float y, TMP_Text labelSource)
+    {
+        Transform existing = hud.Find(name);
+        Image frame = EnsureImage(hud, name, existing != null ? existing.GetSiblingIndex() : hud.childCount,
+            "slot_empty");
+        Place(frame.rectTransform, x, y, 88, 88, "TL");
+        Image icon = EnsureImage(frame.transform, "Icon", 0, "Icons/Weapon/weapon_icon_W00");
+        icon.preserveAspect = true;
+        icon.enabled = false;
+        PlaceIn(icon.rectTransform, 10, 10, 68, 68);
+        Image powered = EnsureImage(frame.transform, "Powered", 1, "powered_outline");
+        PlaceIn(powered.rectTransform, -12, -12, 112, 112);
+        Undo.RecordObject(powered.gameObject, "Slot powered");
+        powered.gameObject.SetActive(false);
+        Image badge = EnsureImage(frame.transform, "Badge", 2, "badge_level");
+        PlaceIn(badge.rectTransform, 62, 64, 30, 28);
+        Undo.RecordObject(badge.gameObject, "Slot badge");
+        badge.gameObject.SetActive(false);
+        TMP_Text level = EnsureText(badge.transform, "Level", labelSource);
+        StyleText(level, "1", 20);
+        Stretch((RectTransform)level.transform);
+        return new[] { frame, icon, powered, badge };
+    }
+
+    static void SetSlot(SerializedProperty slot, Image[] parts)
+    {
+        slot.FindPropertyRelative("Frame").objectReferenceValue = parts[0];
+        slot.FindPropertyRelative("Icon").objectReferenceValue = parts[1];
+        slot.FindPropertyRelative("Powered").objectReferenceValue = parts[2].gameObject;
+        slot.FindPropertyRelative("Badge").objectReferenceValue = parts[3].gameObject;
+        TMP_Text level = parts[3].transform.Find("Level").GetComponent<TMP_Text>();
+        slot.FindPropertyRelative("Level").objectReferenceValue = level;
+    }
+
+    // C10 Dash 1696,792,176,200 (BR): cream ring with the blue ring filling over it, empty tanks 32,32,112,112 with
+    // the full tanks filling up over them, label 0,176,176,24. HudDashView drives both fills from the cooldown
+    static void BuildDash(Transform hud, TMP_Text labelSource)
+    {
+        Transform existing = hud.Find("Dash");
+        Image root = EnsureImage(hud, "Dash", existing != null ? existing.GetSiblingIndex() : hud.childCount,
+            "radial_frame");
+        Place(root.rectTransform, 1696, 792, 176, 176, "BR");
+        Image ring = EnsureImage(root.transform, "RingFill", 0, "radial_fill", Image.Type.Filled);
+        ring.fillMethod = Image.FillMethod.Radial360;
+        ring.fillOrigin = (int)Image.Origin360.Top;
+        ring.fillClockwise = true;
+        PlaceIn(ring.rectTransform, 0, 0, 176, 176);
+        Image tank = EnsureImage(root.transform, "Tank", 1, "jetpack_empty");
+        PlaceIn(tank.rectTransform, 32, 32, 112, 112);
+        Image tankFill = EnsureImage(root.transform, "TankFill", 2, "jetpack_fill", Image.Type.Filled);
+        tankFill.fillMethod = Image.FillMethod.Vertical;
+        tankFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+        PlaceIn(tankFill.rectTransform, 32, 32, 112, 112);
+        TMP_Text label = EnsureText(root.transform, "Label", labelSource);
+        StyleText(label, "DASH  E", 22);
+        PlaceIn((RectTransform)label.transform, 0, 176, 176, 24);
+
+        HudDashView view = root.GetComponent<HudDashView>();
+        if (view == null)
+        {
+            view = Undo.AddComponent<HudDashView>(root.gameObject);
+        }
+        SerializedObject data = new SerializedObject(view);
+        data.FindProperty("_ring").objectReferenceValue = ring;
+        data.FindProperty("_tankFill").objectReferenceValue = tankFill;
+        data.FindProperty("_label").objectReferenceValue = label;
+        data.ApplyModifiedProperties();
     }
 
     // Bar = back (bar_empty, sibling behind) + fill (horizontal Filled, driven by UIManager) + frame on top
@@ -1155,14 +1318,25 @@ public static class UiSkinBuilder
             return existing.GetComponent<TMP_Text>();
         }
         TMP_Text source = labelSource.GetComponentInChildren<TMP_Text>(true);
-        if (source == null)
+        return source != null ? EnsureText(parent, name, source) : null;
+    }
+
+    static TMP_Text EnsureText(Transform parent, string name, TMP_Text source)
+    {
+        Transform existing = parent.Find(name);
+        if (existing != null)
         {
-            return null;
+            return existing.GetComponent<TMP_Text>();
         }
         GameObject copy = Object.Instantiate(source.gameObject, parent);
         copy.name = name;
         Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
         copy.transform.SetAsLastSibling();
+        // A label copied from a decorated text (the star count has its icon as a child) must not bring it along
+        for (int i = copy.transform.childCount - 1; i >= 0; i--)
+        {
+            Object.DestroyImmediate(copy.transform.GetChild(i).gameObject);
+        }
         return copy.GetComponent<TMP_Text>();
     }
 
@@ -1390,6 +1564,16 @@ public static class UiSkinBuilder
         float pivotX = x + point.x * w;
         float pivotY = k_RefHeight - y - h + point.y * h;
         rect.anchoredPosition = new Vector2(pivotX - point.x * k_RefWidth, pivotY - point.y * k_RefHeight);
+        rect.sizeDelta = new Vector2(w, h);
+    }
+
+    // Top-left based rect inside a fixed-size parent (slot, dash), anchored to the parent's top-left corner
+    static void PlaceIn(RectTransform rect, float x, float y, float w, float h)
+    {
+        Undo.RecordObject(rect, "Place in parent");
+        rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(x, -y);
         rect.sizeDelta = new Vector2(w, h);
     }
 

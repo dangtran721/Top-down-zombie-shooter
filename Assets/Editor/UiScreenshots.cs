@@ -130,11 +130,19 @@ public static class UiScreenshots
                 SetFill(hud, "_hpBarImage", 0.64f);
                 SetFill(hud, "_expBarImage", 0.4f);
                 SetText(hud, "_hpBarText", "64/100");
-                SetText(hud, "_waveCoutingText", "3");
+                SetText(hud, "_waveCoutingText", "WAVE 3");
+                SetText(hud, "_levelText", "LEVEL 5");
+                SetText(hud, "_timerText", "02:48");
                 StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
                 if (star != null)
                 {
-                    star.GetComponent<TMP_Text>().text = "12";
+                    star.GetComponent<TMP_Text>().text = "12 / 20";
+                    SetFill(new SerializedObject(star), "_progressFill", 0.6f);
+                }
+                HudBuildView build = canvas.GetComponentInChildren<HudBuildView>(true);
+                if (build != null)
+                {
+                    ApplySampleBuild(new SerializedObject(build));
                 }
                 break;
             case "LevelPopUp":
@@ -170,6 +178,29 @@ public static class UiScreenshots
                 }
                 break;
         }
+    }
+
+    // Main Water Gun Lv 3 and Splash Boomerang Lv 1 (Powered), one Damage Sticker Lv 2; the other slots stay empty
+    static void ApplySampleBuild(SerializedObject data)
+    {
+        SampleSlot(data, "_weaponSlots", 0, "_weaponFrame", "_weaponIcons", 0, 3, false);
+        SampleSlot(data, "_weaponSlots", 1, "_weaponFrame", "_weaponIcons", 1, 1, true);
+        SampleSlot(data, "_stickerSlots", 0, "_stickerFrame", "_stickerIcons", 0, 2, false);
+    }
+
+    static void SampleSlot(SerializedObject data, string slots, int index, string frame, string icons, int icon,
+        int level, bool isPowered)
+    {
+        SerializedProperty slot = data.FindProperty(slots).GetArrayElementAtIndex(index);
+        Image frameImage = (Image)slot.FindPropertyRelative("Frame").objectReferenceValue;
+        frameImage.sprite = (Sprite)data.FindProperty(frame).objectReferenceValue;
+        Image iconImage = (Image)slot.FindPropertyRelative("Icon").objectReferenceValue;
+        iconImage.sprite = (Sprite)data.FindProperty(icons).GetArrayElementAtIndex(icon)
+            .FindPropertyRelative("Icon").objectReferenceValue;
+        iconImage.enabled = true;
+        ((GameObject)slot.FindPropertyRelative("Badge").objectReferenceValue).SetActive(true);
+        ((TMP_Text)slot.FindPropertyRelative("Level").objectReferenceValue).text = level.ToString();
+        ((GameObject)slot.FindPropertyRelative("Powered").objectReferenceValue).SetActive(isPowered);
     }
 
     static void SetFill(SerializedObject data, string field, float amount)

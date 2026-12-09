@@ -95,19 +95,19 @@ Trạng thái: **Xong** = đúng UI-Design; **Tạm** = có trên màn nhưng kh
 | MapCard[i] | 120+568*i,320,544,480 | C | `card_map` + ảnh map; khóa: `lock_overlay`, `lock`; chọn: `selected_circle` | Chưa | Cần ảnh map + code |
 Lỗi bản tạm (ảnh `screens/Start01_dropdown_open_runtime.webp`): nền vàng `row_highlight` phủ cả 3 dòng của danh sách (đúng ra chỉ dòng hover / đang chọn), thanh cuộn đen mặc định của Unity còn hiện dù chỉ 3 dòng, chữ dòng hơi nhỏ so với khung.
 
-### UI-03 Gameplay HUD – một phần
+### UI-03 Gameplay HUD – gần đủ (2026-12-09; ảnh `~/Personal/INK-PANIC-Art/UI_Review/2026-12-09_hud/`)
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái | Lệch UI-Design và lý do |
 | --- | --- | --- | --- | --- | --- |
 | EXP | 48,24,1824,28 | TC | back `bar_empty` + fill `bar_fill_exp` (Filled ngang) + `bar_frame` | Xong | Chưa có text EXP |
-| HP | 48,76,400,52 | TL | như EXP, fill `bar_fill_hp`; text "cur/max" 28 px giữa thanh | Tạm | Code cũ tô màu đỏ → xanh lên fill nên màu sprite bị nhuộm (cần sửa code) |
-| Level | 48,140,400,48 | TL | – | Chưa | Chưa có text cấp trên HUD |
-| Wave | 760,76,400,64 | TC | Text 48 px, chỉ số wave | Tạm | Code chỉ ghi số; "WAVE 3" cần đổi format trong `UIManager` |
-| Timer | 760,144,400,48 | TC | – | Chưa | Cần binding `SurvivalSeconds` |
-| StarPower | 1496,76,376,144 | TR | Hiện: icon `star_master` 96² + số sao 56 px (text 1604,100,252,96, icon bên trái) | Tạm | Doc C09 có thanh tiến độ + thời gian Powered; cần binding |
-| WeaponRow | 48,208,400,88 | TL | 4 slot 88² gap 16 | Chưa | Asset có; cần binding `PlayerBuild` |
-| StickerRow | 48,312,296,88 | TL | 3 slot 88² gap 16 | Chưa | Như trên |
+| HP | 48,76,400,52 | TL | như EXP, fill `bar_fill_hp`; text "cur/max" 28 px giữa thanh | Xong | Bỏ tô màu đỏ → xanh trong `UIManager` (2026-12-09) |
+| Level | 48,140,400,48 | TL | "LEVEL n" 32 px trái | Xong | `UIManager._levelText`, đọc `PlayerLevel.Level` khi EXP đổi |
+| Wave | 760,76,400,64 | TC | "WAVE n" 48 px | Xong | – |
+| Timer | 760,144,400,48 | TC | "mm:ss" 32 px SemiBold | Xong | `UIManager._timerText`, ghi lại mỗi giây |
+| StarPower | 1496,76,376,144 | TR | icon `star_master` 96²; thanh 1604,92,252,48 + "n / ngưỡng" 28 px; "POWERED ns" 1604,156,252,48 chỉ hiện khi Powered | Tạm | Fill tạm `bar_fill_exp` (thiếu `bar_fill_star`); chưa có nền thẻ như prototype |
+| WeaponRow | 48,208,400,88 | TL | 4 slot 88² gap 16: khung `slot_weapon` / `slot_empty`, icon 10,10,68,68, badge cấp 62,64,30,28, viền `powered_outline` -12,-12,112,112 | Xong | `HudBuildView`; icon theo `Definition.Id` (Main "main" → W00) |
+| StickerRow | 48,312,296,88 | TL | 3 slot, khung `slot_sticker`, icon T01–T12 | Xong | Như trên |
 | BossList | 600,208,720,60 | TC | Thanh boss | Chưa | Cần binding; giới hạn số thanh U05 chưa chốt |
-| Dash | 1696,792,176,200 | BR | `radial_frame` / `radial_fill`, `jetpack_*` | Chưa | Cần binding |
+| Dash | 1696,792,176,200 | BR | `radial_frame` + `radial_fill` (Radial 360 từ đỉnh), `jetpack_empty` + `jetpack_fill` (đầy dần từ dưới) 32,32,112,112, nhãn "DASH  E" / "DASH" | Xong | `HudDashView` đọc hồi chiêu mỗi frame |
 | Crosshair | theo chuột, 40² | – | `crosshair` | Chưa | Còn crosshair cũ |
 | Minimap | – | – | Đã tắt | – | U01: HUD không có minimap |
 | EnemyHP (world) | 0,65 × 0,1 unit trên đầu quái | world | `bar_empty` + fill `bar_fill_boss` + `bar_frame` (prefab `HpBar`, `MiniBossHPBar`) | Xong | Ảnh `_E`. Bản commit `5887830` thiếu sprite fill (ô trắng), đã sửa 2026-12-09 (chưa commit) |
@@ -174,8 +174,7 @@ Theo UI-Design §4 nguyên văn. UI-08, UI-09 cần UIState mới (U07); UI-10 c
 | Màn | Lỗi | Nguyên nhân | Cần |
 | --- | --- | --- | --- |
 | UI-02 | (Đã sửa 2026-12-09) Danh sách dropdown nền vàng mọi dòng, thanh cuộn đen, hover đổi sang sprite 2D Gore UI | Nền dòng hiện sẵn; scrollbar dùng sprite pack cũ; Sprite Swap cũ | Nền dòng chỉ hiện khi hover / chọn, list cao vừa 3 dòng (64 px), scrollbar ẩn, Color Tint |
-| UI-03 | Thanh HP nhuộm đỏ → xanh, khác màu sprite | `UIManager` tô màu fill theo HP | Sửa code UI |
-| UI-03 | Wave chỉ hiện số, không có chữ "WAVE" | Format trong `UIManager` | Sửa code UI |
+| UI-03 | (Đã sửa 2026-12-09) Thanh HP nhuộm đỏ → xanh; wave thiếu chữ "WAVE" | `UIManager` | Bỏ tô màu, format "WAVE {0}" |
 | UI-07 | Ô wave trống khi chơi | `_spawnerStats` không gán được | Sửa code UI |
 | Mọi màn | (Đã sửa 2026-12-09) Font tạm, chữ sát mép giấy | LiberationSans; mép rách của panel | Mali + nới panel (ảnh `2026-12-09_polish`) |
 | UI-06 | Track slider vẫn mảnh dù rect cao 32 | Art `slider_track` chỉ là nét bút ~18 px | Gen lại nếu muốn giống prototype (mục 8) |

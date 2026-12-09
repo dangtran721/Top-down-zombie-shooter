@@ -280,7 +280,7 @@ Rect con là local, origin top-left của component. Scale theo bounds của com
 | HUD Timer | thời gian sống | `RunController.Instance.SurvivalSeconds` (đọc property) | Có |
 | HUD Dash (C10) | hồi chiêu | `PlayerController.DashCooldownRemaining`, `DashCooldownDuration`, `IsDashing` | Có |
 | HUD WeaponRow, StickerRow (C06) | Main, Sub, Tome, cấp, Powered | `PlayerBuild.Active.Build`, `PlayerBuild.Changed` | Có |
-| HUD StarPower (C09) | sao, ngưỡng, thời gian còn | `k_StarCountUpdate` → `StarSnapshot`; `StarPowerController.RemainingSeconds` | Một phần / Kế hoạch (Batch 06) |
+| HUD StarPower (C09) | sao, ngưỡng, thời gian còn | `k_StarCountUpdate` → `StarSnapshot`; `StarPowerController.RemainingSeconds` | Có (bind 2026-12-09, `StarText`) |
 | HUD BossList | boss đang sống, HP | `BossRegistry.Active`, `BossSpawned`, `BossHpChanged`, `BossDied` | Có |
 | Level Up (C04) | 3 thẻ | `k_LevelUpShown` `UpgradeChoice[]`; `LevelUpController.Instance.Choose` | Kế hoạch (Batch 05) |
 | Game Over | wave, time, kill, level, build | `RunController.RunEnded(RunResult)`, `LastResult` | Có |

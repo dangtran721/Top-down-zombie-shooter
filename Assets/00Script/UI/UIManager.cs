@@ -25,6 +25,10 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject _canVasHUB;
     [Tooltip("Các state UI hiện HUD")]
     [SerializeField] List<UIState> _hudStates = new() { UIState.InGameHub, UIState.GameOver };
+    // UI-03 Level and Timer (docs/UI-Design.md); optional so an older scene without them still works
+    [SerializeField] TextMeshProUGUI _levelText, _timerText;
+
+    int _shownSeconds = -1;
 
     protected void EventHpUpdate(object[] data)
     {
@@ -36,17 +40,29 @@ public class UIManager : MonoBehaviour
     {
         _hpBarText.SetText("{0}/{1}", (int)_currentHeal, (int)_playerMaxHeal);
         _hpBarImage.fillAmount = _currentHeal / _playerMaxHeal;
-        // Đầy máu là xanh, cạn máu là đỏ
-        _hpBarImage.color = Color.Lerp(Color.red, Color.green, _hpBarImage.fillAmount);
     }
     public void ExpUpdate(float _currentExp, float _playerMaxExp)
     {
 
         _expBarImage.fillAmount = _currentExp / _playerMaxExp;
+        if (_levelText != null && PlayerLevel.Instance != null)
+        {
+            _levelText.SetText("LEVEL {0}", PlayerLevel.Instance.Level);
+        }
     }
     public void WaveUpdate(int count)
     {
-        _waveCoutingText.SetText("{0}", count);
+        _waveCoutingText.SetText("WAVE {0}", count);
+    }
+
+    // Survival time is read every frame (no event, docs/UI-Contract.md §1); the text changes once per second
+    void Update()
+    {
+        if (_timerText == null || RunController.Instance == null) return;
+        int seconds = (int)RunController.Instance.SurvivalSeconds;
+        if (seconds == _shownSeconds) return;
+        _shownSeconds = seconds;
+        _timerText.text = $"{seconds / 60:00}:{seconds % 60:00}";
     }
 
     void HudVisibility(UIState state)
@@ -65,5 +81,3 @@ public class UIManager : MonoBehaviour
         UIStateMain.Instance.OnStateChanged -= HudVisibility;
     }
 }
-
-
