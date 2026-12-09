@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Editor-only review tool: renders every UI screen of NewScene to PNG at several aspect ratios so layouts can be
-// checked without opening the Editor. It switches the canvases to a temporary camera in memory only and never
+// Editor-only review tool: renders every UI screen of NewScene to PNG at several aspect ratios, plus hover / pressed
+// button states, sample gameplay values and the world HP bars, so layouts and effects can be
+// checked without opening the Editor. Sample values exist only in memory for the capture. It switches the canvases to a temporary camera in memory only and never
 // saves the scene. Needs graphics (no -nographics):
 //   Unity -batchmode -projectPath <project> -executeMethod UiScreenshots.CaptureBatch -quit -logFile <log> [-uiShotDir <dir>]
 public static class UiScreenshots
@@ -67,15 +69,176 @@ public static class UiScreenshots
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera;
             canvas.planeDistance = 1f;
+            ApplySampleData(pair.Key, canvas);
+            ApplyButtonState(canvas, ButtonState.Normal);
             foreach (Vector2Int size in k_Sizes)
             {
                 string file = Path.Combine(dir, $"{pair.Key}_{size.x}x{size.y}.png");
                 Render(camera, canvas, size, file);
             }
+            Vector2Int reference = k_Sizes[0];
+            ApplyButtonState(canvas, ButtonState.Hover);
+            Render(camera, canvas, reference, Path.Combine(dir, $"{pair.Key}_hover.png"));
+            ApplyButtonState(canvas, ButtonState.Pressed);
+            Render(camera, canvas, reference, Path.Combine(dir, $"{pair.Key}_pressed.png"));
+            ApplyButtonState(canvas, ButtonState.Normal);
             canvas.gameObject.SetActive(false);
         }
+        CaptureWorldHpBars(camera, dir);
         Object.DestroyImmediate(cameraObject);
         Debug.Log($"UiScreenshots: {screens.Count} screens x {k_Sizes.Length} sizes written to {Path.GetFullPath(dir)}");
+    }
+
+    enum ButtonState
+    {
+        Normal,
+        Hover,
+        Pressed,
+    }
+
+    // Edit mode does not run the Selectable transitions, so tint every button the way Color Tint would at runtime:
+    // non-interactable buttons always show the disabled color
+    static void ApplyButtonState(Canvas canvas, ButtonState state)
+    {
+        foreach (Selectable selectable in canvas.GetComponentsInChildren<Selectable>(true))
+        {
+            if (selectable.targetGraphic == null || selectable.transition != Selectable.Transition.ColorTint)
+            {
+                continue;
+            }
+            ColorBlock colors = selectable.colors;
+            Color tint = !selectable.interactable ? colors.disabledColor
+                : state == ButtonState.Hover ? colors.highlightedColor
+                : state == ButtonState.Pressed ? colors.pressedColor
+                : colors.normalColor;
+            selectable.targetGraphic.canvasRenderer.SetColor(tint * colors.colorMultiplier);
+        }
+    }
+
+    // Values the screens show while playing; the scene itself is never saved
+    static void ApplySampleData(string screen, Canvas canvas)
+    {
+        switch (screen)
+        {
+            case "InGameHub":
+                UIManager manager = Object.FindFirstObjectByType<UIManager>(FindObjectsInactive.Include);
+                if (manager == null)
+                {
+                    return;
+                }
+                SerializedObject hud = new SerializedObject(manager);
+                SetFill(hud, "_hpBarImage", 0.64f);
+                SetFill(hud, "_expBarImage", 0.4f);
+                SetText(hud, "_hpBarText", "64/100");
+                SetText(hud, "_waveCoutingText", "3");
+                StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
+                if (star != null)
+                {
+                    star.GetComponent<TMP_Text>().text = "12";
+                }
+                break;
+            case "LevelPopUp":
+                string[] cards =
+                {
+                    "NEW\nSplash Boomerang\nLv 1\nThrows a water boomerang",
+                    "UPGRADE\nWater Gun\nLv 2 > 3\nDamage +10%",
+                    "NEW STICKER\nAttack Speed\nLv 1\nAttack speed +8%",
+                };
+                UpgradeOption[] options = canvas.GetComponentsInChildren<UpgradeOption>(true);
+                for (int i = 0; i < options.Length && i < cards.Length; i++)
+                {
+                    TMP_Text label = options[i].GetComponentInChildren<TMP_Text>(true);
+                    if (label != null)
+                    {
+                        label.text = cards[i];
+                    }
+                }
+                break;
+            case "GameOver":
+                Transform wave = canvas.transform.Find("WaveStat");
+                if (wave != null)
+                {
+                    wave.GetComponent<TMP_Text>().text = "Wave 7";
+                }
+                break;
+            case "Settings":
+                float[] volumes = { 0.8f, 0.6f, 0.7f };
+                Slider[] sliders = canvas.GetComponentsInChildren<Slider>(true);
+                for (int i = 0; i < sliders.Length && i < volumes.Length; i++)
+                {
+                    sliders[i].SetValueWithoutNotify(volumes[i]);
+                }
+                break;
+        }
+    }
+
+    static void SetFill(SerializedObject data, string field, float amount)
+    {
+        Image image = data.FindProperty(field).objectReferenceValue as Image;
+        if (image != null)
+        {
+            image.fillAmount = amount;
+        }
+    }
+
+    static void SetText(SerializedObject data, string field, string text)
+    {
+        TMP_Text label = data.FindProperty(field).objectReferenceValue as TMP_Text;
+        if (label != null)
+        {
+            label.text = text;
+        }
+    }
+
+    // HpBar and MiniBossHPBar prefabs on a temporary world canvas at 64 % HP
+    static void CaptureWorldHpBars(Camera camera, string dir)
+    {
+        GameObject canvasObject = new GameObject("HpBarShotCanvas", typeof(RectTransform), typeof(Canvas));
+        canvasObject.layer = 5;
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        string[] paths = { "Assets/01Prefaps/HpBar.prefab", "Assets/01Prefaps/MiniBossHPBar.prefab" };
+        for (int i = 0; i < paths.Length; i++)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(paths[i]);
+            if (prefab == null)
+            {
+                continue;
+            }
+            GameObject bar = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvasObject.transform);
+            bar.transform.localPosition = new Vector3(0f, 0.6f - i * 0.6f, 0f);
+            foreach (Transform child in bar.GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.layer = 5;
+            }
+            HpBar fill = bar.GetComponentInChildren<HpBar>(true);
+            if (fill != null)
+            {
+                fill.GetComponent<Image>().fillAmount = 0.64f;
+            }
+        }
+        camera.orthographicSize = 1f;
+        camera.transform.position = new Vector3(0f, 0.3f, -10f);
+        Canvas.ForceUpdateCanvases();
+        RenderCamera(camera, new Vector2Int(1200, 900), Path.Combine(dir, "EnemyHpBars_world.png"));
+        Object.DestroyImmediate(canvasObject);
+    }
+
+    static void RenderCamera(Camera camera, Vector2Int size, string file)
+    {
+        RenderTexture target = new RenderTexture(size.x, size.y, 24, RenderTextureFormat.ARGB32);
+        camera.targetTexture = target;
+        camera.Render();
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = target;
+        Texture2D image = new Texture2D(size.x, size.y, TextureFormat.RGB24, false);
+        image.ReadPixels(new Rect(0, 0, size.x, size.y), 0, 0);
+        image.Apply();
+        File.WriteAllBytes(file, image.EncodeToPNG());
+        RenderTexture.active = previous;
+        camera.targetTexture = null;
+        Object.DestroyImmediate(image);
+        Object.DestroyImmediate(target);
     }
 
     static void Render(Camera camera, Canvas canvas, Vector2Int size, string file)
