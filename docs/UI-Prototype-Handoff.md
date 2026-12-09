@@ -103,7 +103,7 @@ Lỗi bản tạm (ảnh `screens/Start01_dropdown_open_runtime.webp`): nền v�
 | Level | 48,140,400,48 | TL | "LEVEL n" 32 px trái | Xong | `UIManager._levelText`, đọc `PlayerLevel.Level` khi EXP đổi |
 | Wave | 760,76,400,64 | TC | "WAVE n" 48 px | Xong | – |
 | Timer | 760,144,400,48 | TC | "mm:ss" 32 px SemiBold | Xong | `UIManager._timerText`, ghi lại mỗi giây |
-| StarPower | 1496,76,376,144 | TR | icon `star_master` 96²; thanh 1604,92,252,48 + "n / ngưỡng" 28 px; "POWERED ns" 1604,156,252,48 chỉ hiện khi Powered | Tạm | Fill tạm `bar_fill_exp` (thiếu `bar_fill_star`); chưa có nền thẻ như prototype |
+| StarPower | 1496,76,376,144 | TR | icon `star_master` 96²; thanh 1604,92,252,48 + "n / ngưỡng" 28 px; "POWERED ns" 1604,156,252,48 chỉ hiện khi Powered | Tạm | Fill `bar_fill_star` thụt 6 px (C07), chữ là con của fill; chưa có nền thẻ như prototype |
 | WeaponRow | 48,208,400,88 | TL | 4 slot 88² gap 16: khung `slot_weapon` / `slot_empty`, icon 10,10,68,68, badge cấp 62,64,30,28, viền `powered_outline` -12,-12,112,112 | Xong | `HudBuildView`; icon theo `Definition.Id` (Main "main" → W00) |
 | StickerRow | 48,312,296,88 | TL | 3 slot, khung `slot_sticker`, icon T01–T12 | Xong | Như trên |
 | BossList | 600,208,720,60 | TC | Thanh boss | Chưa | Cần binding; giới hạn số thanh U05 chưa chốt |

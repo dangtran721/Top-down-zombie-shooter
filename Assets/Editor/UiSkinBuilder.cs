@@ -55,6 +55,7 @@ public static class UiSkinBuilder
         { "bar_empty", new Vector4(28, 0, 28, 0) },
         { "bar_fill_hp", new Vector4(28, 0, 28, 0) },
         { "bar_fill_exp", new Vector4(28, 0, 28, 0) },
+        { "bar_fill_star", new Vector4(28, 0, 28, 0) },
         { "star_master", Vector4.zero },
         { "card_upgrade", new Vector4(48, 48, 48, 48) },
         { "card_tape", Vector4.zero },
@@ -994,7 +995,7 @@ public static class UiSkinBuilder
             Place((RectTransform)waveText.transform, 760, 76, 400, 64, "TC");
         }
 
-        StarText star = Object.FindFirstObjectByType<StarText>(FindObjectsInactive.Include);
+        StarText star = FindStarText();
         if (star != null)
         {
             BuildStarPanel(star);
@@ -1034,17 +1035,47 @@ public static class UiSkinBuilder
     // Powered time 108,80,252,48 (StarText shows it only while Star Power is active)
     static void BuildStarPanel(StarText star)
     {
+        // Earlier runs copied the count, StarText included, into StarPowered labels; drop every copy and rebuild one
+        StarText[] stars = Object.FindObjectsByType<StarText>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (StarText extra in stars)
+        {
+            if (extra != star)
+            {
+                Undo.DestroyObjectImmediate(extra.gameObject);
+            }
+        }
         TMP_Text count = star.GetComponent<TMP_Text>();
-        Transform parent = star.transform.parent;
-        // No star fill sprite yet (A08 bar_fill_star): the EXP fill stands in
-        Image fill = EnsureImage(parent, "StarProgress", star.transform.GetSiblingIndex(), "bar_fill_exp",
+        // After the first run the count is a child of StarProgress; the bar itself sits in the HUD canvas
+        Transform parent = star.transform.parent.name == "StarProgress" ? star.transform.parent.parent
+            : star.transform.parent;
+        Transform existing = parent.Find("StarProgress");
+        Image fill = EnsureImage(parent, "StarProgress",
+            existing != null ? existing.GetSiblingIndex() : star.transform.GetSiblingIndex(), "bar_fill_star",
             Image.Type.Filled);
-        SetBar(fill, "bar_fill_exp", 1604, 92, 252, 48, "TR");
+        SetBar(fill, "bar_fill_star", 1604, 92, 252, 48, "TR");
         fill.fillAmount = 0.6f;
+        // C07 fill inset 6: on a bar this short the squashed fill caps poke out of the frame otherwise. The frame
+        // (child of the fill) and the count keep the full bar rect
+        Place(fill.rectTransform, 1610, 98, 240, 36, "TR");
+        RectTransform frameRect = (RectTransform)fill.transform.Find("Frame");
+        Undo.RecordObject(frameRect, "Star frame rect");
+        frameRect.offsetMin = new Vector2(-6f, -6f);
+        frameRect.offsetMax = new Vector2(6f, 6f);
+        // The count lives under the fill so it always draws on top, whatever order later runs leave the HUD in
+        if (star.transform.parent != fill.transform)
+        {
+            Undo.SetTransformParent(star.transform, fill.transform, "Star text parent");
+        }
         Undo.RecordObject(star.transform, "Star text order");
-        star.transform.SetSiblingIndex(fill.transform.GetSiblingIndex() + 1);
+        star.transform.SetAsLastSibling();
+        // Reparenting keeps the world transform, and the inactive HUD canvas has a zero world scale
+        star.transform.localScale = Vector3.one;
+        star.transform.localRotation = Quaternion.identity;
         StyleText(count, "12 / 20", 28);
-        Place((RectTransform)star.transform, 1604, 92, 252, 48, "TR");
+        RectTransform countRect = (RectTransform)star.transform;
+        Stretch(countRect);
+        countRect.offsetMin = new Vector2(-6f, -6f);
+        countRect.offsetMax = new Vector2(6f, 6f);
 
         Image icon = star.GetComponentInChildren<Image>(true);
         if (icon != null)
@@ -1073,6 +1104,20 @@ public static class UiSkinBuilder
         data.FindProperty("_progressFill").objectReferenceValue = fill;
         data.FindProperty("_poweredText").objectReferenceValue = powered;
         data.ApplyModifiedProperties();
+    }
+
+    // The scene's original star count object; copies made by older runs of this tool are named StarPowered
+    static StarText FindStarText()
+    {
+        StarText[] stars = Object.FindObjectsByType<StarText>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (StarText star in stars)
+        {
+            if (star.name == "StarText")
+            {
+                return star;
+            }
+        }
+        return null;
     }
 
     // UI-03 WeaponRow 48,208 (Main + 3 Sub) and StickerRow 48,312 (3 Sticker = Tome): C06 slots 88x88, gap 16.
@@ -1332,10 +1377,18 @@ public static class UiSkinBuilder
         copy.name = name;
         Undo.RegisterCreatedObjectUndo(copy, "Create " + name);
         copy.transform.SetAsLastSibling();
-        // A label copied from a decorated text (the star count has its icon as a child) must not bring it along
+        // A label copied from a decorated text (the star count has its icon as a child and a StarText) must not bring
+        // them along: an extra StarText would also listen to the star event and rewrite this label
         for (int i = copy.transform.childCount - 1; i >= 0; i--)
         {
             Object.DestroyImmediate(copy.transform.GetChild(i).gameObject);
+        }
+        foreach (MonoBehaviour behaviour in copy.GetComponents<MonoBehaviour>())
+        {
+            if (behaviour is not TMP_Text)
+            {
+                Object.DestroyImmediate(behaviour);
+            }
         }
         return copy.GetComponent<TMP_Text>();
     }

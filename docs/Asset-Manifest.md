@@ -38,7 +38,7 @@ Nguồn có sẵn:
 | A05 | `map_jungle`, `map_desert`, `map_dungeon` | 1024×640 mỗi ảnh | static, có mực bao quanh | Modify | Từ `JustSurvive_Art/05_Environment/{jungle,desert,dungeon}_preview_prototype.svg` + thêm Ink River |
 | A06 | `button_primary`, `button_secondary`, `card_upgrade`, `card_map`, `tab`, `selected_circle`, `lock` | nút 512×128; thẻ 512×640; tab 512×128; vòng 512²; khóa 128² | static + tween | New | Thay nút Pixel UI, `2D Gore UI/Button_*` (Obsolete) |
 | A07 | `slot_weapon`, `slot_sticker`, `slot_empty`, `badge_level`, `powered_outline` | 256² mỗi cái; badge 128² | static + tween | New | |
-| A08 | `bar_frame`, `bar_fill_hp`, `bar_fill_exp`, `bar_fill_star`, `radial_frame`, `jetpack_empty`, `jetpack_fill`, `star_icon` | bar 512×64; radial / jetpack / star 256² | static + mask / fill | New; `bar_fill_star` chưa có (HUD StarPower tạm dùng `bar_fill_exp`, 2026-12-09) | Thay `2D Gore UI/Gauge_*`, `ZombieShooter/Sprites/Objects&Tiles/UI.png` (Obsolete) |
+| A08 | `bar_frame`, `bar_fill_hp`, `bar_fill_exp`, `bar_fill_star`, `radial_frame`, `jetpack_empty`, `jetpack_fill`, `star_icon` | bar 512×64; radial / jetpack / star 256² | static + mask / fill | New; `bar_fill_star` imported 2026-12-09 (đã cắt từ 2026-12-08 ở `_cut/Module01` nhưng bị sót khi import) | Thay `2D Gore UI/Gauge_*`, `ZombieShooter/Sprites/Objects&Tiles/UI.png` (Obsolete) |
 | A09 | `input_frame`, `slider_track`, `slider_fill`, `slider_thumb` | input 512×96; track / fill 512×32; thumb 128² | static + tween | New | |
 | A10 | `crosshair`, `back`, `close`, `rank_gold`, `rank_silver`, `rank_bronze`, `row_bg`, `separator` | icon 128²; row / separator 512×64 | static | New | Crosshair thay `ZombieShooter/Sprites/Character/crosshair.png` (Obsolete) |
 | A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
@@ -162,6 +162,7 @@ Acceptance: exact sizes; #1 and #2 grayscale with no flat areas, no hard edges, 
 | A08 `bar_empty` | `Assets/06Art/UI/Common/bar_empty.png` | giữa | L/R 28 | Đã duyệt | HUD |
 | A08 `bar_fill_hp` | `Assets/06Art/UI/Common/bar_fill_hp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD HP |
 | A08 `bar_fill_exp` | `Assets/06Art/UI/Common/bar_fill_exp.png` | giữa | L/R 28 (Image Filled) | Đã duyệt | HUD EXP |
+| A08 `bar_fill_star` | `Assets/06Art/UI/Common/bar_fill_star.png` | giữa | L/R 28 (Image Filled) | Đã duyệt (UI Module 01) | HUD StarPower; fill thụt 6 px trong khung (C07) |
 | A08 `star_icon` (`star_master`) | `Assets/06Art/UI/Common/star_master.png` | giữa | – | Đã duyệt | HUD đếm sao |
 | A06 `card_upgrade` | `Assets/06Art/UI/Common/card_upgrade.png` | giữa | 48 mọi cạnh | Đã duyệt | Level Up thẻ (2026-12-08) |
 | A06 `card_tape` | `Assets/06Art/UI/Common/card_tape.png` | giữa | – | Đã duyệt | Level Up, băng dính trên thẻ |
