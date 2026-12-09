@@ -43,7 +43,7 @@ Nguồn có sẵn:
 | A10 | `crosshair`, `back`, `close`, `rank_gold`, `rank_silver`, `rank_bronze`, `row_bg`, `separator` | icon 128²; row / separator 512×64 | static | New | Crosshair thay `ZombieShooter/Sprites/Character/crosshair.png` (Obsolete) |
 | A11 | `status_loading`, `status_success`, `status_error`, `status_rejected`, `status_empty` | 128² mỗi cái | static / tween | New | |
 | A12 | `water_splash`, `ink_splash`, `starburst`, `ink_edge`, `banner_ink`, `banner_water`, `scribble_stamp` | hiệu ứng 512²; edge 1920×1080; banner 1024×256 | sprite / particle | New | Particle có thể mượn hệ thống của `JMO Assets/Cartoon FX Remaster` với texture mới (audit trước); ánh xạ Shared VFX (FX-*) và starburst (gen ở Style Pilot): `docs/Combat-VFX-Spec/01` |
-| A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | New, prompt §4.1 (2026-12-09) | |
+| A13 | `water_wipe_mask`, `ink_spill_mask`, `page_turn_layers` | mask 1024²; page 1920×1080 | shader / tween candidate | `water_wipe_mask` (512², hậu kỳ từ gen), `page_turn_layers` imported 2026-12-09; `ink_spill_mask` chờ gen lại theo v2; prompt §4.1 | Hậu kỳ: `~/Personal/INK-PANIC-Art/_tools/a13_postprocess_2026-12-09.sh` |
 | A14 | Hero modular: body parts H01–H19 (head, hat, eyes ×4, torso, arms, hands, legs, shoes); jetpack EQ01–EQ05 (twin tanks, connector, straps, nozzles); VFX HV01–HV09 (water jet, bubble, ink stains, dizzy stars, drips...). Súng là W00 (A15), không thuộc A14 | Theo `docs/Hero-Art-Spec/01`, `02`, `06`; pilot trước khi sinh hàng loạt | Spine (TDD `6-ANIM-BACKEND`) + sprite attachment | New | Character Lock: `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); ID con, tiến độ ở `docs/Hero-Art-Spec/` |
 | A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
 | A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
@@ -125,18 +125,29 @@ Output one asset.
 - Hero modular: tư thế trung tính, tỉ lệ nhất quán, khớp chồng lên nhau, biểu cảm và vòi jetpack tách riêng; không bake tia nước.
 - Agent sinh prompt không tự quyết rig cuối, không ghi đã kiểm chứng runtime.
 
-### 4.1 Prompt A13 – mask chuyển màn (2026-12-09)
-Dùng cho layer Transition của UI-Design (0,0,1920,1080, trên cùng): shader / tween đọc độ xám của mask làm ngưỡng lộ dần (đen lộ trước, trắng lộ sau). Đích `Assets/06Art/UI/Transition/`; import Single channel (R), không nén, không mipmap. Mask là ảnh kỹ thuật nhưng nét phải là nét sáp, không vector trơn. Nếu AI gen hỏng gradient, đề xuất bake bằng code (cần user duyệt).
+### 4.1 Prompt A13 – mask chuyển màn (2026-12-09, v2)
+Dùng cho layer Transition của UI-Design (0,0,1920,1080, trên cùng): shader / tween đọc độ xám của mask làm ngưỡng lộ dần (đen lộ trước, trắng lộ sau). Đích `Assets/06Art/UI/Transition/`; import Single channel (R), không nén, không mipmap. Mask là ảnh kỹ thuật nhưng nét phải là nét sáp, không vector trơn. v2 sau lần gen đầu `ink_spill_mask`: nền ngoài vết mực trắng phẳng, mép vết mực là bậc cứng, vân chéo quá đậm. Lỗi nhẹ còn lại xử lý bằng hậu kỳ ảnh (làm mờ vân, kéo dải xám, thêm lớp tối dần về góc); tạo mask hoàn toàn bằng code phải xin duyệt. Tải file gốc, không dùng ảnh chụp màn hình.
 ```
-[INK PANIC! — A13 transition masks — SINGLE]
-OUTPUT PROTOCOL (strict): EXACTLY ONE image per reply, in order from #1; above it write "#<n> <filename> <width>x<height>"; no text, letters or numbers inside the image; wait for "next"; "redo" regenerates the same number.
-STYLE: grayscale threshold mask for a wipe effect, drawn with soft wax-crayon strokes and visible paper grain inside the gray values, edges wobbly and hand-made like a child's crayon drawing. Pure grayscale only (no color), full canvas, fully opaque, no frame, no objects, no text.
+[INK PANIC! — A13 transition masks — SINGLE — v2]
+OUTPUT PROTOCOL (strict): EXACTLY ONE image per reply, in order from #1; above it write "#<n> <filename> <width>x<height>"; no text, letters, numbers, UI or watermark inside the image; wait for "next"; "redo" regenerates the same number.
 
-#1 water_wipe_mask.png 1024x1024 — the value is the order in which a splash of water washes over the screen from LEFT to RIGHT: pure black at the left edge, a smooth gradient to pure white at the right edge, but the boundary bands are wavy splash shapes with round droplet bulges and a few separate droplets ahead of the wave, like water sloshing across paper. Use the whole 0–255 range evenly so the wipe moves at a steady speed.
-#2 ink_spill_mask.png 1024x1024 — the value is the order in which an ink blot spreads: pure black at the center, growing outward to pure white at the four corners, the iso-lines shaped like an irregular ink splat with drips and 6–8 tendril bulges, some small splatter islands slightly darker than their surroundings. Whole 0–255 range used evenly.
-#3 page_turn_layers.png 1920x1080 — a single notebook page curl overlay for a page-turn transition, seen from the front: the lower-right corner of a cream page (#FFF4DC, faint blue ruled lines) lifted and curling toward the upper-left along a diagonal, showing the slightly darker page back and a soft drop shadow under the curl; everything outside the page is transparent. This one is COLOR with transparent background (not a mask). No text.
+WHAT A MASK IS: a grayscale "reveal order" map for a screen wipe. A shader shows the new screen wherever the mask value is below a threshold that rises from 0 to 255 over time. So the gray value of every pixel = WHEN that pixel is revealed: pure black (0) first, pure white (255) last.
 
-Acceptance: #1, #2 exact 1024x1024 grayscale, no flat plateaus larger than ~10 % of the image, smooth enough that thresholding at any level gives one connected organic shape; #3 1920x1080 RGBA with clean alpha.
+MASK RULES (#1 and #2):
+- Grayscale only, fully opaque, square 1024x1024, edge to edge, no border or frame.
+- Values change CONTINUOUSLY across the whole canvas: no flat white or flat gray areas, no plateau larger than ~5 % of the image; pure white appears only where the wipe ends.
+- No hard steps between shapes and background: every shape edge is a soft gradient band about 40 px wide, so the moving edge never jumps.
+- Use the full range 0–255 roughly evenly (similar area for dark, mid and light values).
+- Crayon character comes from the SHAPE (wobbly organic outlines, bulges, drips) plus a very subtle wax grain (only ±8 gray levels, fine and random). No diagonal hatching, no stroke lines, no paper lines, no visible texture in the light areas.
+- At any threshold the revealed area is one main connected organic shape; small separate droplets are allowed and should be revealed slightly later than the edge next to them.
+
+#1 water_wipe_mask.png 1024x1024 — water sloshes across the screen from LEFT to RIGHT. Pure black along the left edge, rising steadily to pure white along the right edge (value ≈ x position). The iso-lines are not straight: they are a wavy splash front with 4–6 big rounded water bulges and a few rounded droplets just ahead of the front (droplets slightly darker than their surroundings). Top and bottom behave the same as the middle (no vertical gradient).
+
+#2 ink_spill_mask.png 1024x1024 — an ink blot spreads from the CENTER to the four corners. Pure black at the center, getting lighter outward continuously all the way to pure white exactly at the four corners (the middle of each edge is light gray, not white). The iso-lines have the shape of an irregular ink splat with 6–8 rounded tendrils and a few drips; tendrils are darker than the space between them. 8–12 small splatter islands sit around the blot, each a soft dark spot slightly darker than the gray around it. The background outside the blot is NOT white — it keeps the outward gradient.
+
+#3 page_turn_layers.png 1920x1080 — COLOR, transparent background (not a mask): one notebook page curl overlay for a page-turn transition, seen from the front. The lower-right corner of a cream page (#FFF4DC, faint pale-blue ruled lines, soft wax grain) is lifted and curling toward the upper-left along a diagonal, showing the slightly darker page back (#E9D8B8) and a soft plum shadow (#49334F at ~25 %) under the curl. Wobbly crayon outline #302630 on the curl edge only. Everything outside the page is fully transparent. No text, no doodles.
+
+Acceptance: exact sizes; #1 and #2 grayscale with no flat areas, no hard edges, subtle grain, black and white only at the start and end of the wipe; #3 RGBA with clean alpha.
 ```
 
 ## 5. Theo dõi
@@ -160,6 +171,8 @@ Acceptance: #1, #2 exact 1024x1024 grayscale, no flat plateaus larger than ~10 %
 | A15, A16 | `Assets/06Art/UI/Icons/Weapon/weapon_icon_W00..W06.png`, `Icons/Sticker/sticker_icon_T01..T12.png` | giữa | – | Đã duyệt | Import 2026-12-09, chờ binding slot |
 | Atlas UI | `Assets/06Art/UI/UI_Common.spriteatlasv2` (Common + Icons; không gồm ảnh toàn màn) | – | Không xoay, không tight packing, padding 4; sprite nguồn trong Common, Icons để không nén | – | Sprite Atlas V2 (project đã bật sẵn); chưa đo draw call |
 | A17 Mali | `Assets/06Art/UI/Fonts/Mali/Mali-{Medium,SemiBold,Bold}.ttf` + `Mali-* SDF.asset` | – | – | U03 | SDFAA, sampling 90, padding 9, atlas 1024² Dynamic; tạo bởi `UiSkinBuilder.MaliFont` (2026-12-09) |
+| A13 `water_wipe_mask` | `Assets/06Art/UI/Transition/water_wipe_mask.png` | – | – | Đã kiểm số (2026-12-09) | 512², Single Channel R, linear, không nén, không mipmap, Clamp (`UiSkinBuilder.ConfigureMask`); 4 nhóm xám 25 %, vùng phẳng lớn nhất 1,6 %, mép trái ≤3, phải ≥253 |
+| A13 `page_turn_layers` | `Assets/06Art/UI/Transition/page_turn_layers.png` | – | – | Chờ duyệt | 1920×1080 RGBA, sprite nén (ngoài atlas); alpha trang kéo từ 252 lên 255; bóng dưới mép cong mờ |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |

@@ -427,6 +427,11 @@ public static class UiSkinBuilder
                 continue;
             }
             string key = path.Substring(k_SpriteDir.Length, path.Length - k_SpriteDir.Length - 4);
+            if (key.StartsWith("Transition/") && key.EndsWith("_mask"))
+            {
+                ConfigureMask(importer);
+                continue;
+            }
             if (key.StartsWith("Common/"))
             {
                 key = key.Substring("Common/".Length);
@@ -458,6 +463,33 @@ public static class UiSkinBuilder
             importer.SaveAndReimport();
         }
         EnsureAtlas();
+    }
+
+    // A13 threshold masks (docs/Asset-Manifest.md §4.1): data, not color, so one linear channel, no compression
+    // (block artifacts would show as steps in the wipe), no mipmaps, clamped so the screen edges stay exact
+    static void ConfigureMask(TextureImporter importer)
+    {
+        bool isConfigured = importer.textureType == TextureImporterType.SingleChannel
+            && !importer.sRGBTexture
+            && !importer.mipmapEnabled
+            && importer.wrapMode == TextureWrapMode.Clamp
+            && importer.filterMode == FilterMode.Bilinear
+            && importer.textureCompression == TextureImporterCompression.Uncompressed;
+        if (isConfigured)
+        {
+            return;
+        }
+        importer.textureType = TextureImporterType.SingleChannel;
+        TextureImporterSettings settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.singleChannelComponent = TextureImporterSingleChannelComponent.Red;
+        importer.SetTextureSettings(settings);
+        importer.sRGBTexture = false;
+        importer.mipmapEnabled = false;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
     }
 
     // One atlas for the small shared UI sprites and icons (PERF-ATLAS). Full-screen art (MainMenu, GameOver
