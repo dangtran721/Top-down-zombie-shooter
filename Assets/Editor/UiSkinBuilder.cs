@@ -31,6 +31,9 @@ public static class UiSkinBuilder
     // strip loses its torn look, so the panels were enlarged instead of shrinking the edge further
     const float k_PanelEdgeScale = 1.25f;
     const float k_CardEdgeScale = 1.25f;
+    const float k_DropdownItemHeight = 64f;
+    // Extra list height for the item's offset inside Content (top + bottom) so three rows fit without scrolling
+    const float k_DropdownListPadding = 16f;
     const float k_RefWidth = 1920f;
     const float k_RefHeight = 1080f;
 
@@ -658,11 +661,15 @@ public static class UiSkinBuilder
             Image frame = maps.GetComponent<Image>();
             Undo.RecordObject(frame, "Title frame");
             frame.enabled = false;
+            // Drop the 2D Gore UI sprite so the old pack loses its last reference here
+            frame.sprite = null;
             Button mapsButton = maps.GetComponent<Button>();
             if (mapsButton != null)
             {
                 Undo.RecordObject(mapsButton, "Title button");
                 mapsButton.interactable = false;
+                mapsButton.transition = Selectable.Transition.None;
+                mapsButton.spriteState = default;
             }
             Place((RectTransform)maps, 480, 80, 960, 88, "TC");
             TMP_Text title = maps.GetComponentInChildren<TMP_Text>(true);
@@ -675,13 +682,15 @@ public static class UiSkinBuilder
 
         if (dropdown != null)
         {
-            SetDropdown(dropdown, 720, 420, 480, 96);
+            // Start01 rebuilds the options from _mapNames at runtime; the scene only holds placeholder options
+            int rows = data.FindProperty("_mapNames").arraySize;
+            SetDropdown(dropdown, 720, 420, 480, 96, rows);
         }
         SetButton(start, "button_primary", "START", 720, 868, 480, 104, "BC");
         SetButton(back, "button_secondary", "BACK", 80, 80, 180, 72, "TL");
     }
 
-    static void SetDropdown(TMP_Dropdown dropdown, float x, float y, float w, float h)
+    static void SetDropdown(TMP_Dropdown dropdown, float x, float y, float w, float h, int rows)
     {
         Image frame = dropdown.GetComponent<Image>();
         Undo.RecordObject(frame, "Dropdown frame");
@@ -689,6 +698,21 @@ public static class UiSkinBuilder
         frame.type = Image.Type.Sliced;
         frame.color = Color.white;
         Place((RectTransform)dropdown.transform, x, y, w, h);
+        // Same tint as the buttons: the old Sprite Swap showed 2D Gore UI sprites on hover
+        Undo.RecordObject(dropdown, "Dropdown states");
+        // The scene's placeholder options carried 2D Gore UI images; Start01 replaces the options at runtime
+        foreach (TMP_Dropdown.OptionData option in dropdown.options)
+        {
+            option.image = null;
+        }
+        dropdown.transition = Selectable.Transition.ColorTint;
+        dropdown.spriteState = default;
+        ColorBlock dropdownColors = dropdown.colors;
+        dropdownColors.normalColor = Color.white;
+        dropdownColors.highlightedColor = new Color(1f, 0.96f, 0.86f);
+        dropdownColors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
+        dropdownColors.selectedColor = Color.white;
+        dropdown.colors = dropdownColors;
 
         if (dropdown.captionText != null)
         {
@@ -723,6 +747,51 @@ public static class UiSkinBuilder
                 highlight.type = Image.Type.Sliced;
                 highlight.color = Color.white;
             }
+            // The item toggle tints Item Background: hidden at rest, so only the hovered / selected row shows the
+            // highlight (it used to cover every row)
+            Toggle toggle = item != null ? item.GetComponent<Toggle>() : null;
+            if (toggle != null)
+            {
+                Undo.RecordObject(toggle, "Dropdown item states");
+                ColorBlock colors = toggle.colors;
+                colors.normalColor = new Color(1f, 1f, 1f, 0f);
+                colors.highlightedColor = Color.white;
+                colors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
+                colors.selectedColor = Color.white;
+                toggle.colors = colors;
+                Undo.RecordObject(item, "Dropdown item height");
+                RectTransform itemRect = (RectTransform)item;
+                itemRect.sizeDelta = new Vector2(itemRect.sizeDelta.x, k_DropdownItemHeight);
+            }
+            // Three maps fit without scrolling: size the list to its rows and hide the default black scrollbar
+            // unless more options ever need it
+            ScrollRect scroll = dropdown.template.GetComponent<ScrollRect>();
+            if (scroll != null)
+            {
+                Undo.RecordObject(scroll, "Dropdown scroll");
+                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
+                if (scroll.verticalScrollbar != null)
+                {
+                    Image track = scroll.verticalScrollbar.GetComponent<Image>();
+                    Undo.RecordObject(track, "Dropdown scrollbar");
+                    track.sprite = null;
+                    track.color = Color.clear;
+                    Image handle = scroll.verticalScrollbar.handleRect != null
+                        ? scroll.verticalScrollbar.handleRect.GetComponent<Image>()
+                        : null;
+                    if (handle != null)
+                    {
+                        Undo.RecordObject(handle, "Dropdown scrollbar handle");
+                        handle.sprite = LoadSprite("slider_track");
+                        handle.type = Image.Type.Sliced;
+                        handle.color = new Color(k_Ink.r, k_Ink.g, k_Ink.b, 0.6f);
+                    }
+                }
+            }
+            RectTransform templateRect = dropdown.template;
+            Undo.RecordObject(templateRect, "Dropdown list height");
+            templateRect.sizeDelta = new Vector2(templateRect.sizeDelta.x,
+                rows * k_DropdownItemHeight + k_DropdownListPadding);
             Transform check = item != null ? item.Find("Item Checkmark") : null;
             if (check != null)
             {

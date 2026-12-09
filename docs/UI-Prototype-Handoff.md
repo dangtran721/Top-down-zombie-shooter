@@ -80,7 +80,7 @@ Trạng thái: **Xong** = đúng UI-Design; **Tạm** = có trên màn nhưng kh
 | Play | 160,420,640,112 | TL | `button_primary`, "PLAY" | Xong | – |
 | Scores | 160,560,640,96 | TL | `button_secondary`, "SCORES", disabled + COMING SOON | Tạm | Doc: nút Leaderboard hoạt động. Chưa có UIState Leaderboard (UI-08) nên theo luật Coming soon |
 | Settings | 160,680,640,96 | TL | `button_secondary`, "SETTINGS" | Xong | – |
-| Controls | 96,950,800,64 | BL | Text 22 px, 1 dòng: "WASD move · Mouse aim, hold left click to shoot · E dash · Esc pause" | Tạm | Doc ghi tiếng Việt; tạm tiếng Anh vì LiberationSans có thể thiếu dấu, đổi khi có Mali |
+| Controls | 96,950,800,64 | BL | Text 22 px, 1 dòng: "WASD move · Mouse aim, hold left click to shoot · E dash · Esc pause" | Tạm | Doc ghi tiếng Việt; Mali đã đủ dấu, đổi khi chốt copy |
 | Quit (cũ) | – | – | Đã tắt | – | GDD D15: web không có Quit |
 
 ### UI-02 Map Selection – Tạm (chưa đúng thiết kế)
@@ -173,7 +173,7 @@ Theo UI-Design §4 nguyên văn. UI-08, UI-09 cần UIState mới (U07); UI-10 c
 ## 7. Lỗi đang thấy trên ảnh (chưa sửa)
 | Màn | Lỗi | Nguyên nhân | Cần |
 | --- | --- | --- | --- |
-| UI-02 | Danh sách dropdown nền vàng mọi dòng, thanh cuộn đen | Skin tạm gắn `row_highlight` làm nền dòng; scrollbar mặc định | Sửa trong tool (không code) |
+| UI-02 | (Đã sửa 2026-12-09) Danh sách dropdown nền vàng mọi dòng, thanh cuộn đen, hover đổi sang sprite 2D Gore UI | Nền dòng hiện sẵn; scrollbar dùng sprite pack cũ; Sprite Swap cũ | Nền dòng chỉ hiện khi hover / chọn, list cao vừa 3 dòng (64 px), scrollbar ẩn, Color Tint |
 | UI-03 | Thanh HP nhuộm đỏ → xanh, khác màu sprite | `UIManager` tô màu fill theo HP | Sửa code UI |
 | UI-03 | Wave chỉ hiện số, không có chữ "WAVE" | Format trong `UIManager` | Sửa code UI |
 | UI-07 | Ô wave trống khi chơi | `_spawnerStats` không gán được | Sửa code UI |

@@ -109,6 +109,7 @@ Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
 - `Assets/ZombieShooter/Sprites/Objects&Tiles/UI.png`, `Assets/ZombieShooter/Sprites/Character/crosshair.png`.
 - Sprite zombie, Rifle trong `Assets/ZombieShooter/` (sau khi G03 và W00 thay).
 - Font mặc định LiberationSans SDF: các màn đã dựng dùng Mali (2026-12-09); gỡ khi không còn text nào tham chiếu.
+- 2D Gore UI còn 6 sprite, chỉ trên object Main Menu cũ đã tắt (`Quit`, `LEFT`, `TOP_LEFT`, `TOP`, `BOTTOM_RIGHT`); Map Selection đã sạch (2026-12-09). Gỡ pack khi user duyệt xóa các object đó. Pixel UI pack 3 còn ở `LittleStar` (prefab, anim; chờ Pickup art) và `BossZombie`.
 
 ## 4. Prompt template (mỗi asset một prompt)
 ```
@@ -159,7 +160,6 @@ Acceptance: #1, #2 exact 1024x1024 grayscale, no flat plateaus larger than ~10 %
 | A15, A16 | `Assets/06Art/UI/Icons/Weapon/weapon_icon_W00..W06.png`, `Icons/Sticker/sticker_icon_T01..T12.png` | giữa | – | Đã duyệt | Import 2026-12-09, chờ binding slot |
 | Atlas UI | `Assets/06Art/UI/UI_Common.spriteatlasv2` (Common + Icons; không gồm ảnh toàn màn) | – | Không xoay, không tight packing, padding 4; sprite nguồn trong Common, Icons để không nén | – | Sprite Atlas V2 (project đã bật sẵn); chưa đo draw call |
 | A17 Mali | `Assets/06Art/UI/Fonts/Mali/Mali-{Medium,SemiBold,Bold}.ttf` + `Mali-* SDF.asset` | – | – | U03 | SDFAA, sampling 90, padding 9, atlas 1024² Dynamic; tạo bởi `UiSkinBuilder.MaliFont` (2026-12-09) |
-| Material chữ tạm | `Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat` | – | – | Không còn dùng (2026-12-09) | Không còn tham chiếu trong scene, prefab; gỡ khi user duyệt |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |

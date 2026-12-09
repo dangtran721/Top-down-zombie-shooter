@@ -67,7 +67,7 @@ Quy tắc:
   - SemiBold 600: label, tên Weapon / Sticker, tên người chơi.
   - Bold 700: tiêu đề, nút, HP, Level, Damage và chỉ số nổi bật.
   - Phải đủ tiếng Việt, chữ hoa / thường, chữ số, ký hiệu gameplay. Logo vẫn là sprite; layout và ngôn ngữ UI giữ nguyên.
-  - Ba TMP SDF Font Asset (500, 600, 700) ở `Assets/06Art/UI/Fonts/Mali/`: SDFAA, sampling 90, padding 9, atlas 1024² Dynamic (glyph nạp khi vẽ). Đã gắn cho mọi text do `UiSkinBuilder` dựng (2026-12-09). Còn kiểm glyph tiếng Việt, fallback, độ đọc và WebGL (**Pending Validation**).
+  - Ba TMP SDF Font Asset (500, 600, 700) ở `Assets/06Art/UI/Fonts/Mali/`: SDFAA, sampling 90, padding 9, atlas 1024² Dynamic (glyph nạp khi vẽ). Đã gắn cho mọi text do `UiSkinBuilder` dựng (2026-12-09). Đủ 178 chữ cái tiếng Việt ở cả ba độ đậm (kiểm `HasCharacters`, 2026-12-09), không cần fallback cho tiếng Việt. Còn kiểm độ đọc và WebGL (**Pending Validation**).
 - Font TMP **phải** có glyph chữ có dấu (tiếng Việt, Latin mở rộng) vì tên người chơi cho phép chữ có dấu (GDD `LDB-8`), dù UI không localization.
 - Không bake text vào ảnh, trừ logo.
 
@@ -361,7 +361,7 @@ Mức: Cao chặn dựng màn; Trung bình cần chốt trước khi dựng màn
 | --- | --- | --- | --- | --- |
 | U01 | Trung bình | (Đã xử lý 2026-12-08) Minimap UI đã tắt ở HUD mới; F04 giữ là Future | – | – |
 | U02 | Thấp | EXP đặt y = 24, nằm trong safe margin 48 | Giữ (thanh mỏng, mép trên); hoặc dời xuống 48 và đẩy HUD trái xuống 24 | UI-03 |
-| U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | Đã tạo 3 TMP Font Asset và gắn cho các màn đã dựng (2026-12-09); kiểm glyph tiếng Việt, fallback, WebGL: Pending Validation | Mọi màn |
+| U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | Đã tạo 3 TMP Font Asset và gắn cho các màn đã dựng; đủ glyph tiếng Việt (2026-12-09); độ đọc, WebGL: Pending Validation | Mọi màn |
 | U04 | Trung bình | Palette chưa so với art reference (pack v1.0 dùng ink #302c28, paper #f5edd9...) | So trong pilot rồi khóa | Mọi màn |
 | U05 | Trung bình | Nhiều boss: BossList xếp chồng không có giới hạn; GDD không giới hạn số boss sống cùng lúc | Tối đa 3 thanh + "+N" | UI-03 |
 | U06 | Thấp | Nhãn "Scores" (đặc tả) vs "Leaderboard" (GDD) | Dùng "Scores" trên nút, tên màn "Leaderboard" | UI-01, UI-07 |
