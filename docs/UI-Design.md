@@ -67,7 +67,7 @@ Quy tắc:
   - SemiBold 600: label, tên Weapon / Sticker, tên người chơi.
   - Bold 700: tiêu đề, nút, HP, Level, Damage và chỉ số nổi bật.
   - Phải đủ tiếng Việt, chữ hoa / thường, chữ số, ký hiệu gameplay. Logo vẫn là sprite; layout và ngôn ngữ UI giữ nguyên.
-  - Ba TMP SDF Font Asset (500, 600, 700): atlas, padding, fallback chốt sau khi kiểm glyph, độ đọc và WebGL trong Unity (**Pending Validation**).
+  - Ba TMP SDF Font Asset (500, 600, 700) ở `Assets/06Art/UI/Fonts/Mali/`: SDFAA, sampling 90, padding 9, atlas 1024² Dynamic (glyph nạp khi vẽ). Đã gắn cho mọi text do `UiSkinBuilder` dựng (2026-12-09). Còn kiểm glyph tiếng Việt, fallback, độ đọc và WebGL (**Pending Validation**).
 - Font TMP **phải** có glyph chữ có dấu (tiếng Việt, Latin mở rộng) vì tên người chơi cho phép chữ có dấu (GDD `LDB-8`), dù UI không localization.
 - Không bake text vào ảnh, trừ logo.
 
@@ -163,7 +163,7 @@ Modal; gameplay dừng theo `LVL-2`, `FLW`. 3 thẻ (1–3 theo P36), chọn đ�
 | ID | Rect x,y,w,h | Anchor | Asset / content |
 |---|---|---|---|
 | Dim | 0,0,1920,1080 | S | A04 dim |
-| Panel | 120,100,1680,880 | C | C03 paper |
+| Panel | 72,56,1776,968 | C | C03 paper (nới từ 120,100,1680,880 để thẻ và tiêu đề không sát mép rách, 2026-12-09) |
 | Title | 480,150,960,88 | C | TMP (dời 18 px khỏi mép giấy của sprite panel; neo C cùng panel) |
 | Level | 720,224,480,48 | TC | TMP |
 | Card[i] | 192+520*i,300,496,580 (i=0..2) | C | C04 upgrade card |
@@ -174,7 +174,7 @@ Modal dạng giấy nhớ. Resume, Settings, Main Menu (bỏ lượt, không g�
 | ID | Rect x,y,w,h | Anchor | Asset / content |
 |---|---|---|---|
 | Dim | 0,0,1920,1080 | S | A04 dim |
-| Panel | 600,220,720,640 | C | C03 |
+| Panel | 560,176,800,664 | C | C03 (nới từ 600,220,720,640, 2026-12-09) |
 | Title | 680,270,560,80 | C | TMP |
 | Resume | 720,390,480,96 | C | C01 |
 | Settings | 720,510,480,96 | C | C02 |
@@ -185,11 +185,11 @@ Back về màn đã mở Settings; mở từ Pause thì gameplay vẫn dừng (D
 
 | ID | Rect x,y,w,h | Anchor | Asset / content |
 |---|---|---|---|
-| Panel | 480,150,960,780 | C | C03 |
-| Title | 600,205,720,80 | C | TMP |
-| SliderRow[i] | 600,300+120*i,720,104 (i=0..2) | C | C11 slider |
-| Quality | 720,670,480,80 | C | C02 disabled + tag COMING SOON (§2.3) |
-| Back | 720,790,480,80 | C | C02 |
+| Panel | 440,96,1040,888 | C | C03 (nới từ 480,150,960,780, 2026-12-09) |
+| Title | 600,180,720,80 | C | TMP |
+| SliderRow[i] | 600,290+125*i,720,104 (i=0..2) | C | C11 slider (track cao 32, thumb 56) |
+| Quality | 720,680,480,80 | C | C02 disabled + tag COMING SOON (§2.3) |
+| Back | 720,800,480,80 | C | C02 |
 
 ### UI-07 Game Over (Run Summary)
 Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nước. Gameplay kết thúc, chụp kết quả và gửi ngay theo `FLW-3`; animation không quyết định gì. Tiêu đề "TOO MUCH INK!" là copy baseline. Hiện hạng nếu có; trạng thái gửi: đang gửi / đã gửi / lỗi + Gửi lại / Rejected (Rejected không có Gửi lại, `LDB-7`). Retry: cùng map, cùng tên. Scores: giữ kết quả khi quay lại. Home: bỏ kết quả chưa gửi (`LDB-6`).
@@ -198,7 +198,7 @@ Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nư�
 |---|---|---|---|
 | InkFrame | 0,0,1920,1080 | S | A12 ink overlay |
 | Panel | 96,64,1728,952 | C | C03 |
-| Title | 400,120,1120,96 | C | TMP (dời 24 px khỏi mép giấy của sprite panel; neo C cùng panel) |
+| Title | 400,136,1120,96 | C | TMP (dời 40 px khỏi mép giấy của sprite panel; neo C cùng panel) |
 | HeroStage | 144,224,640,480 | C | A14 Hero defeat |
 | Stats | 840,224,880,280 | C | 4 dòng Wave / Time / Kills / Level, cao 70 |
 | Rank | 840,520,880,64 | C | TMP, tùy có |
@@ -206,9 +206,9 @@ Mực tràn → Hero sặc mực, ngồi bệt, chóng mặt, jetpack rỉ nư�
 | BuildRow | 840,656,880,88 | C | 7 C06 slot rộng 88, gap 16; thêm 16 giữa hai nhóm |
 | SubmitStatus | 840,764,560,72 | C | C12 status |
 | Resubmit | 1424,764,296,72 | C | C02, chỉ khi `NetworkError` |
-| Retry | 240,880,448,96 | C | C01 (neo C cùng panel) |
-| Scores | 736,880,448,96 | C | C02 Coming soon (neo C cùng panel) |
-| Home | 1232,880,448,96 | C | C02 (neo C cùng panel) |
+| Retry | 240,840,448,96 | C | C01 (neo C cùng panel; nâng 40 px khỏi mép rách đáy, 2026-12-09) |
+| Scores | 736,840,448,96 | C | C02 Coming soon (neo C cùng panel) |
+| Home | 1232,840,448,96 | C | C02 (neo C cùng panel) |
 
 ### UI-08 Leaderboard
 Top 10 theo map: hạng, tên, wave, thời gian, build. Không tự sắp xếp hay xếp hạng; dữ liệu từ contract. Hạng của lượt vừa rồi nếu có. Loading / Empty / NetworkError + Retry thay phần thân bảng. Back về màn đã mở (bảng `FLW`).
@@ -361,7 +361,7 @@ Mức: Cao chặn dựng màn; Trung bình cần chốt trước khi dựng màn
 | --- | --- | --- | --- | --- |
 | U01 | Trung bình | (Đã xử lý 2026-12-08) Minimap UI đã tắt ở HUD mới; F04 giữ là Future | – | – |
 | U02 | Thấp | EXP đặt y = 24, nằm trong safe margin 48 | Giữ (thanh mỏng, mép trên); hoặc dời xuống 48 và đẩy HUD trái xuống 24 | UI-03 |
-| U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | TMP Font Asset và tích hợp Unity: Pending Validation | Mọi màn |
+| U03 | Trung bình | (Confirmed 2026-12-08) Font Mali 500 / 600 / 700 (§2.2) | Đã tạo 3 TMP Font Asset và gắn cho các màn đã dựng (2026-12-09); kiểm glyph tiếng Việt, fallback, WebGL: Pending Validation | Mọi màn |
 | U04 | Trung bình | Palette chưa so với art reference (pack v1.0 dùng ink #302c28, paper #f5edd9...) | So trong pilot rồi khóa | Mọi màn |
 | U05 | Trung bình | Nhiều boss: BossList xếp chồng không có giới hạn; GDD không giới hạn số boss sống cùng lúc | Tối đa 3 thanh + "+N" | UI-03 |
 | U06 | Thấp | Nhãn "Scores" (đặc tả) vs "Leaderboard" (GDD) | Dùng "Scores" trên nút, tên màn "Leaderboard" | UI-01, UI-07 |

@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.U2D;
 using UnityEngine.UI;
 
@@ -23,9 +24,13 @@ public static class UiSkinBuilder
     const string k_ScenePath = "Assets/Scenes/NewScene.unity";
     const string k_SpriteDir = "Assets/06Art/UI/";
     const string k_AtlasPath = "Assets/06Art/UI/UI_Common.spriteatlasv2";
-    // Interim text material until the Mali font assets exist (U03): the default LiberationSans material carries a
-    // thick green outline from the old UI, which turns ink-colored text green
-    const string k_InkMaterialPath = "Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat";
+    // U03 Mali (SIL OFL, docs/Asset-Manifest.md A17): one dynamic SDF font asset per weight, made from the TTF
+    const string k_FontDir = "Assets/06Art/UI/Fonts/Mali/";
+    // Sliced art is drawn smaller than its source pixels so the torn paper edge and the scribble outline stay thin
+    // and leave room for the content (the edge ate ~70 px of every panel at 1x). Above ~1.3 the stretched edge
+    // strip loses its torn look, so the panels were enlarged instead of shrinking the edge further
+    const float k_PanelEdgeScale = 1.25f;
+    const float k_CardEdgeScale = 1.25f;
     const float k_RefWidth = 1920f;
     const float k_RefHeight = 1080f;
 
@@ -542,7 +547,7 @@ public static class UiSkinBuilder
         TMP_Text controls = EnsureText(root, "Controls", start);
         if (controls != null)
         {
-            StyleText(controls, "WASD move  ·  Mouse aim, hold left click to shoot  ·  E dash  ·  Esc pause", 22);
+            StyleText(controls, "WASD move  ·  Mouse aim, hold left click to shoot  ·  E dash  ·  Esc pause", 22, "Medium");
             controls.alignment = TextAlignmentOptions.Left;
             controls.enableWordWrapping = false;
             Place((RectTransform)controls.transform, 96, 950, 800, 64, "BL");
@@ -550,7 +555,7 @@ public static class UiSkinBuilder
     }
 
 
-    // UI-05: Dim, Panel 600,220,720,640, Title, Resume (primary), Settings and Main Menu (secondary)
+    // UI-05: Dim, Panel 560,176,800,664, Title, Resume (primary), Settings and Main Menu (secondary)
     static void BuildPause(GameObject hub)
     {
         Transform root = hub.transform;
@@ -560,7 +565,8 @@ public static class UiSkinBuilder
         Button mainMenu = (Button)pausedData.FindProperty("_mainmenu").objectReferenceValue;
 
         SetDim(Child(root, "UI_BG"));
-        SetPanel(Child(root, "UI_BG (2)"), 600, 220, 720, 640);
+        // Larger than UI-05 (600,220,720,640) so the title and buttons keep a margin inside the torn edge
+        SetPanel(Child(root, "UI_BG (2)"), 560, 176, 800, 664);
         SetTitle(Child(root, "Paused_text"), "PAUSED", 680, 270, 560, 80);
 
         Button settings = pausedData.FindProperty("_settings").objectReferenceValue as Button;
@@ -584,8 +590,8 @@ public static class UiSkinBuilder
         SetButton(mainMenu, "button_secondary", "MAIN MENU", 720, 630, 480, 96);
     }
 
-    // UI-06 with the Quality row of GDD D17 (code planned, Batch 12) shown as Coming soon: Panel 480,150,960,780,
-    // Title, three slider rows 600,300+120*i,720,104, Quality 720,670,480,80, Back 720,790,480,80
+    // UI-06 with the Quality row of GDD D17 (code planned, Batch 12) shown as Coming soon: Panel 440,96,1040,888,
+    // Title 600,180, three slider rows 600,290+125*i,720,104, Quality 720,680,480,80, Back 720,800,480,80
     static void BuildSettings(GameObject hub)
     {
         Transform root = hub.transform;
@@ -594,26 +600,27 @@ public static class UiSkinBuilder
 
         SetDim(Child(root, "UI_BG"));
         Transform panel = Child(root, "UI_BG (1)");
-        SetPanel(panel, 480, 150, 960, 780);
+        // Larger than UI-06 (480,150,960,780) for the same reason
+        SetPanel(panel, 440, 96, 1040, 888);
         Transform oldInner = Child(panel, "UI_BG (2)");
         if (oldInner != null)
         {
             Undo.RecordObject(oldInner.gameObject, "Hide old settings frame");
             oldInner.gameObject.SetActive(false);
         }
-        SetTitle(Child(root, "Settings"), "SETTINGS", 600, 205, 720, 80);
+        SetTitle(Child(root, "Settings"), "SETTINGS", 600, 180, 720, 80);
 
         string[] fields = { "_masterSD", "_musicSD", "_sfxSD" };
         string[] labels = { "MASTER", "MUSIC", "SFX" };
         for (int i = 0; i < fields.Length; i++)
         {
             Slider slider = (Slider)data.FindProperty(fields[i]).objectReferenceValue;
-            SetSliderRow(slider, labels[i], 600, 300 + 120 * i);
+            SetSliderRow(slider, labels[i], 600, 290 + 125 * i);
         }
 
         Button back = (Button)data.FindProperty("_back").objectReferenceValue;
-        SetButton(back, "button_secondary", "BACK", 720, 790, 480, 80);
-        EnsureComingSoonButton(root, back, "Quality", "QUALITY", 720, 670, 480, 80);
+        SetButton(back, "button_secondary", "BACK", 720, 800, 480, 80);
+        EnsureComingSoonButton(root, back, "Quality", "QUALITY", 720, 680, 480, 80);
     }
     #endregion
 
@@ -689,7 +696,7 @@ public static class UiSkinBuilder
         }
         if (dropdown.itemText != null)
         {
-            StyleText(dropdown.itemText, dropdown.itemText.text, 32);
+            StyleText(dropdown.itemText, dropdown.itemText.text, 32, "SemiBold");
             dropdown.itemText.alignment = TextAlignmentOptions.Left;
         }
         Transform arrow = dropdown.transform.Find("Arrow");
@@ -728,8 +735,9 @@ public static class UiSkinBuilder
         }
     }
 
-    // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home. HeroStage stays
-    // empty until the defeat Hero exists; the full stats, build row and submit status need new bindings.
+    // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home at y 840.
+    // HeroStage stays empty until the defeat Hero exists; the full stats, build row and submit status need new
+    // bindings.
     static void BuildGameOver(GameObject hub, GameOver gameOver)
     {
         Transform root = hub.transform;
@@ -751,15 +759,17 @@ public static class UiSkinBuilder
             frame.SetSiblingIndex(0);
         }
         Image panel = EnsureImage(root, "Panel", 1, "panel_paper", Image.Type.Sliced);
+        panel.pixelsPerUnitMultiplier = k_PanelEdgeScale;
         Place(panel.rectTransform, 96, 64, 1728, 952);
-        // 24 px lower than UI-07 so the title clears the torn paper edge of the panel sprite
+        // 40 px lower than UI-07 so the title clears the torn paper edge of the panel sprite
         // Title and buttons sit inside the centered panel, so they anchor to the center with it (a TC / BC anchor
         // separates them from the panel on 4:3)
-        SetTitle(Child(root, "GameOver_text"), "TOO MUCH INK!", 400, 120, 1120, 96);
+        SetTitle(Child(root, "GameOver_text"), "TOO MUCH INK!", 400, 136, 1120, 96);
 
-        SetButton(retry, "button_primary", "RETRY", 240, 880, 448, 96);
-        SetButton(home, "button_secondary", "HOME", 1232, 880, 448, 96);
-        EnsureComingSoonButton(root, home, "Scores", "SCORES", 736, 880, 448, 96);
+        // 40 px above UI-07 so the row clears the torn bottom edge of the panel
+        SetButton(retry, "button_primary", "RETRY", 240, 840, 448, 96);
+        SetButton(home, "button_secondary", "HOME", 1232, 840, 448, 96);
+        EnsureComingSoonButton(root, home, "Scores", "SCORES", 736, 840, 448, 96);
 
         // GameOver already writes "Wave {0}" into _waveText; the field was never assigned in the scene
         TMP_Text wave = data.FindProperty("_waveText").objectReferenceValue as TMP_Text;
@@ -780,7 +790,7 @@ public static class UiSkinBuilder
         }
     }
 
-    // UI-04: Dim, Panel 120,100,1680,880, Title, three cards 192+520*i,300,496,580 (C04). The cards still show the
+    // UI-04: Dim, Panel 72,56,1776,968, Title, three cards 192+520*i,300,496,580 (C04). The cards still show the
     // text written by UpgradeOption; the level line, category tag and icon need new bindings and come later.
     static void BuildLevelUp(GameObject hub, LevelPopUp popUp)
     {
@@ -795,7 +805,9 @@ public static class UiSkinBuilder
         dim.raycastTarget = true;
         Stretch(dim.rectTransform);
         Image panel = EnsureImage(root, "Panel", 1, "panel_paper", Image.Type.Sliced);
-        Place(panel.rectTransform, 120, 100, 1680, 880);
+        panel.pixelsPerUnitMultiplier = k_PanelEdgeScale;
+        // Wider than UI-04 (120,100,1680,880) so the cards and title keep a margin inside the torn edge
+        Place(panel.rectTransform, 72, 56, 1776, 968);
 
         for (int i = 0; i < fields.Length; i++)
         {
@@ -830,7 +842,7 @@ public static class UiSkinBuilder
         image.sprite = LoadSprite("card_upgrade");
         image.type = Image.Type.Sliced;
         image.color = Color.white;
-        image.pixelsPerUnitMultiplier = 1f;
+        image.pixelsPerUnitMultiplier = k_CardEdgeScale;
         Place((RectTransform)option.transform, x, y, w, h);
 
         Image tape = EnsureImage(option.transform, "Tape", option.transform.childCount, "card_tape");
@@ -844,7 +856,7 @@ public static class UiSkinBuilder
         TMP_Text label = option.GetComponentInChildren<TMP_Text>(true);
         if (label != null)
         {
-            StyleText(label, label.text, 34);
+            StyleText(label, label.text, 34, "SemiBold");
             RectTransform labelRect = (RectTransform)label.transform;
             Stretch(labelRect);
             // C04 content area: 24 px side padding, below the tape
@@ -995,7 +1007,7 @@ public static class UiSkinBuilder
         TMP_Text label = EnsureText(tape.transform, "Label", button);
         if (label != null)
         {
-            StyleText(label, "COMING SOON", 20);
+            StyleText(label, "COMING SOON", 18);
             Stretch((RectTransform)label.transform);
             label.enableWordWrapping = false;
             label.overflowMode = TextOverflowModes.Overflow;
@@ -1076,7 +1088,7 @@ public static class UiSkinBuilder
         image.sprite = LoadSprite("panel_paper");
         image.type = Image.Type.Sliced;
         image.color = Color.white;
-        image.pixelsPerUnitMultiplier = 1f;
+        image.pixelsPerUnitMultiplier = k_PanelEdgeScale;
         Place((RectTransform)target, x, y, w, h);
     }
 
@@ -1103,7 +1115,9 @@ public static class UiSkinBuilder
         image.sprite = LoadSprite(sprite);
         image.type = Image.Type.Sliced;
         image.color = Color.white;
-        image.pixelsPerUnitMultiplier = 1f;
+        // Scale the outline with the button height (source art is 128 px tall) so short buttons keep the same
+        // stroke instead of Unity squashing the borders
+        image.pixelsPerUnitMultiplier = image.sprite != null ? image.sprite.rect.height / h : 1f;
         Undo.RecordObject(button, "Button tint");
         // Old buttons used Sprite Swap with the old pack's hover / pressed sprites; the new skin has one sprite and
         // tints it per state until hover art and tweens exist (UI-Design C01, U08)
@@ -1124,7 +1138,7 @@ public static class UiSkinBuilder
         }
         if (label != null)
         {
-            StyleText(label, text, Mathf.Min(40f, h * 0.45f));
+            StyleText(label, text, Mathf.Min(40f, h * 0.42f));
             Stretch((RectTransform)label.transform);
         }
     }
@@ -1140,7 +1154,7 @@ public static class UiSkinBuilder
         TMP_Text label = labelTransform.GetComponent<TMP_Text>();
         if (label != null)
         {
-            StyleText(label, text, 36);
+            StyleText(label, text, 36, "SemiBold");
             label.alignment = TextAlignmentOptions.Left;
         }
         Place((RectTransform)labelTransform, x, y, 480, 40);
@@ -1150,7 +1164,7 @@ public static class UiSkinBuilder
         sliderRect.anchorMin = sliderRect.anchorMax = new Vector2(0f, 1f);
         sliderRect.pivot = new Vector2(0f, 1f);
         sliderRect.anchoredPosition = new Vector2(0f, -52f);
-        sliderRect.sizeDelta = new Vector2(720f, 24f);
+        sliderRect.sizeDelta = new Vector2(720f, 32f);
 
         SetSliderImage(slider.transform.Find("Background"), "slider_track", Image.Type.Sliced);
         SetSliderImage(slider.fillRect, "slider_fill", Image.Type.Sliced);
@@ -1159,7 +1173,7 @@ public static class UiSkinBuilder
             Image handle = SetSliderImage(slider.handleRect, "slider_thumb", Image.Type.Simple);
             handle.preserveAspect = true;
             Undo.RecordObject(slider.handleRect, "Thumb size");
-            slider.handleRect.sizeDelta = new Vector2(48f, 24f);
+            slider.handleRect.sizeDelta = new Vector2(56f, 24f);
         }
     }
 
@@ -1195,28 +1209,46 @@ public static class UiSkinBuilder
         return copy.GetComponent<TMP_Text>();
     }
 
-    static Material s_InkMaterial;
+    static readonly Dictionary<string, TMP_FontAsset> s_Fonts = new();
 
-    static Material InkMaterial(TMP_FontAsset font)
+    // Creates Mali-<weight> SDF.asset next to the TTF on first use; dynamic atlas, so any later glyph is added on demand
+    static TMP_FontAsset MaliFont(string weight)
     {
-        if (s_InkMaterial != null)
+        if (s_Fonts.TryGetValue(weight, out TMP_FontAsset cached) && cached != null)
         {
-            return s_InkMaterial;
+            return cached;
         }
-        s_InkMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_InkMaterialPath);
-        if (s_InkMaterial == null && font != null)
+        string assetPath = $"{k_FontDir}Mali-{weight} SDF.asset";
+        TMP_FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+        if (fontAsset == null)
         {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(k_InkMaterialPath));
-            s_InkMaterial = new Material(font.material);
-            s_InkMaterial.SetFloat("_OutlineWidth", 0f);
-            s_InkMaterial.SetFloat("_FaceDilate", 0f);
-            s_InkMaterial.SetFloat("_UnderlayDilate", 0f);
-            AssetDatabase.CreateAsset(s_InkMaterial, k_InkMaterialPath);
+            Font font = AssetDatabase.LoadAssetAtPath<Font>($"{k_FontDir}Mali-{weight}.ttf");
+            if (font == null)
+            {
+                Debug.LogError($"UiSkinBuilder: Mali-{weight}.ttf missing in {k_FontDir}");
+                return null;
+            }
+            fontAsset = TMP_FontAsset.CreateFontAsset(font, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
+            fontAsset.name = $"Mali-{weight} SDF";
+            AssetDatabase.CreateAsset(fontAsset, assetPath);
+            fontAsset.atlasTextures[0].name = fontAsset.name + " Atlas";
+            AssetDatabase.AddObjectToAsset(fontAsset.atlasTextures[0], fontAsset);
+            fontAsset.material.name = fontAsset.name + " Material";
+            AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
         }
-        return s_InkMaterial;
+        // A -nographics run left the glyph table empty; fill it whenever it is (needs a run with graphics)
+        if (fontAsset.glyphTable.Count == 0)
+        {
+            fontAsset.TryAddCharacters(" !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·→", out _);
+            EditorUtility.SetDirty(fontAsset);
+            AssetDatabase.SaveAssets();
+        }
+        s_Fonts[weight] = fontAsset;
+        return fontAsset;
     }
 
-    static void StyleText(TMP_Text label, string text, float size)
+    // weight: Bold for titles and buttons, SemiBold for labels and values, Medium for hints (UI-Design §2.2)
+    static void StyleText(TMP_Text label, string text, float size, string weight = "Bold")
     {
         if (label == null)
         {
@@ -1233,10 +1265,11 @@ public static class UiSkinBuilder
         // text off its rect (the Pause title ended up behind the buttons) and recolor it
         label.margin = Vector4.zero;
         label.textStyle = TMP_Style.NormalStyle;
-        Material ink = InkMaterial(label.font);
-        if (ink != null && label.font != null && ink.mainTexture == label.font.material.mainTexture)
+        TMP_FontAsset font = MaliFont(weight);
+        if (font != null)
         {
-            label.fontSharedMaterial = ink;
+            label.font = font;
+            label.fontSharedMaterial = font.material;
         }
     }
     #endregion

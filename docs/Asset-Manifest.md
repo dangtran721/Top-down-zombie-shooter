@@ -47,7 +47,7 @@ Nguồn có sẵn:
 | A14 | Hero modular: body parts H01–H19 (head, hat, eyes ×4, torso, arms, hands, legs, shoes); jetpack EQ01–EQ05 (twin tanks, connector, straps, nozzles); VFX HV01–HV09 (water jet, bubble, ink stains, dizzy stars, drips...). Súng là W00 (A15), không thuộc A14 | Theo `docs/Hero-Art-Spec/01`, `02`, `06`; pilot trước khi sinh hàng loạt | Spine (TDD `6-ANIM-BACKEND`) + sprite attachment | New | Character Lock: `JustSurvive_Art/02_Characters/Hero/Chibi Worker Animation Sprite Sheet.png` (user chốt 2026-12-08); ID con, tiến độ ở `docs/Hero-Art-Spec/` |
 | A15 | `weapon_icon_W00`..`W06` | 256² mỗi cái | static | Xem mục 1.1 | |
 | A16 | `sticker_icon_T01`..`T12` | 256² mỗi cái | static | Xem mục 1.2 | `JustSurvive_Art/02_Characters/Tome/Crayon Spellbook Icon Grid.png` (Obsolete: concept sách, nay là sticker) |
-| A17 | Font Mali Medium 500, SemiBold 600, Bold 700 → 3 TMP SDF Font Asset | TTF từ Google Fonts (SIL OFL) | TMP SDF; atlas, padding, fallback sau kiểm chứng | New (U03 Confirmed 2026-12-08; TMP và Unity: Pending Validation) | https://fonts.google.com/specimen/Mali; giữ file OFL kèm font |
+| A17 | Font Mali Medium 500, SemiBold 600, Bold 700 → 3 TMP SDF Font Asset | TTF từ Google Fonts (SIL OFL) | TMP SDF; atlas, padding, fallback sau kiểm chứng | Imported 2026-12-09 (`Assets/06Art/UI/Fonts/Mali/`, kèm `OFL.txt`); glyph tiếng Việt, fallback, WebGL: Pending Validation | https://fonts.google.com/specimen/Mali; giữ file OFL kèm font |
 
 ### 1.1 Icon vũ khí (A15)
 Phân biệt bằng silhouette, không chỉ bằng màu xanh. ID và cơ chế giữ nguyên.
@@ -108,7 +108,7 @@ Không tự xóa; gỡ cùng commit thay thế sau khi user duyệt.
 - `Assets/2D Gore UI/` (nút, gauge).
 - `Assets/ZombieShooter/Sprites/Objects&Tiles/UI.png`, `Assets/ZombieShooter/Sprites/Character/crosshair.png`.
 - Sprite zombie, Rifle trong `Assets/ZombieShooter/` (sau khi G03 và W00 thay).
-- Font mặc định LiberationSans SDF (thay bằng Mali khi TMP Font Asset qua kiểm chứng, U03).
+- Font mặc định LiberationSans SDF: các màn đã dựng dùng Mali (2026-12-09); gỡ khi không còn text nào tham chiếu.
 
 ## 4. Prompt template (mỗi asset một prompt)
 ```
@@ -127,7 +127,7 @@ Output one asset.
 ## 5. Theo dõi
 | ID | Đường dẫn Unity | Pivot | 9-slice | Duyệt style | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| A04 `panel_paper` | `Assets/06Art/UI/Common/panel_paper.png` | giữa | 160 mọi cạnh | Đã duyệt (UI Module 01) | Pause, Settings (2026-12-08) |
+| A04 `panel_paper` | `Assets/06Art/UI/Common/panel_paper.png` | giữa | 160 mọi cạnh, vẽ ở 1/1,25 (`pixelsPerUnitMultiplier` 1,25; cao hơn thì mép rách bị kéo phẳng) | Đã duyệt (UI Module 01) | Pause, Settings, Level Up, Game Over; mép rách ~70 px nguồn (2026-12-09) |
 | A06 `button_primary` | `Assets/06Art/UI/Common/button_primary.png` | giữa | L/R 48, T/B 40 | Đã duyệt | Pause Resume |
 | A06 `button_secondary` | `Assets/06Art/UI/Common/button_secondary.png` | giữa | L/R 48, T/B 40 | Đã duyệt | Pause, Settings |
 | A09 `slider_track` | `Assets/06Art/UI/Common/slider_track.png` | giữa | L/R 12 | Đã duyệt | Settings |
@@ -144,7 +144,8 @@ Output one asset.
 | A06, A07, A08, A09, A10, A11 (phần còn lại) | `Assets/06Art/UI/Common/*.png` (slot, badge, viền Powered, radial, jetpack, wave_wax, input, tab, vòng khoanh, check, row, separator, huy chương, status, back, close, lock, card_map, lock_overlay, tooltip, panel_shadow, crosshair) | giữa | Theo `k_Borders` trong `Assets/Editor/UiSkinBuilder.cs` (input 24/20, tab 48/40, row và separator L/R 24, card_map và tooltip 48, panel_shadow 160) | Đã duyệt | Import 2026-12-09, chờ binding |
 | A15, A16 | `Assets/06Art/UI/Icons/Weapon/weapon_icon_W00..W06.png`, `Icons/Sticker/sticker_icon_T01..T12.png` | giữa | – | Đã duyệt | Import 2026-12-09, chờ binding slot |
 | Atlas UI | `Assets/06Art/UI/UI_Common.spriteatlasv2` (Common + Icons; không gồm ảnh toàn màn) | – | Không xoay, không tight packing, padding 4; sprite nguồn trong Common, Icons để không nén | – | Sprite Atlas V2 (project đã bật sẵn); chưa đo draw call |
-| Material chữ tạm | `Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat` | – | – | Tạm tới khi có font Mali (U03) | Bản sao material LiberationSans bỏ viền xanh của UI cũ |
+| A17 Mali | `Assets/06Art/UI/Fonts/Mali/Mali-{Medium,SemiBold,Bold}.ttf` + `Mali-* SDF.asset` | – | – | U03 | SDFAA, sampling 90, padding 9, atlas 1024² Dynamic; tạo bởi `UiSkinBuilder.MaliFont` (2026-12-09) |
+| Material chữ tạm | `Assets/06Art/UI/Fonts/UI_Ink_LiberationSans.mat` | – | – | Không còn dùng (2026-12-09) | Không còn tham chiếu trong scene, prefab; gỡ khi user duyệt |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |
