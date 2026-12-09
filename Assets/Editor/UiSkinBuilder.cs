@@ -287,6 +287,12 @@ public static class UiSkinBuilder
             }
             SetWorldBarPart(back, "bar_empty", Image.Type.Sliced);
             SetWorldBarPart(fill, "bar_fill_boss", Image.Type.Filled);
+            if (back.sprite == null || fill.sprite == null)
+            {
+                Debug.LogError($"UiSkinBuilder: missing HP bar sprite for {path}; prefab not saved");
+                PrefabUtility.UnloadPrefabContents(root);
+                continue;
+            }
             fill.fillMethod = Image.FillMethod.Horizontal;
             fill.fillOrigin = (int)Image.OriginHorizontal.Left;
 
