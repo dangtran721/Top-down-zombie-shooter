@@ -32,14 +32,12 @@ public static class UiSkinBuilder
     // strip loses its torn look, so the panels were enlarged instead of shrinking the edge further
     const float k_PanelEdgeScale = 1.25f;
     const float k_CardEdgeScale = 1.25f;
-    const float k_DropdownItemHeight = 64f;
-    // Extra list height for the item's offset inside Content (top + bottom) so three rows fit without scrolling
-    const float k_DropdownListPadding = 16f;
     const float k_RefWidth = 1920f;
     const float k_RefHeight = 1080f;
 
     static readonly Color k_Ink = new Color32(0x30, 0x26, 0x30, 0xFF);
     static readonly Color k_Dim = new Color32(0x30, 0x26, 0x30, 0x8C);
+    static readonly Color k_Danger = new Color32(0xE5, 0x6D, 0x65, 0xFF);
 
     // Sprite border (left, bottom, right, top) in source pixels for sliced sprites (docs/Asset-Manifest.md §0).
     // Every other texture under k_SpriteDir is imported as a plain sprite with no border.
@@ -662,15 +660,16 @@ public static class UiSkinBuilder
     }
     #endregion
 
-    // UI-02 without the new art: paper background, title, map dropdown (Start01 logic unchanged; Dungeon keeps its
-    // "(Coming soon)" suffix), Start, Back. The notebook (book_open), map cards and name input come later.
+    // UI-02: paper background, Book, title, name label / input / error, three C05 map cards, Start, Back. Start01
+    // drives the cards and the name; the old map dropdown is deactivated. book_open (A04) is not made yet, so the
+    // Book rect uses panel_paper for now
     static void BuildMapSelection(GameObject hub, Start01 start01)
     {
         Transform root = hub.transform;
         SerializedObject data = new SerializedObject(start01);
         Button start = (Button)data.FindProperty("_start").objectReferenceValue;
         Button back = (Button)data.FindProperty("_back").objectReferenceValue;
-        TMP_Dropdown dropdown = (TMP_Dropdown)data.FindProperty("_dropdown").objectReferenceValue;
+        TMP_Dropdown dropdown = root.GetComponentInChildren<TMP_Dropdown>(true);
 
         Transform background = Child(root, "UI_BG");
         if (background != null)
@@ -706,7 +705,8 @@ public static class UiSkinBuilder
                 mapsButton.transition = Selectable.Transition.None;
                 mapsButton.spriteState = default;
             }
-            Place((RectTransform)maps, 480, 80, 960, 88, "TC");
+            // Everything on the Book anchors C with it; TC / BC / TL split it from the Book on 4:3
+            Place((RectTransform)maps, 480, 80, 960, 88);
             TMP_Text title = maps.GetComponentInChildren<TMP_Text>(true);
             if (title != null)
             {
@@ -717,126 +717,161 @@ public static class UiSkinBuilder
 
         if (dropdown != null)
         {
-            // Start01 rebuilds the options from _mapNames at runtime; the scene only holds placeholder options
-            int rows = data.FindProperty("_mapNames").arraySize;
-            SetDropdown(dropdown, 720, 420, 480, 96, rows);
+            Undo.RecordObject(dropdown.gameObject, "Hide old map dropdown");
+            dropdown.gameObject.SetActive(false);
         }
-        SetButton(start, "button_primary", "START", 720, 868, 480, 104, "BC");
-        SetButton(back, "button_secondary", "BACK", 80, 80, 180, 72, "TL");
+        SetButton(start, "button_primary", "START", 720, 868, 480, 104);
+        SetButton(back, "button_secondary", "BACK", 80, 80, 180, 72);
+
+        int bookIndex = background != null ? background.GetSiblingIndex() + 1 : 0;
+        Image book = EnsureImage(root, "Book", bookIndex, "panel_paper", Image.Type.Sliced);
+        book.pixelsPerUnitMultiplier = k_PanelEdgeScale;
+        Place(book.rectTransform, 48, 48, 1824, 984);
+
+        TMP_Text nameLabel = EnsureText(root, "NameLabel", start);
+        StyleText(nameLabel, "NAME", 36);
+        Place((RectTransform)nameLabel.transform, 560, 184, 240, 56);
+        TMP_InputField nameInput = EnsureNameInput(root, start);
+        Place((RectTransform)nameInput.transform, 800, 176, 560, 72);
+        TMP_Text nameError = EnsureText(root, "NameError", start);
+        StyleText(nameError, "", 24, "SemiBold");
+        nameError.color = k_Danger;
+        nameError.alignment = TextAlignmentOptions.Left;
+        Place((RectTransform)nameError.transform, 800, 252, 560, 40);
+
+        SpawnMap spawnMap = (SpawnMap)data.FindProperty("_spawnMap").objectReferenceValue;
+        if (spawnMap == null)
+        {
+            spawnMap = Object.FindFirstObjectByType<SpawnMap>(FindObjectsInactive.Include);
+        }
+        SerializedProperty names = data.FindProperty("_mapNames");
+        string[] art = { "MapSelection/map_jungle", "MapSelection/map_desert", "MapSelection/map_dungeon" };
+        SerializedProperty cards = data.FindProperty("_cards");
+        cards.arraySize = names.arraySize;
+        for (int i = 0; i < cards.arraySize; i++)
+        {
+            // Editor preview only: Start01 sets names, lock and selection again at runtime
+            bool isReady = spawnMap == null || spawnMap.IsMapReady(i);
+            string sprite = i < art.Length ? art[i] : art[art.Length - 1];
+            EnsureMapCard(root, cards.GetArrayElementAtIndex(i), "MapCard" + i, 120 + 568 * i, 320, sprite,
+                names.GetArrayElementAtIndex(i).stringValue, isReady, i == 0, start);
+        }
+        data.FindProperty("_nameInput").objectReferenceValue = nameInput;
+        data.FindProperty("_nameError").objectReferenceValue = nameError;
+        data.ApplyModifiedProperties();
     }
 
-    static void SetDropdown(TMP_Dropdown dropdown, float x, float y, float w, float h, int rows)
+    // C05 map card 544x480: card_map (drawn at exactly half its 1088x960 source), art 24,24,496,310, lock overlay on
+    // the art, name 24,350,496,64 with the selection circle around it, status 24,420,496,40
+    static void EnsureMapCard(Transform root, SerializedProperty card, string name, float x, float y, string artSprite,
+        string mapName, bool isReady, bool isSelected, Button labelSource)
     {
-        Image frame = dropdown.GetComponent<Image>();
-        Undo.RecordObject(frame, "Dropdown frame");
+        Transform existing = root.Find(name);
+        Image frame = EnsureImage(root, name, existing != null ? existing.GetSiblingIndex() : root.childCount,
+            "card_map");
+        frame.raycastTarget = true;
+        Place(frame.rectTransform, x, y, 544, 480);
+        Button button = frame.GetComponent<Button>();
+        if (button == null)
+        {
+            button = Undo.AddComponent<Button>(frame.gameObject);
+        }
+        Undo.RecordObject(button, "Map card states");
+        button.targetGraphic = frame;
+        button.transition = Selectable.Transition.ColorTint;
+        ColorBlock colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 0.96f, 0.86f);
+        colors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
+        colors.selectedColor = Color.white;
+        colors.disabledColor = Color.white;
+        button.colors = colors;
+        button.interactable = isReady;
+
+        Image art = EnsureImage(frame.transform, "Art", 0, artSprite);
+        PlaceIn(art.rectTransform, 24, 24, 496, 310);
+        Image lockOverlay = EnsureImage(frame.transform, "Lock", 1, "lock_overlay");
+        PlaceIn(lockOverlay.rectTransform, 24, 24, 496, 310);
+        Image lockIcon = EnsureImage(lockOverlay.transform, "Icon", 0, "lock");
+        lockIcon.preserveAspect = true;
+        PlaceIn(lockIcon.rectTransform, 200, 107, 96, 96);
+        Undo.RecordObject(lockOverlay.gameObject, "Card lock");
+        lockOverlay.gameObject.SetActive(!isReady);
+        // The circle sprite is a wide ellipse inside a square; this rect rings the name line
+        Image selected = EnsureImage(frame.transform, "Selected", 2, "selected_circle");
+        PlaceIn(selected.rectTransform, 80, 291, 385, 182);
+        Undo.RecordObject(selected.gameObject, "Card selected");
+        selected.gameObject.SetActive(isSelected);
+        TMP_Text title = EnsureText(frame.transform, "Name", labelSource);
+        StyleText(title, mapName, 40);
+        PlaceIn((RectTransform)title.transform, 24, 350, 496, 64);
+        TMP_Text status = EnsureText(frame.transform, "Status", labelSource);
+        StyleText(status, isReady ? "" : "COMING SOON", 26);
+        PlaceIn((RectTransform)status.transform, 24, 420, 496, 40);
+
+        card.FindPropertyRelative("Button").objectReferenceValue = button;
+        card.FindPropertyRelative("Name").objectReferenceValue = title;
+        card.FindPropertyRelative("Status").objectReferenceValue = status;
+        card.FindPropertyRelative("Selected").objectReferenceValue = selected.gameObject;
+        card.FindPropertyRelative("Lock").objectReferenceValue = lockOverlay.gameObject;
+    }
+
+    // C08 input: input_frame 9-slice, text padding 16, Mali SemiBold, placeholder in faded ink
+    static TMP_InputField EnsureNameInput(Transform root, Button labelSource)
+    {
+        Transform existing = root.Find("NameInput");
+        GameObject target;
+        if (existing != null)
+        {
+            target = existing.gameObject;
+        }
+        else
+        {
+            target = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+            target.name = "NameInput";
+            Undo.RegisterCreatedObjectUndo(target, "Create NameInput");
+            target.transform.SetParent(root, false);
+            target.layer = root.gameObject.layer;
+            foreach (Transform child in target.GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.layer = root.gameObject.layer;
+            }
+        }
+        TMP_InputField input = target.GetComponent<TMP_InputField>();
+        Image frame = target.GetComponent<Image>();
+        Undo.RecordObject(frame, "Name input frame");
         frame.sprite = LoadSprite("input_frame");
         frame.type = Image.Type.Sliced;
         frame.color = Color.white;
-        Place((RectTransform)dropdown.transform, x, y, w, h);
-        // Same tint as the buttons: the old Sprite Swap showed 2D Gore UI sprites on hover
-        Undo.RecordObject(dropdown, "Dropdown states");
-        // The scene's placeholder options carried 2D Gore UI images; Start01 replaces the options at runtime
-        foreach (TMP_Dropdown.OptionData option in dropdown.options)
-        {
-            option.image = null;
-        }
-        dropdown.transition = Selectable.Transition.ColorTint;
-        dropdown.spriteState = default;
-        ColorBlock dropdownColors = dropdown.colors;
-        dropdownColors.normalColor = Color.white;
-        dropdownColors.highlightedColor = new Color(1f, 0.96f, 0.86f);
-        dropdownColors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
-        dropdownColors.selectedColor = Color.white;
-        dropdown.colors = dropdownColors;
+        Undo.RecordObject(input, "Name input");
+        input.transition = Selectable.Transition.ColorTint;
+        ColorBlock colors = input.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1f, 0.96f, 0.86f);
+        colors.selectedColor = Color.white;
+        input.colors = colors;
+        input.characterLimit = PlayerProfile.k_MaxNameLength;
+        input.caretColor = k_Ink;
+        input.customCaretColor = true;
 
-        if (dropdown.captionText != null)
+        RectTransform area = (RectTransform)input.textViewport;
+        Undo.RecordObject(area, "Name input padding");
+        area.anchorMin = Vector2.zero;
+        area.anchorMax = Vector2.one;
+        area.offsetMin = new Vector2(16f, 6f);
+        area.offsetMax = new Vector2(-16f, -6f);
+        TMP_Text text = input.textComponent;
+        StyleText(text, "", 32, "SemiBold");
+        text.alignment = TextAlignmentOptions.Left;
+        TMP_Text placeholder = input.placeholder as TMP_Text;
+        if (placeholder != null)
         {
-            StyleText(dropdown.captionText, dropdown.captionText.text, 40);
+            StyleText(placeholder, "Your name", 32, "Medium");
+            placeholder.alignment = TextAlignmentOptions.Left;
+            placeholder.color = new Color(k_Ink.r, k_Ink.g, k_Ink.b, 0.45f);
         }
-        if (dropdown.itemText != null)
-        {
-            StyleText(dropdown.itemText, dropdown.itemText.text, 32, "SemiBold");
-            dropdown.itemText.alignment = TextAlignmentOptions.Left;
-        }
-        Transform arrow = dropdown.transform.Find("Arrow");
-        if (arrow != null)
-        {
-            Image arrowImage = arrow.GetComponent<Image>();
-            Undo.RecordObject(arrowImage, "Dropdown arrow");
-            arrowImage.color = k_Ink;
-        }
-        if (dropdown.template != null)
-        {
-            Image list = dropdown.template.GetComponent<Image>();
-            Undo.RecordObject(list, "Dropdown list");
-            list.sprite = LoadSprite("tooltip_paper");
-            list.type = Image.Type.Sliced;
-            list.color = Color.white;
-            Transform item = dropdown.template.Find("Viewport/Content/Item");
-            Transform itemBack = item != null ? item.Find("Item Background") : null;
-            if (itemBack != null)
-            {
-                Image highlight = itemBack.GetComponent<Image>();
-                Undo.RecordObject(highlight, "Dropdown item");
-                highlight.sprite = LoadSprite("row_highlight");
-                highlight.type = Image.Type.Sliced;
-                highlight.color = Color.white;
-            }
-            // The item toggle tints Item Background: hidden at rest, so only the hovered / selected row shows the
-            // highlight (it used to cover every row)
-            Toggle toggle = item != null ? item.GetComponent<Toggle>() : null;
-            if (toggle != null)
-            {
-                Undo.RecordObject(toggle, "Dropdown item states");
-                ColorBlock colors = toggle.colors;
-                colors.normalColor = new Color(1f, 1f, 1f, 0f);
-                colors.highlightedColor = Color.white;
-                colors.pressedColor = new Color(0.86f, 0.82f, 0.74f);
-                colors.selectedColor = Color.white;
-                toggle.colors = colors;
-                Undo.RecordObject(item, "Dropdown item height");
-                RectTransform itemRect = (RectTransform)item;
-                itemRect.sizeDelta = new Vector2(itemRect.sizeDelta.x, k_DropdownItemHeight);
-            }
-            // Three maps fit without scrolling: size the list to its rows and hide the default black scrollbar
-            // unless more options ever need it
-            ScrollRect scroll = dropdown.template.GetComponent<ScrollRect>();
-            if (scroll != null)
-            {
-                Undo.RecordObject(scroll, "Dropdown scroll");
-                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
-                if (scroll.verticalScrollbar != null)
-                {
-                    Image track = scroll.verticalScrollbar.GetComponent<Image>();
-                    Undo.RecordObject(track, "Dropdown scrollbar");
-                    track.sprite = null;
-                    track.color = Color.clear;
-                    Image handle = scroll.verticalScrollbar.handleRect != null
-                        ? scroll.verticalScrollbar.handleRect.GetComponent<Image>()
-                        : null;
-                    if (handle != null)
-                    {
-                        Undo.RecordObject(handle, "Dropdown scrollbar handle");
-                        handle.sprite = LoadSprite("slider_track");
-                        handle.type = Image.Type.Sliced;
-                        handle.color = new Color(k_Ink.r, k_Ink.g, k_Ink.b, 0.6f);
-                    }
-                }
-            }
-            RectTransform templateRect = dropdown.template;
-            Undo.RecordObject(templateRect, "Dropdown list height");
-            templateRect.sizeDelta = new Vector2(templateRect.sizeDelta.x,
-                rows * k_DropdownItemHeight + k_DropdownListPadding);
-            Transform check = item != null ? item.Find("Item Checkmark") : null;
-            if (check != null)
-            {
-                Image checkImage = check.GetComponent<Image>();
-                Undo.RecordObject(checkImage, "Dropdown check");
-                checkImage.sprite = LoadSprite("check");
-                checkImage.preserveAspect = true;
-                checkImage.color = Color.white;
-            }
-        }
+        input.SetTextWithoutNotify("Player");
+        return input;
     }
 
     // UI-07: InkFrame, Panel 96,64,1728,952, Title, wave line in the Stats area, Retry / Scores / Home at y 840.

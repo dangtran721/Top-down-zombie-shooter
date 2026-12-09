@@ -83,17 +83,19 @@ Trạng thái: **Xong** = đúng UI-Design; **Tạm** = có trên màn nhưng kh
 | Controls | 96,950,800,64 | BL | Text 22 px, 1 dòng: "WASD move · Mouse aim, hold left click to shoot · E dash · Esc pause" | Tạm | Doc ghi tiếng Việt; Mali đã đủ dấu, đổi khi chốt copy |
 | Quit (cũ) | – | – | Đã tắt | – | GDD D15: web không có Quit |
 
-### UI-02 Map Selection – Tạm (chưa đúng thiết kế)
+### UI-02 Map Selection – dựng theo thiết kế, Book tạm (2026-12-09; ảnh `~/Personal/INK-PANIC-Art/UI_Review/2026-12-09_map/`)
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái | Lệch UI-Design và lý do |
 | --- | --- | --- | --- | --- | --- |
-| BG | 0,0,1920,1080 | S | `paper_bg` | Tạm | Doc: Book 48,48,1824,984 (`book_open`) chưa gen |
-| Back | 80,80,180,72 | TL | `button_secondary`, "BACK" | Xong | – |
-| Title | 480,80,960,88 | TC | "CHOOSE A MAP" 64 px | Xong | – |
-| Dropdown | 720,420,480,96 | C | `input_frame`; list `tooltip_paper`; Jungle, Desert, "Dungeon (Coming soon)" | Tạm | Doc: 3 thẻ map. Dropdown là logic có sẵn của `Start01`; đổi sang thẻ cần code UI và ảnh map |
-| Start | 720,868,480,104 | BC | `button_primary`, "START" | Xong | – |
-| NameLabel / NameInput / NameError | 560,184,240,56 / 800,176,560,72 / 800,252,560,40 | TC | – | Chưa | Cần code (`PlayerProfile.TrySetName`) |
-| MapCard[i] | 120+568*i,320,544,480 | C | `card_map` + ảnh map; khóa: `lock_overlay`, `lock`; chọn: `selected_circle` | Chưa | Cần ảnh map + code |
-Lỗi bản tạm (ảnh `screens/Start01_dropdown_open_runtime.webp`): nền vàng `row_highlight` phủ cả 3 dòng của danh sách (đúng ra chỉ dòng hover / đang chọn), thanh cuộn đen mặc định của Unity còn hiện dù chỉ 3 dòng, chữ dòng hơi nhỏ so với khung.
+| BG | 0,0,1920,1080 | S | `paper_bg` | Xong | – |
+| Book | 48,48,1824,984 | C | `panel_paper` (1/1,25) | Tạm | `book_open` chưa gen |
+| Back | 80,80,180,72 | C | `button_secondary`, "BACK" | Xong | Doc TL → C cùng Book (4:3 tách khỏi Book) |
+| Title | 480,80,960,88 | C | "CHOOSE A MAP" 64 px | Xong | Doc TC → C, như trên |
+| NameLabel | 560,184,240,56 | C | "NAME" 36 px | Xong | Doc TC → C |
+| NameInput | 800,176,560,72 | C | `input_frame`, Mali SemiBold 32, placeholder "Your name", tối đa 12 ký tự | Xong | Doc TC → C |
+| NameError | 800,252,560,40 | C | lỗi từ `PlayerProfile.TrySetName`, màu danger 24 px | Xong | Doc TC → C |
+| MapCard[i] | 120+568*i,320,544,480 | C | `card_map`; art `MapSelection/map_*` 24,24,496,310; khóa `lock_overlay` + `lock` 96²; tên 40 px 24,350,496,64; vòng `selected_circle` 80,291,385,182; status "COMING SOON" 24,420,496,40 | Xong | – |
+| Start | 720,868,480,104 | C | `button_primary`; tắt khi map khóa hoặc tên sai | Xong | Doc BC → C |
+| Dropdown cũ | – | – | đã tắt | – | Thay bằng thẻ map |
 
 ### UI-03 Gameplay HUD – gần đủ (2026-12-09; ảnh `~/Personal/INK-PANIC-Art/UI_Review/2026-12-09_hud/`)
 | ID | Rect | Anchor | Asset / nội dung | Trạng thái | Lệch UI-Design và lý do |

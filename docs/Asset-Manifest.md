@@ -35,7 +35,7 @@ Nguồn có sẵn:
 | A02 | `menu_jungle_stage` (không Hero, quái, UI), `ink_border` | stage 1024²; border 1920×1080 | static layers | New | Tham chiếu: `JustSurvive_Art/05_Environment/jungle_preview_prototype.svg` |
 | A03 | `logo_ink_panic` | 1024×384 | static, chỉ chữ INK PANIC! | New | Thay `JustSurvive_Art/01_Branding/logo_candidate.png` (Obsolete, chữ JUST SURVIVE!) |
 | A04 | `panel_paper`, `book_open`, `dim` (màu runtime), `tooltip_paper` | panel / book 1024²; tooltip 512² | 9-slice candidate | New | Thay panel `Assets/Pixel UI pack 3/*` (Obsolete) |
-| A05 | `map_jungle`, `map_desert`, `map_dungeon` | 1024×640 mỗi ảnh | static, có mực bao quanh | Modify | Từ `JustSurvive_Art/05_Environment/{jungle,desert,dungeon}_preview_prototype.svg` + thêm Ink River |
+| A05 | `map_jungle`, `map_desert`, `map_dungeon` | 1024×640 mỗi ảnh | static, có mực bao quanh | Imported 2026-12-09 (gen theo `docs/Map-Art-Spec/07`, thu nhỏ bằng `_tools/map_thumbs_2026-12-09.sh`); `book_open` chưa gen | Từ `JustSurvive_Art/05_Environment/{jungle,desert,dungeon}_preview_prototype.svg` + thêm Ink River |
 | A06 | `button_primary`, `button_secondary`, `card_upgrade`, `card_map`, `tab`, `selected_circle`, `lock` | nút 512×128; thẻ 512×640; tab 512×128; vòng 512²; khóa 128² | static + tween | New | Thay nút Pixel UI, `2D Gore UI/Button_*` (Obsolete) |
 | A07 | `slot_weapon`, `slot_sticker`, `slot_empty`, `badge_level`, `powered_outline` | 256² mỗi cái; badge 128² | static + tween | New | |
 | A08 | `bar_frame`, `bar_fill_hp`, `bar_fill_exp`, `bar_fill_star`, `radial_frame`, `jetpack_empty`, `jetpack_fill`, `star_icon` | bar 512×64; radial / jetpack / star 256² | static + mask / fill | New; `bar_fill_star` imported 2026-12-09 (đã cắt từ 2026-12-08 ở `_cut/Module01` nhưng bị sót khi import) | Thay `2D Gore UI/Gauge_*`, `ZombieShooter/Sprites/Objects&Tiles/UI.png` (Obsolete) |
@@ -173,6 +173,7 @@ Acceptance: exact sizes; #1 and #2 grayscale with no flat areas, no hard edges, 
 | A17 Mali | `Assets/06Art/UI/Fonts/Mali/Mali-{Medium,SemiBold,Bold}.ttf` + `Mali-* SDF.asset` | – | – | U03 | SDFAA, sampling 90, padding 9, atlas 1024² Dynamic; tạo bởi `UiSkinBuilder.MaliFont` (2026-12-09) |
 | A13 `water_wipe_mask` | `Assets/06Art/UI/Transition/water_wipe_mask.png` | – | – | Đã kiểm số (2026-12-09) | 512², Single Channel R, linear, không nén, không mipmap, Clamp (`UiSkinBuilder.ConfigureMask`); 4 nhóm xám 25 %, vùng phẳng lớn nhất 1,6 %, mép trái ≤3, phải ≥253 |
 | A13 `page_turn_layers` | `Assets/06Art/UI/Transition/page_turn_layers.png` | – | – | Chờ duyệt | 1920×1080 RGBA, sprite nén (ngoài atlas); alpha trang kéo từ 252 lên 255; bóng dưới mép cong mờ |
+| A05 `map_jungle`, `map_desert`, `map_dungeon` | `Assets/06Art/UI/MapSelection/map_*.png` | giữa | – | Chờ duyệt | 1024×640 từ ảnh gen 1585×992 (tỉ lệ 1,6 như ô art 496×310); thẻ map UI-02 |
 | A01 `paper_bg` | `Assets/06Art/UI/MainMenu/paper_bg.png` | giữa | – | Đã duyệt | Main Menu nền (2026-12-08) |
 | A02 `menu_jungle_stage` | `Assets/06Art/UI/MainMenu/menu_jungle_stage.png` | giữa | – | Đã duyệt | Main Menu, khung HeroStage |
 | A02 `ink_border` | `Assets/06Art/UI/MainMenu/ink_border.png` | giữa | – | Đã duyệt | Main Menu phủ toàn màn |

@@ -23,5 +23,7 @@ ID con và tiến độ của asset môi trường. ID cha, quy ước file chun
 | ID | File | Trạng thái | Duyệt style | Ghi chú |
 | --- | --- | --- | --- | --- |
 | ENV-S01 | `_cut/Module02/paper_tile.png` | Reuse | | Pilot 01; lặp 2×2 không nối |
+| A05 | `_cut/Map/MapSelection/map_{jungle,desert,dungeon}.png` | Imported 2026-12-09 | Chờ duyệt | Gen theo `07` #2–#4; Desert có xương (đúng vật thể Desert trong Art Atlas); làm lại từ asset thật khi 04, 05 xong nếu lệch |
+| A04 `book_open` | | Chưa gen | | `07` #1; UI-02 tạm dùng `panel_paper` |
 | J01 | `_cut/Map/j01_grass_ground.png` 512² | Gen + hậu xử lý (hòa 60 % lên `paper_tile`) | Chờ user | Lặp 2×2 không nối; Hero, quái, đạn đọc rõ |
 | D01 | `_cut/Map/d01_sand_ground.png` 512² | Gen + hậu xử lý (giảm bão hòa, hòa 45 % lên `paper_tile`) | Chờ user | Bản gốc làm sao vàng chìm vào cát; sau xử lý sao nổi rõ |
